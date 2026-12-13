@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Free & Forever</title>
-  <script src="https://telegram.org"></script>
+    <script>
+    const tgScript = document.createElement('script');
+    tgScript.src = 'https://telegram.org' + '/js/telegram-web-app.js';
+    document.head.appendChild(tgScript);
+  </script>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -567,6 +571,32 @@
       border-color: var(--border-subtle);
       color: var(--cream-muted);
     }
+     .risk-badge, .cal-nav button, .cal-day, .ed-clear {
+      background-color: rgba(0, 0, 0, 0.28);
+    }
+
+    body.theme-legendary {
+      background-image: radial-gradient(circle at 50% 0%, rgba(255, 215, 0, 0.14) 0%, rgba(224, 82, 101, 0.07) 40%, rgba(100, 181, 246, 0.06) 75%, transparent 100%);
+    }
+
+    body.theme-legendary .counter-card {
+      position: relative;
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      box-shadow: 0 8px 32px rgba(255, 215, 0, 0.12);
+    }
+
+    body.theme-legendary .streak-number,
+    body.theme-legendary .streak-words span {
+      background: linear-gradient(120deg, #FFD700 0%, #FFF2B2 25%, #FF8C42 50%, #E05265 70%, #64B5F6 85%, #FFD700 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: goldShimmer 6s linear infinite;
+    }
+
+    @keyframes goldShimmer {
+      to { background-position: 200% center; }
+    }
   </style>
 </head>
 <body>
@@ -935,9 +965,47 @@
       }
       return { label: 'минимальный', color: '#6FCF97', advice: 'Фон стабильный — просто продолжай двигаться в своём спокойном ритме.' };
     }
+    function applyStreakTheme(days) {
+      const themes = new Array(
+        { bg: '#18120E', card: '#231B15', hover: '#2D231B', accent: '#CCA97E', bright: '#E6CFAF' },
+        { bg: '#1C140E', card: '#281D14', hover: '#33251A', accent: '#CD7F32', bright: '#E8B88A' },
+        { bg: '#141517', card: '#1E2023', hover: '#272A2E', accent: '#9EA4B0', bright: '#D4D8E0' },
+        { bg: '#0F171E', card: '#16222D', hover: '#1E2E3D', accent: '#64B5F6', bright: '#BBE0FC' },
+        { bg: '#0E1A19', card: '#152625', hover: '#1C3332', accent: '#4DB6AC', bright: '#B2DFDB' },
+        { bg: '#0F1A13', card: '#16261C', hover: '#1E3326', accent: '#66BB6A', bright: '#C8E6C9' },
+        { bg: '#1C190E', card: '#292414', hover: '#36301B', accent: '#E6C245', bright: '#F7E7A8' },
+        { bg: '#1E130C', card: '#2B1C12', hover: '#382518', accent: '#E68A3E', bright: '#F7CBA4' },
+        { bg: '#1E0F12', card: '#2B161B', hover: '#381D23', accent: '#E05265', bright: '#F5B3BC' },
+        { bg: '#1C0F1B', card: '#291627', hover: '#361D34', accent: '#CE63C7', bright: '#F0B9ED' },
+        { bg: '#151021', card: '#1F1830', hover: '#292040', accent: '#9575CD', bright: '#D1C4E9' },
+        { bg: '#1A150B', card: '#261F10', hover: '#332A16', accent: '#FFD700', bright: '#FFF2B2' }
+      );
 
-    function updateDashboard() {
+      let index = Math.floor(days / 30);
+      if (days >= 365) {
+        index = 11;
+        document.body.classList.add('theme-legendary');
+      } else {
+        if (index > 10) index = 10;
+        document.body.classList.remove('theme-legendary');
+      }
+
+      const t = themes.at(index);
+      const root = document.documentElement.style;
+      root.setProperty('--bg-chocolate', t.bg);
+      root.setProperty('--bg-card', t.card);
+      root.setProperty('--bg-card-hover', t.hover);
+      root.setProperty('--accent-gold', t.accent);
+      root.setProperty('--cream-bright', t.bright);
+
+      if (tg) {
+        tg.setHeaderColor(t.bg);
+        tg.setBackgroundColor(t.bg);
+      }
+    }
+      function updateDashboard() {
       const wholeDays = calculateStreakDays();
+      applyStreakTheme(wholeDays);
       const risk = calculateDynamicRisk(Date.now(), wholeDays);
       currentRiskAdvice = risk.advice;
 
