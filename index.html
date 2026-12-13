@@ -376,3 +376,105 @@
       <div class="menu-left">
         <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>
+        </svg>
+        <span>Полезные материалы</span>
+      </div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </div>
+
+    <div class="menu-item" onclick="openSection('about')">
+      <div class="menu-left">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+        </svg>
+        <span>О проекте</span>
+      </div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Большая минималистичная 3D-кнопка SOS -->
+  <div class="sos-section">
+    <button class="sos-3d-btn" onclick="triggerSOS()" aria-label="SOS">
+      <svg class="sos-svg" viewBox="0 0 150 64">
+        <defs>
+          <filter id="inset-sos" x="-20%" y="-20%" width="140%" height="140%">
+            <feComponentTransfer in="SourceAlpha">
+              <feFuncA type="table" tableValues="1 0"/>
+            </feComponentTransfer>
+            <feGaussianBlur stdDeviation="2.2"/>
+            <feOffset dx="0" dy="3.5" result="offsetblur"/>
+            <feFlood flood-color="#2B0503" flood-opacity="0.88" result="color"/>
+            <feComposite in2="offsetblur" operator="in"/>
+            <feComposite in2="SourceAlpha" operator="in"/>
+            <feMerge>
+              <feMergeNode in="SourceGraphic"/>
+              <feMergeNode/>
+            </feMerge>
+          </filter>
+        </defs>
+        <text x="51.5%" y="54%" dominant-baseline="middle" text-anchor="middle" style="fill: rgba(255,255,255,0.28); transform: translateY(1.5px);">SOS</text>
+        <text x="51.5%" y="54%" dominant-baseline="middle" text-anchor="middle" filter="url(#inset-sos)">SOS</text>
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor('#15100C');
+    tg.setBackgroundColor('#15100C');
+
+    function pluralizeDays(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return 'день';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня';
+      return 'дней';
+    }
+
+    const savedDays = parseInt(localStorage.getItem('clean_days') || '7', 10);
+    document.getElementById('days-number').textContent = savedDays;
+    document.getElementById('days-word').textContent = pluralizeDays(savedDays);
+
+    function setRisk(btn, label, color) {
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.selectionChanged();
+      }
+      document.querySelectorAll('.risk-pill').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+
+      const statusEl = document.getElementById('risk-status');
+      statusEl.textContent = label;
+      statusEl.style.color = color;
+      localStorage.setItem('risk_level', btn.dataset.level);
+    }
+
+    const savedRisk = localStorage.getItem('risk_level');
+    if (savedRisk) {
+      const targetBtn = document.querySelector(`.risk-pill[data-level="${savedRisk}"]`);
+      if (targetBtn) targetBtn.click();
+    }
+
+    function triggerSOS() {
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('heavy');
+      }
+      tg.showAlert('Режим экстренной поддержки активирован. Сделай глубокий вдох — ты не один.');
+    }
+
+    function openSection(name) {
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.selectionChanged();
+      }
+    }
+  </script>
+</body>
+</html>
