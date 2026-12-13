@@ -10,13 +10,14 @@
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg-espresso: #15100C;
-      --bg-card: #211914;
-      --bg-card-hover: #291F19;
+      /* Более мягкий, благородный тёпло-коричневый фон */
+      --bg-espresso: #1F1813;
+      --bg-card: #2B211A;
+      --bg-card-hover: #352920;
       --cream-main: #F3EAD8;
-      --cream-muted: rgba(243, 234, 216, 0.55);
-      --accent-gold: #C8A97E;
-      --border-subtle: rgba(243, 234, 216, 0.08);
+      --cream-muted: rgba(243, 234, 216, 0.58);
+      --accent-gold: #CCA97E;
+      --border-subtle: rgba(243, 234, 216, 0.1);
       --sos-top: #C4372E;
       --sos-bottom: #8E2019;
       --sos-base: #4D0F0B;
@@ -35,54 +36,59 @@
       color: var(--cream-main);
       font-family: 'Inter', -apple-system, sans-serif;
       min-height: 100vh;
-      padding: 18px 20px 24px;
+      padding: 16px 18px 22px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
 
-    /* Увеличенная шапка по левому краю */
+    /* Шапка по левому краю */
     .header {
       text-align: left;
-      padding-top: 2px;
+      padding: 2px 2px 0;
     }
 
     .header h1 {
-      font-size: 27px;
+      font-size: 26px;
       font-weight: 900;
       letter-spacing: 0.03em;
       text-transform: uppercase;
       color: var(--cream-main);
       line-height: 1.05;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .header p {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.13em;
       text-transform: uppercase;
       color: var(--accent-gold);
     }
 
-    /* Асимметричный блок: крупный счётчик слева + компактный риск справа */
-    .status-row {
+    /* Отдельное центральное окно для счётчика и риска */
+    .counter-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 16px 16px 14px;
       display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 4px 0 2px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
 
-    .hero-counter {
+    .streak-line {
       display: flex;
       align-items: baseline;
+      justify-content: center;
       gap: 10px;
       cursor: pointer;
     }
 
     .streak-number {
-      font-size: 74px;
+      font-size: 88px;
       font-weight: 900;
       line-height: 0.85;
       letter-spacing: -0.04em;
@@ -90,29 +96,26 @@
     }
 
     .streak-caption {
-      display: flex;
-      flex-direction: column;
-      font-size: 15px;
+      font-size: 17px;
       font-weight: 700;
-      line-height: 1.2;
       color: var(--accent-gold);
     }
 
-    /* Компактный индикатор риска с белым текстом и цветным статусом */
+    /* Компактный бейдж риска ровно посередине под счётчиком */
     .risk-badge {
+      margin-top: 12px;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      padding: 5px 11px;
+      padding: 4px 12px;
       border-radius: 100px;
-      background-color: rgba(243, 234, 216, 0.05);
-      border: 1px solid rgba(243, 234, 216, 0.12);
+      background-color: rgba(243, 234, 216, 0.06);
+      border: 1px solid rgba(243, 234, 216, 0.1);
       font-size: 11px;
       font-weight: 600;
       color: #FFFFFF;
       cursor: pointer;
-      white-space: nowrap;
-      margin-bottom: 4px;
     }
 
     .risk-dot {
@@ -128,7 +131,7 @@
       font-weight: 700;
     }
 
-    /* Меню разделов */
+    /* Более компактное и гармоничное меню разделов */
     .menu-group {
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -140,7 +143,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 13px 16px;
+      padding: 10px 15px;
       border-bottom: 1px solid var(--border-subtle);
       cursor: pointer;
     }
@@ -156,15 +159,15 @@
     .menu-left {
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-size: 14px;
+      gap: 11px;
+      font-size: 13.5px;
       font-weight: 500;
       color: var(--cream-main);
     }
 
     .menu-icon {
-      width: 19px;
-      height: 19px;
+      width: 18px;
+      height: 18px;
       color: var(--accent-gold);
       flex-shrink: 0;
     }
@@ -172,18 +175,18 @@
     .menu-right {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
+      gap: 6px;
+      font-size: 11.5px;
       color: var(--cream-muted);
     }
 
     .chevron {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       color: var(--cream-muted);
     }
 
-    /* Идеальная большая 3D-кнопка SOS */
+    /* Большая 3D-кнопка SOS */
     .sos-section {
       flex: 1;
       display: flex;
@@ -204,7 +207,7 @@
       background: linear-gradient(180deg, var(--sos-top) 0%, var(--sos-bottom) 100%);
       box-shadow: 
         0 13px 0 var(--sos-base),
-        0 24px 42px rgba(0, 0, 0, 0.75),
+        0 24px 42px rgba(0, 0, 0, 0.65),
         inset 0 1px 1px rgba(255, 255, 255, 0.25);
       transform: translateY(-6px);
       transition: transform 0.08s ease, box-shadow 0.08s ease;
@@ -214,7 +217,7 @@
       transform: translateY(6px);
       box-shadow: 
         0 1px 0 var(--sos-base),
-        0 6px 16px rgba(0, 0, 0, 0.8),
+        0 6px 16px rgba(0, 0, 0, 0.7),
         inset 0 2px 5px rgba(0, 0, 0, 0.45);
     }
 
@@ -235,23 +238,20 @@
     <p>ПУТЬ К СВОБОДЕ И ЧИСТОТЕ</p>
   </div>
 
-  <!-- Асимметричный верхний ряд: крупный счётчик слева, компактный риск справа -->
-  <div class="status-row">
-    <div class="hero-counter" onclick="openSection('tracker')">
-      <div class="streak-number" id="days-number">7</div>
-      <div class="streak-caption">
-        <span id="days-word">дней</span>
-        <span>чистоты</span>
-      </div>
+  <!-- Отдельная центральная карточка: 7 дней чистоты + Риск: минимальный -->
+  <div class="counter-card">
+    <div class="streak-line" onclick="openSection('tracker')">
+      <span class="streak-number" id="days-number">7</span>
+      <span class="streak-caption" id="days-caption">дней чистоты</span>
     </div>
 
     <div class="risk-badge" onclick="cycleRisk()">
       <span class="risk-dot" id="risk-dot"></span>
-      <span>Риск срыва: <span class="risk-value" id="risk-value">Минимальный</span></span>
+      <span>Риск: <span class="risk-value" id="risk-value">минимальный</span></span>
     </div>
   </div>
 
-  <!-- Список разделов -->
+  <!-- Компактный список разделов -->
   <div class="menu-group">
     <div class="menu-item" onclick="openSection('daily')">
       <div class="menu-left">
@@ -320,15 +320,15 @@
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
-    tg.setHeaderColor('#15100C');
-    tg.setBackgroundColor('#15100C');
+    tg.setHeaderColor('#1F1813');
+    tg.setBackgroundColor('#1F1813');
 
-    function pluralizeWord(n) {
+    function pluralizeDays(n) {
       const mod10 = n % 10;
       const mod100 = n % 100;
-      if (mod10 === 1 && mod100 !== 11) return 'день';
-      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня';
-      return 'дней';
+      if (mod10 === 1 && mod100 !== 11) return 'день чистоты';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня чистоты';
+      return 'дней чистоты';
     }
 
     let startTimestamp = localStorage.getItem('clean_start_ts');
@@ -341,15 +341,15 @@
       const diffMs = Date.now() - Number(startTimestamp);
       const days = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
       document.getElementById('days-number').textContent = days;
-      document.getElementById('days-word').textContent = pluralizeWord(days);
+      document.getElementById('days-caption').textContent = pluralizeDays(days);
     }
     updateCounter();
 
     const riskLevels = [
-      { label: 'Минимальный', color: '#6FCF97' },
-      { label: 'Средний', color: '#F2C94C' },
-      { label: 'Высокий', color: '#F2994A' },
-      { label: 'Критический', color: '#EB5757' }
+      { label: 'минимальный', color: '#6FCF97' },
+      { label: 'средний', color: '#F2C94C' },
+      { label: 'высокий', color: '#F2994A' },
+      { label: 'критический', color: '#EB5757' }
     ];
 
     let riskIndex = parseInt(localStorage.getItem('risk_idx') || '0', 10);
