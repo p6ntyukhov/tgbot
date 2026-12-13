@@ -1286,7 +1286,28 @@
       clearTimeout(longPressTimer);
       isDragPainting = false;
     });
+    // Перелистывание месяцев свайпом влево/вправо по карточке календаря
+    const calCardEl = document.querySelector('.cal-card');
+    let calSwipeStartX = 0;
+    let calSwipeStartY = 0;
 
+    calCardEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        calSwipeStartX = e.touches[0].clientX;
+        calSwipeStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    calCardEl.addEventListener('touchend', (e) => {
+      if (isDragPainting || isMultiSelecting) return;
+      if (e.changedTouches.length === 1) {
+        const dx = e.changedTouches[0].clientX - calSwipeStartX;
+        const dy = e.changedTouches[0].clientY - calSwipeStartY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          changeMonth(dx < 0 ? 1 : -1);
+        }
+      }
+    }, { passive: true });
     function renderCalendar() {
       const grid = document.getElementById('cal-grid');
       const label = document.getElementById('cal-month-label');
