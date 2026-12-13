@@ -1189,14 +1189,14 @@
       updateDashboard();
       showMessage('Поражение зафиксировано. День отмечен красным в календаре, а счётчик обнулён.');
     }
-
-        let calDate = new Date();
+    let calAnimDir = 0;
+    let calDate = new Date();
     let selectedDates = new Array();
     let isMultiSelecting = false;
     let isDragPainting = false;
+    let dragMode = 'add';
+    let lastDraggedKey = null;
     let longPressTimer = null;
-
-       let calAnimDir = 0;
 
     function changeMonth(delta) {
       haptic('select');
@@ -1217,7 +1217,42 @@
       selectedDates = new Array();
       isMultiSelecting = false;
       isDragPainting = false;
+      lastDraggedKey = null;
       document.getElementById('day-editor').classList.remove('active');
+    }
+
+    function updateEditorBar(singleLabel) {
+      const editor = document.getElementById('day-editor');
+      const title = document.getElementById('editor-title');
+      if (selectedDates.length === 0) {
+        clearSelection();
+      } else {
+        editor.classList.add('active');
+        title.textContent = (selectedDates.length === 1 && singleLabel)
+          ? 'Изменить статус за ' + singleLabel + ':'
+          : 'Выбрано дней: ' + selectedDates.length;
+      }
+    }
+
+    function applyDragAction(dateKey, cellEl) {
+      if (!dateKey || dateKey === lastDraggedKey) return;
+      lastDraggedKey = dateKey;
+
+      if (dragMode === 'add') {
+        if (!selectedDates.includes(dateKey)) {
+          selectedDates.push(dateKey);
+          if (cellEl) cellEl.classList.add('selected');
+          haptic('select');
+          updateEditorBar(null);
+        }
+      } else {
+        if (selectedDates.includes(dateKey)) {
+          selectedDates = selectedDates.filter(k => k !== dateKey);
+          if (cellEl) cellEl.classList.remove('selected');
+          haptic('select');
+          updateEditorBar(null);
+        }
+      }
     }
 
     function toggleDateInSelection(dateKey, labelText) {
@@ -1226,26 +1261,8 @@
       } else {
         selectedDates.push(dateKey);
       }
-
-      if (selectedDates.length === 0) {
-        clearSelection();
-      } else {
-        document.getElementById('day-editor').classList.add('active');
-        document.getElementById('editor-title').textContent = selectedDates.length === 1
-          ? 'Изменить статус за ' + labelText + ':'
-          : 'Выбрано дней: ' + selectedDates.length;
-      }
+      updateEditorBar(labelText);
       renderCalendar();
-    }
-
-    function addDateToSelection(dateKey) {
-      if (!selectedDates.includes(dateKey)) {
-        selectedDates.push(dateKey);
-        haptic('select');
-        document.getElementById('day-editor').classList.add('active');
-        document.getElementById('editor-title').textContent = 'Выбрано дней: ' + selectedDates.length;
-        renderCalendar();
-      }
     }
 
     function setDayStatus(status) {
@@ -1293,9 +1310,7 @@
         doReset();
       }
     }
-
-    // Плавный свайп месяцев без случайного нажатия на дни
-    const calCardEl = document.querySelector('.cal-card');
+         const calCardEl = document.querySelector('.cal-card');
     const calGridEl = document.getElementById('cal-grid');
     let calSwipeStartX = 0;
     let calSwipeStartY = 0;
@@ -1311,8 +1326,21 @@
       }
     }, { passive: true });
 
-        calCardEl.addEventListener('touchmove', (e) => {
-      if (isDragPainting || isMultiSelecting || e.touches.length !== 1) return;
+    calCardEl.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 1) return;
+
+      if (isDragPainting) {
+        e.preventDefault();
+        const t = e.touches[0];
+        const elUnderFinger = document.elementFromPoint(t.clientX, t.clientY);
+        if (elUnderFinger && elUnderFinger.dataset && elUnderFinger.dataset.key && !elUnderFinger.classList.contains('future')) {
+          applyDragAction(elUnderFinger.dataset.key, elUnderFinger);
+        }
+        return;
+      }
+
+      if (isMultiSelecting) return;
+
       const dx = e.touches[0].clientX - calSwipeStartX;
       const dy = e.touches[0].clientY - calSwipeStartY;
 
@@ -1327,6 +1355,15 @@
     }, { passive: false });
 
     calCardEl.addEventListener('touchend', (e) => {
+      clearTimeout(longPressTimer);
+      if (isDragPainting) {
+        isDragPainting = false;
+        lastDraggedKey = null;
+        blockCellClick = true;
+        setTimeout(() => { blockCellClick = false; }, 120);
+        return;
+      }
+
       if (!isCalSwiping) return;
       const dx = e.changedTouches[0].clientX - calSwipeStartX;
       isCalSwiping = false;
@@ -1343,7 +1380,12 @@
 
     document.addEventListener('pointerup', () => {
       clearTimeout(longPressTimer);
-      isDragPainting = false;
+      if (isDragPainting) {
+        isDragPainting = false;
+        lastDraggedKey = null;
+        blockCellClick = true;
+        setTimeout(() => { blockCellClick = false; }, 120);
+      }
     });
 
     function renderCalendar() {
@@ -1390,38 +1432,38 @@
           if (selectedDates.includes(dateKey)) cell.classList.add('selected');
 
           cell.addEventListener('pointerdown', (e) => {
-            if (e.pointerType === 'touch') cell.releasePointerCapture(e.pointerId);
+            if (e.pointerType === 'touch') {
+              try { cell.releasePointerCapture(e.pointerId); } catch (err) {}
+            }
+            clearTimeout(longPressTimer);
             longPressTimer = setTimeout(() => {
               if (isCalSwiping) return;
               isMultiSelecting = true;
               isDragPainting = true;
+              lastDraggedKey = null;
+              dragMode = selectedDates.includes(dateKey) ? 'remove' : 'add';
               haptic('heavy');
-              addDateToSelection(dateKey);
-            }, 420);
-          });
-
-          cell.addEventListener('pointerenter', () => {
-            if (isDragPainting) addDateToSelection(dateKey);
+              applyDragAction(dateKey, cell);
+            }, 340);
           });
 
           cell.addEventListener('pointermove', (e) => {
-            if (!isDragPainting) return;
-            const elUnderFinger = document.elementFromPoint(e.clientX, e.clientY);
-            if (elUnderFinger && elUnderFinger.dataset && elUnderFinger.dataset.key) {
-              addDateToSelection(elUnderFinger.dataset.key);
+            if (!isDragPainting || e.pointerType === 'touch') return;
+            const elUnderCursor = document.elementFromPoint(e.clientX, e.clientY);
+            if (elUnderCursor && elUnderCursor.dataset && elUnderCursor.dataset.key && !elUnderCursor.classList.contains('future')) {
+              applyDragAction(elUnderCursor.dataset.key, elUnderCursor);
             }
           });
 
           cell.addEventListener('click', () => {
-            if (blockCellClick || isCalSwiping) return;
+            if (blockCellClick || isCalSwiping || isDragPainting) return;
             if (isMultiSelecting) {
               haptic('select');
               toggleDateInSelection(dateKey, labelText);
             } else {
               haptic('select');
               selectedDates = new Array(dateKey);
-              document.getElementById('day-editor').classList.add('active');
-              document.getElementById('editor-title').textContent = 'Изменить статус за ' + labelText + ':';
+              updateEditorBar(labelText);
               renderCalendar();
             }
           });
@@ -1448,6 +1490,6 @@
         grid.style.opacity = '1';
       }
     }
-  </script>
+  </script>   
 </body>
 </html>
