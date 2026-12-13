@@ -10,17 +10,14 @@
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      /* Более мягкий, благородный тёпло-коричневый фон */
-      --bg-espresso: #1F1813;
-      --bg-card: #2B211A;
-      --bg-card-hover: #352920;
+      --bg-chocolate: #1F1813;
+      --bg-card: #292019;
+      --bg-card-hover: #32271F;
       --cream-main: #F3EAD8;
       --cream-muted: rgba(243, 234, 216, 0.58);
       --accent-gold: #CCA97E;
       --border-subtle: rgba(243, 234, 216, 0.1);
-      --sos-top: #C4372E;
-      --sos-bottom: #8E2019;
-      --sos-base: #4D0F0B;
+      --sos-fill: #9E261F;
     }
 
     * {
@@ -32,17 +29,29 @@
     }
 
     body {
-      background-color: var(--bg-espresso);
+      background-color: var(--bg-chocolate);
       color: var(--cream-main);
       font-family: 'Inter', -apple-system, sans-serif;
       min-height: 100vh;
-      padding: 16px 18px 22px;
+      padding: 16px 18px 20px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      position: relative;
     }
 
-    /* Шапка по левому краю */
+    /* Благородный пленочный шум поверх всего экрана */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.045;
+    }
+
+    /* Шапка */
     .header {
       text-align: left;
       padding: 2px 2px 0;
@@ -66,7 +75,7 @@
       color: var(--accent-gold);
     }
 
-    /* Отдельное центральное окно для счётчика и риска */
+    /* Верхняя карточка со счетчиком и риском */
     .counter-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -76,41 +85,52 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
     }
 
     .streak-line {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       cursor: pointer;
     }
 
     .streak-number {
-      font-size: 88px;
+      font-size: 76px;
       font-weight: 900;
-      line-height: 0.85;
+      line-height: 0.82;
       letter-spacing: -0.04em;
       color: var(--cream-main);
     }
 
-    .streak-caption {
-      font-size: 17px;
-      font-weight: 700;
+    /* Две плотные строки, совпадающие по высоте с цифрой */
+    .streak-words {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 60px;
+      text-align: left;
+    }
+
+    .streak-words span {
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
       color: var(--accent-gold);
     }
 
-    /* Компактный бейдж риска ровно посередине под счётчиком */
+    /* Бейдж риска */
     .risk-badge {
-      margin-top: 12px;
+      margin-top: 13px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       padding: 4px 12px;
       border-radius: 100px;
-      background-color: rgba(243, 234, 216, 0.06);
+      background-color: rgba(243, 234, 216, 0.05);
       border: 1px solid rgba(243, 234, 216, 0.1);
       font-size: 11px;
       font-weight: 600;
@@ -131,7 +151,7 @@
       font-weight: 700;
     }
 
-    /* Более компактное и гармоничное меню разделов */
+    /* Компактное меню разделов */
     .menu-group {
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -186,63 +206,96 @@
       color: var(--cream-muted);
     }
 
-    /* Большая 3D-кнопка SOS */
+    /* Фронтальная крупная кнопка SOS с ореолом */
     .sos-section {
       flex: 1;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 6px 0 2px;
+      gap: 14px;
+      padding: 4px 0 2px;
     }
 
-    .sos-3d-btn {
-      width: 242px;
-      height: 242px;
+    .sos-halo {
+      width: 244px;
+      height: 244px;
       border-radius: 50%;
-      border: none;
+      border: 1px solid rgba(204, 169, 126, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 42px rgba(158, 38, 31, 0.18);
+    }
+
+    .sos-btn {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background-color: var(--sos-fill);
+      border: 1px solid rgba(243, 234, 216, 0.22);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(180deg, var(--sos-top) 0%, var(--sos-bottom) 100%);
-      box-shadow: 
-        0 13px 0 var(--sos-base),
-        0 24px 42px rgba(0, 0, 0, 0.65),
-        inset 0 1px 1px rgba(255, 255, 255, 0.25);
-      transform: translateY(-6px);
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.22),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.32),
+        0 12px 30px rgba(158, 38, 31, 0.38),
+        0 6px 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
     }
 
-    .sos-3d-btn:active {
-      transform: translateY(6px);
-      box-shadow: 
-        0 1px 0 var(--sos-base),
-        0 6px 16px rgba(0, 0, 0, 0.7),
-        inset 0 2px 5px rgba(0, 0, 0, 0.45);
+    .sos-btn:active {
+      transform: scale(0.97);
+      background-color: #8A1F19;
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.45),
+        0 6px 18px rgba(158, 38, 31, 0.28);
     }
 
     .sos-text {
-      font-size: 72px;
+      font-size: 68px;
       font-weight: 900;
       letter-spacing: 0.06em;
       padding-left: 0.06em;
       line-height: 1;
       color: #FFFFFF;
     }
+
+    .sos-hint {
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--accent-gold);
+      opacity: 0.9;
+    }
   </style>
 </head>
 <body>
+
+  <!-- Слой пленочного шума (feTurbulence) -->
+  <svg class="noise-overlay" xmlns="http://w3.org">
+    <filter id="film-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#film-grain)"/>
+  </svg>
 
   <div class="header">
     <h1>FREE & FOREVER</h1>
     <p>ПУТЬ К СВОБОДЕ И ЧИСТОТЕ</p>
   </div>
 
-  <!-- Отдельная центральная карточка: 7 дней чистоты + Риск: минимальный -->
+  <!-- Верхняя карточка со счетчиком -->
   <div class="counter-card">
     <div class="streak-line" onclick="openSection('tracker')">
       <span class="streak-number" id="days-number">7</span>
-      <span class="streak-caption" id="days-caption">дней чистоты</span>
+      <div class="streak-words">
+        <span id="days-top-word">ДНЕЙ</span>
+        <span>ЧИСТОТЫ</span>
+      </div>
     </div>
 
     <div class="risk-badge" onclick="cycleRisk()">
@@ -251,7 +304,7 @@
     </div>
   </div>
 
-  <!-- Компактный список разделов -->
+  <!-- Список разделов -->
   <div class="menu-group">
     <div class="menu-item" onclick="openSection('daily')">
       <div class="menu-left">
@@ -309,11 +362,14 @@
     </div>
   </div>
 
-  <!-- Большая 3D-кнопка SOS -->
+  <!-- Фронтальная кнопка SOS + подпись -->
   <div class="sos-section">
-    <button class="sos-3d-btn" onclick="triggerSOS()">
-      <span class="sos-text">SOS</span>
-    </button>
+    <div class="sos-halo">
+      <button class="sos-btn" onclick="triggerSOS()">
+        <span class="sos-text">SOS</span>
+      </button>
+    </div>
+    <div class="sos-hint">Нажми, если нужна помощь</div>
   </div>
 
   <script>
@@ -323,12 +379,12 @@
     tg.setHeaderColor('#1F1813');
     tg.setBackgroundColor('#1F1813');
 
-    function pluralizeDays(n) {
+    function pluralizeDayWord(n) {
       const mod10 = n % 10;
       const mod100 = n % 100;
-      if (mod10 === 1 && mod100 !== 11) return 'день чистоты';
-      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня чистоты';
-      return 'дней чистоты';
+      if (mod10 === 1 && mod100 !== 11) return 'ДЕНЬ';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'ДНЯ';
+      return 'ДНЕЙ';
     }
 
     let startTimestamp = localStorage.getItem('clean_start_ts');
@@ -341,7 +397,7 @@
       const diffMs = Date.now() - Number(startTimestamp);
       const days = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
       document.getElementById('days-number').textContent = days;
-      document.getElementById('days-caption').textContent = pluralizeDays(days);
+      document.getElementById('days-top-word').textContent = pluralizeDayWord(days);
     }
     updateCounter();
 
@@ -381,3 +437,4 @@
   </script>
 </body>
 </html>
+
