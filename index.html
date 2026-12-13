@@ -35,83 +35,97 @@
       color: var(--cream-main);
       font-family: 'Inter', -apple-system, sans-serif;
       min-height: 100vh;
-      padding: 16px 18px 24px;
+      padding: 18px 20px 24px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
+    /* Увеличенная шапка по левому краю */
     .header {
-      text-align: center;
+      text-align: left;
       padding-top: 2px;
     }
 
     .header h1 {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
       text-transform: uppercase;
       color: var(--cream-main);
-      margin-bottom: 3px;
+      line-height: 1.05;
+      margin-bottom: 5px;
     }
 
     .header p {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.13em;
       text-transform: uppercase;
       color: var(--accent-gold);
     }
 
-    /* Крупный центральный счётчик без рамки */
+    /* Асимметричный блок: крупный счётчик слева + компактный риск справа */
+    .status-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0 2px;
+    }
+
     .hero-counter {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 6px 0 2px;
+      align-items: baseline;
+      gap: 10px;
       cursor: pointer;
     }
 
     .streak-number {
-      font-size: 84px;
+      font-size: 74px;
       font-weight: 900;
-      line-height: 0.9;
+      line-height: 0.85;
       letter-spacing: -0.04em;
       color: var(--cream-main);
     }
 
     .streak-caption {
-      font-size: 18px;
+      display: flex;
+      flex-direction: column;
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.02em;
+      line-height: 1.2;
       color: var(--accent-gold);
-      margin-top: 6px;
     }
 
-    /* Компактный индикатор риска по центру (нажатие меняет статус по кругу) */
+    /* Компактный индикатор риска с белым текстом и цветным статусом */
     .risk-badge {
-      align-self: center;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
+      gap: 6px;
+      padding: 5px 11px;
       border-radius: 100px;
-      background-color: rgba(111, 207, 151, 0.1);
-      border: 1px solid rgba(111, 207, 151, 0.3);
-      font-size: 12px;
+      background-color: rgba(243, 234, 216, 0.05);
+      border: 1px solid rgba(243, 234, 216, 0.12);
+      font-size: 11px;
       font-weight: 600;
-      color: #6FCF97;
+      color: #FFFFFF;
       cursor: pointer;
-      transition: all 0.2s ease;
+      white-space: nowrap;
+      margin-bottom: 4px;
     }
 
     .risk-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background-color: currentColor;
+      background-color: #6FCF97;
+      flex-shrink: 0;
+    }
+
+    .risk-value {
+      color: #6FCF97;
+      font-weight: 700;
     }
 
     /* Меню разделов */
@@ -169,7 +183,7 @@
       color: var(--cream-muted);
     }
 
-    /* Очень большая 3D-кнопка SOS */
+    /* Идеальная большая 3D-кнопка SOS */
     .sos-section {
       flex: 1;
       display: flex;
@@ -221,16 +235,20 @@
     <p>ПУТЬ К СВОБОДЕ И ЧИСТОТЕ</p>
   </div>
 
-  <!-- Крупный счётчик дней по центру без рамки -->
-  <div class="hero-counter" onclick="openSection('tracker')">
-    <div class="streak-number" id="days-number">7</div>
-    <div class="streak-caption" id="days-caption">дней чистоты</div>
-  </div>
+  <!-- Асимметричный верхний ряд: крупный счётчик слева, компактный риск справа -->
+  <div class="status-row">
+    <div class="hero-counter" onclick="openSection('tracker')">
+      <div class="streak-number" id="days-number">7</div>
+      <div class="streak-caption">
+        <span id="days-word">дней</span>
+        <span>чистоты</span>
+      </div>
+    </div>
 
-  <!-- Компактный индикатор риска срыва -->
-  <div class="risk-badge" id="risk-badge" onclick="cycleRisk()">
-    <span class="risk-dot"></span>
-    <span id="risk-label">Риск срыва: Минимальный</span>
+    <div class="risk-badge" onclick="cycleRisk()">
+      <span class="risk-dot" id="risk-dot"></span>
+      <span>Риск срыва: <span class="risk-value" id="risk-value">Минимальный</span></span>
+    </div>
   </div>
 
   <!-- Список разделов -->
@@ -305,13 +323,12 @@
     tg.setHeaderColor('#15100C');
     tg.setBackgroundColor('#15100C');
 
-    // Автоматический подсчёт дней от даты старта (по умолчанию 7 дней назад)
-    function pluralizeDays(n) {
+    function pluralizeWord(n) {
       const mod10 = n % 10;
       const mod100 = n % 100;
-      if (mod10 === 1 && mod100 !== 11) return 'день чистоты';
-      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня чистоты';
-      return 'дней чистоты';
+      if (mod10 === 1 && mod100 !== 11) return 'день';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня';
+      return 'дней';
     }
 
     let startTimestamp = localStorage.getItem('clean_start_ts');
@@ -324,27 +341,25 @@
       const diffMs = Date.now() - Number(startTimestamp);
       const days = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
       document.getElementById('days-number').textContent = days;
-      document.getElementById('days-caption').textContent = pluralizeDays(days);
+      document.getElementById('days-word').textContent = pluralizeWord(days);
     }
     updateCounter();
 
-    // Переключение уровня риска по нажатию на плашку
     const riskLevels = [
-      { label: 'Риск срыва: Минимальный', color: '#6FCF97', bg: 'rgba(111, 207, 151, 0.1)', border: 'rgba(111, 207, 151, 0.3)' },
-      { label: 'Риск срыва: Средний', color: '#F2C94C', bg: 'rgba(242, 201, 76, 0.1)', border: 'rgba(242, 201, 76, 0.3)' },
-      { label: 'Риск срыва: Высокий', color: '#F2994A', bg: 'rgba(242, 153, 74, 0.12)', border: 'rgba(242, 153, 74, 0.35)' },
-      { label: 'Риск срыва: Критический', color: '#EB5757', bg: 'rgba(235, 87, 87, 0.14)', border: 'rgba(235, 87, 87, 0.4)' }
+      { label: 'Минимальный', color: '#6FCF97' },
+      { label: 'Средний', color: '#F2C94C' },
+      { label: 'Высокий', color: '#F2994A' },
+      { label: 'Критический', color: '#EB5757' }
     ];
 
     let riskIndex = parseInt(localStorage.getItem('risk_idx') || '0', 10);
 
     function applyRisk(idx) {
       const item = riskLevels[idx] || riskLevels[0];
-      const badge = document.getElementById('risk-badge');
-      badge.style.color = item.color;
-      badge.style.backgroundColor = item.bg;
-      badge.style.borderColor = item.border;
-      document.getElementById('risk-label').textContent = item.label;
+      document.getElementById('risk-dot').style.backgroundColor = item.color;
+      const valEl = document.getElementById('risk-value');
+      valEl.textContent = item.label;
+      valEl.style.color = item.color;
     }
     applyRisk(riskIndex);
 
