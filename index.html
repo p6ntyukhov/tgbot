@@ -347,42 +347,12 @@
     </div>
     <div class="sos-hint">Нажми, если нужна помощь</div>
   </div>
-
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
     tg.setHeaderColor('#211914');
     tg.setBackgroundColor('#211914');
-
-    (function applyFilmGrain() {
-      const canvas = document.createElement('canvas');
-      const size = 140;
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const imgData = ctx.createImageData(size, size);
-      const buffer = new Uint32Array(imgData.data.buffer);
-
-      for (let i = 0; i < buffer.length; i++) {
-        const isLight = Math.random() > 0.5;
-        const alpha = Math.floor(Math.random() * 26);
-        buffer[i] = isLight
-          ? (alpha << 24) | 0x00EAD8F3
-          : (alpha << 24) | 0x00000000;
-      }
-
-      ctx.putImageData(imgData, 0, 0);
-
-      const grainLayer = document.createElement('div');
-      grainLayer.style.position = 'fixed';
-      grainLayer.style.inset = '0';
-      grainLayer.style.pointerEvents = 'none';
-      grainLayer.style.zIndex = '9999';
-      grainLayer.style.backgroundImage = `url(${canvas.toDataURL('image/png')})`;
-      grainLayer.style.backgroundRepeat = 'repeat';
-      document.body.appendChild(grainLayer);
-    })();
 
     function pluralizeDayWord(n) {
       const mod10 = n % 10;
@@ -398,42 +368,217 @@
       localStorage.setItem('clean_start_ts', startTimestamp);
     }
 
-    function updateCounter() {
-      const diffMs = Date.now() - Number(startTimestamp);
-      const days = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-      document.getElementById('days-number').textContent = days;
-      document.getElementById('days-top-word').textContent = pluralizeDayWord(days);
+    function interpolatePoints(x, points) {
+      if (x <= points[0].x) return points[0].y;
+      if (x >= points[points.length - 1].x) return points[points.length - 1].y;
+      for (let i = 0; i < points.length - 1; i++) {
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        if (x >= p1.x && x <= p2.x) {
+          const ratio = (x - p1.x) / (p2.x - p1.x);
+          return p1.y + ratio * (p2.y - p1.y);
+        }
+      }
+      return points[points.length - 1].y;
     }
-    updateCounter();
 
-    const riskLevels = [
-      { label: 'минимальный', color: '#6FCF97' },
-      { label: 'средний', color: '#F2C94C' },
-      { label: 'высокий', color: '#F2994A' },
-      { label: 'критический', color: '#EB5757' }
-    ];
+    function getBaseDayRisk(d) {
+      const points = [
+        { x: 0, y: 40 },
+        { x: 1, y: 40 },
+        { x: 3, y: 45 },
+        { x: 8, y: 50 },
+        { x: 14, y: 42 },
+        { x: 30, y: 32 },
+        { x: 45, y: 35 },
+        { x: 66, y: 22 },
+        { x: 90, y: 15 },
+        { x: 180, y: 8 },
+        { x: 365, y: 5 }
+      ];
+      return interpolatePoints(d, points);
+    }
 
-    let riskIndex = parseInt(localStorage.getItem('risk_idx') || '0', 10);
+    function getMilestoneRisk(d) {
+      const milestones =;
+      let maxBonus = 0;
+      let activeM = null;
+      for (const m of milestones) {
+        const bonus = 10 * Math.max(0, 1 - Math.abs(d - m) / 2);
+        if (bonus > maxBonus) {
+          maxBonus = bonus;
+          activeM = m;
+        }
+      }
+      return { value: maxBonus, milestone: activeM };
+    }
 
-    function applyRisk(idx) {
-      const item = riskLevels[idx] || riskLevels[0];
-      document.getElementById('risk-dot').style.backgroundColor = item.color;
+    function getCircadianRisk(now) {
+      const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+      const points = [
+        { x: -30, y: 28 },
+        { x: 180, y: 30 },
+        { x: 450, y: 12 },
+        { x: 780, y: 0 },
+        { x: 1110, y: 10 },
+        { x: 1290, y: 22 },
+        { x: 1410, y: 28 },
+        { x: 1620, y: 30 }
+      ];
+      return interpolatePoints(mins, points);
+    }
+
+    function getRemissionMultiplier(d) {
+      if (d <= 45) return 1.0;
+      if (d >= 180) return 0.65;
+      return 1.0 - ((d - 45) / (180 - 45)) * (1.0 - 0.65);
+    }
+
+    function getWeekendRisk(now) {
+      const day = now.getDay();
+      const hour = now.getHours() + now.getMinutes() / 60;
+
+      if (day === 5) {
+        if (hour < 17) return 0;
+        if (hour < 21) return ((hour - 17) / 4) * 10;
+        return 10;
+      }
+      if (day === 6) {
+        return 10;
+      }
+      if (day === 0) {
+        if (hour < 20) return 10;
+        return Math.max(0, 10 * (1 - (hour - 20) / 4));
+      }
+      return 0;
+    }
+
+    function getSosHistory() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('sos_press_history') || '[]');
+        const twelveHoursAgo = Date.now() - 12 * 3600 * 1000;
+        return raw.filter(ts => ts > twelveHoursAgo);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function getSosRisk(nowMs) {
+      const history = getSosHistory();
+      if (history.length === 0) return { value: 0, count: 0, hoursAgo: 0 };
+
+      const lastTs = history[history.length - 1];
+      const deltaHours = (nowMs - lastTs) / (3600 * 1000);
+      if (deltaHours >= 4) return { value: 0, count: history.length, hoursAgo: deltaHours };
+
+      const baseBoost = 25 + Math.min(20, 10 * (history.length - 1));
+      const value = baseBoost * Math.max(0, 1 - deltaHours / 4);
+      return { value, count: history.length, hoursAgo: deltaHours };
+    }
+
+    let lastRiskReport = null;
+
+    function calculateDynamicRisk(nowMs) {
+      const now = new Date(nowMs);
+      const exactDays = Math.max(0, (nowMs - Number(startTimestamp)) / (86400 * 1000));
+
+      const rDay = getBaseDayRisk(exactDays);
+      const milestoneObj = getMilestoneRisk(exactDays);
+      const rMilestone = milestoneObj.value;
+      const rTimeRaw = getCircadianRisk(now);
+      const mRemission = getRemissionMultiplier(exactDays);
+      const rTimeEffective = rTimeRaw * mRemission;
+      const rWeekend = getWeekendRisk(now);
+      const sosObj = getSosRisk(nowMs);
+      const rSos = sosObj.value;
+
+      const rawSum = rDay + rMilestone + rTimeEffective + rWeekend + rSos;
+      const percent = Math.min(99, Math.max(5, Math.round(rawSum)));
+
+      let status = { label: 'низкий риск', color: '#6FCF97', advice: 'Стабильный фон, высокий уровень контроля.' };
+      if (percent >= 85) {
+        status = { label: 'критическая зона', color: '#EB5757', advice: 'Пик уязвимости или активный кризис — фокус на том, чтобы переждать 20 минут.' };
+      } else if (percent >= 65) {
+        status = { label: 'высокий риск', color: '#F2994A', advice: 'Опасное окно — нужна смена обстановки и отвлечение.' };
+      } else if (percent >= 35) {
+        status = { label: 'повышенное внимание', color: '#F2C94C', advice: 'Привычка ещё свежа или накопилась усталость — важно соблюдать рутину.' };
+      }
+
+      return {
+        percent,
+        exactDays,
+        rDay,
+        rMilestone,
+        milestone: milestoneObj.milestone,
+        rTimeRaw,
+        mRemission,
+        rTimeEffective,
+        rWeekend,
+        rSos,
+        sosCount: sosObj.count,
+        status
+      };
+    }
+
+    function updateDashboard() {
+      const nowMs = Date.now();
+      const risk = calculateDynamicRisk(nowMs);
+      lastRiskReport = risk;
+
+      const wholeDays = Math.floor(risk.exactDays);
+      document.getElementById('days-number').textContent = wholeDays;
+      document.getElementById('days-top-word').textContent = pluralizeDayWord(wholeDays);
+
+      document.getElementById('risk-dot').style.backgroundColor = risk.status.color;
       const valEl = document.getElementById('risk-value');
-      valEl.textContent = item.label;
-      valEl.style.color = item.color;
+      valEl.textContent = `${risk.status.label} (${risk.percent}%)`;
+      valEl.style.color = risk.status.color;
     }
-    applyRisk(riskIndex);
 
-    function cycleRisk() {
+    updateDashboard();
+    setInterval(updateDashboard, 60000);
+
+    function showRiskDetails() {
       if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
-      riskIndex = (riskIndex + 1) % riskLevels.length;
-      localStorage.setItem('risk_idx', riskIndex);
-      applyRisk(riskIndex);
+      if (!lastRiskReport) return;
+      const r = lastRiskReport;
+      const lines = [
+        `Индекс риска: ${r.percent}% (${r.status.label})`,
+        `${r.status.advice}`,
+        ``,
+        `• Срок (${r.exactDays.toFixed(1)} дн.): +${r.rDay.toFixed(1)}%`
+      ];
+      if (r.rMilestone > 0.1) {
+        lines.push(`• Круглая дата (${r.milestone} дн.): +${r.rMilestone.toFixed(1)}%`);
+      }
+      lines.push(`• Время суток: +${r.rTimeEffective.toFixed(1)}% (база ${r.rTimeRaw.toFixed(0)}% × ${r.mRemission.toFixed(2)})`);
+      if (r.rWeekend > 0.1) {
+        lines.push(`• Выходной фактор: +${r.rWeekend.toFixed(1)}%`);
+      }
+      if (r.rSos > 0.1) {
+        lines.push(`• Кризис SOS (${r.sosCount} за 12ч): +${r.rSos.toFixed(1)}%`);
+      }
+      tg.showAlert(lines.join('\n'));
     }
 
     function triggerSOS() {
       if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
-      tg.showAlert('Режим экстренной поддержки активирован. Сделай глубокий вдох — ты не один.');
+      const nowMs = Date.now();
+      const history = getSosHistory();
+      const fifteenMins = 15 * 60 * 1000;
+
+      if (history.length > 0 && (nowMs - history[history.length - 1]) < fifteenMins) {
+        const waitMins = Math.ceil((fifteenMins - (nowMs - history[history.length - 1])) / 60000);
+        tg.showAlert(`Режим SOS уже активен. Повторное усиление доступно через ${waitMins} мин.\n\nСфокусируйся на дыхании — пережди ближайшие 20 минут.`);
+        return;
+      }
+
+      history.push(nowMs);
+      localStorage.setItem('sos_press_history', JSON.stringify(history));
+      updateDashboard();
+
+      const boost = 25 + Math.min(20, 10 * (history.length - 1));
+      tg.showAlert(`Активирован режим SOS (+${boost}% к тревоге на 4 часа).\n\nСделай глубокий вдох. Твоя единственная задача сейчас — переждать ближайшие 20 минут.`);
     }
 
     function openSection(name) {
@@ -442,3 +587,5 @@
   </script>
 </body>
 </html>
+
+ 
