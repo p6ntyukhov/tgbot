@@ -400,7 +400,7 @@
     }
 
     function getMilestoneRisk(d) {
-      const milestones =;
+      const milestones = new Array(14, 30, 66, 90, 180, 365);
       let maxBonus = 0;
       let activeM = null;
       for (const m of milestones) {
