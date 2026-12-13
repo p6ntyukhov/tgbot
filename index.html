@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Free & Forever</title>
- <script src="https://telegram.org"></script>
+  <script src="https://telegram.org"></script>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -38,6 +38,16 @@
       display: flex;
       flex-direction: column;
       position: relative;
+    }
+
+    .main-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main-view.hidden {
+      display: none;
     }
 
     .header {
@@ -107,7 +117,6 @@
       text-transform: uppercase;
       color: var(--cream-bright);
     }
-
     .risk-badge {
       margin-top: 16px;
       display: inline-flex;
@@ -122,6 +131,10 @@
       font-weight: 600;
       color: #FFFFFF;
       cursor: pointer;
+    }
+
+    .risk-badge:active {
+      background-color: rgba(243, 234, 216, 0.1);
     }
 
     .risk-dot {
@@ -205,28 +218,45 @@
       align-items: center;
       justify-content: center;
       padding: 10px 0;
+      perspective: 1000px;
     }
 
-    .sos-btn {
+    .sos-flipper {
       width: 244px;
       height: 244px;
-      border-radius: 50%;
-      background-color: var(--sos-fill);
-      border: 1px solid rgba(243, 234, 216, 0.16);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
-      transition: transform 0.09s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.09s ease, box-shadow 0.09s ease;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: pan-y;
     }
 
-    .sos-btn:active {
-      transform: scale(0.945) translateY(3px);
+    .sos-flipper.flipped {
+      transform: rotateY(180deg);
+    }
+    .sos-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      transition: transform 0.09s ease, background-color 0.09s ease;
+    }
+
+    .sos-front {
+      background-color: var(--sos-fill);
+      border: 1px solid rgba(243, 234, 216, 0.16);
+    }
+
+    .sos-front:active {
+      transform: scale(0.95);
       background-color: #8C1E18;
-      box-shadow: 
-        0 3px 8px rgba(0, 0, 0, 0.5),
-        inset 0 4px 10px rgba(0, 0, 0, 0.35);
     }
 
     .sos-text {
@@ -236,6 +266,52 @@
       padding-left: 0.06em;
       line-height: 1;
       color: #FFFFFF;
+      position: relative;
+      z-index: 2;
+    }
+
+    .sos-back {
+      background-color: #1F6E43;
+      border: 1.5px solid #6FCF97;
+      transform: rotateY(180deg);
+    }
+
+    .sos-back:active {
+      transform: rotateY(180deg) scale(0.95);
+      background-color: #185735;
+    }
+
+    .success-text {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding-left: 0.08em;
+      line-height: 1;
+      color: #FFFFFF;
+      position: relative;
+      z-index: 2;
+    }
+
+    .success-sub {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hold-ring-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 0%;
+      background-color: rgba(20, 5, 4, 0.65);
+      pointer-events: none;
+      z-index: 1;
     }
 
     .sos-hint {
@@ -245,11 +321,158 @@
       color: var(--accent-gold);
       opacity: 0.88;
       padding-bottom: 2px;
+      text-align: center;
+    }
+
+    .subview {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      min-height: calc(100vh - 38px);
+    }
+
+    .subview.active {
+      display: flex;
+    }
+
+    .sub-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--cream-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .sub-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--cream-main);
+    }
+
+    .cal-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .cal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .cal-month {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: capitalize;
+      color: var(--cream-bright);
+    }
+
+    .cal-nav {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cal-nav button {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(243, 234, 216, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--cream-main);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cream-muted);
+      margin-bottom: 10px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cream-muted);
+      background: rgba(243, 234, 216, 0.03);
+    }
+
+    .cal-day.empty {
+      background: transparent;
+    }
+
+    .cal-day.clean {
+      background: rgba(111, 207, 151, 0.18);
+      border: 1px solid rgba(111, 207, 151, 0.4);
+      color: #6FCF97;
+    }
+
+    .cal-day.relapse {
+      background: rgba(235, 87, 87, 0.22);
+      border: 1px solid rgba(235, 87, 87, 0.5);
+      color: #EB5757;
+    }
+
+    .cal-day.today {
+      box-shadow: 0 0 0 1.5px var(--accent-gold);
+    }
+
+    .cal-legend {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--cream-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
     }
   </style>
 </head>
 <body>
 
+<div class="main-view" id="main-view">
   <div class="header">
     <h1>FREE & FOREVER</h1>
     <p>ПУТЬ К СВОБОДЕ И ЧИСТОТЕ</p>
@@ -266,7 +489,7 @@
 
     <div class="risk-badge" onclick="showRiskDetails()">
       <span class="risk-dot" id="risk-dot"></span>
-      <span>Риск: <span class="risk-value" id="risk-value">минимальный</span></span>
+      <span>Риск: <span class="risk-value" id="risk-value">расчёт...</span></span>
     </div>
   </div>
 
@@ -341,18 +564,105 @@
 
   <div class="sos-section">
     <div class="sos-btn-wrap">
-      <button class="sos-btn" onclick="triggerSOS()">
-        <span class="sos-text">SOS</span>
-      </button>
+      <div class="sos-flipper" id="sos-flipper">
+        <div class="sos-face sos-front" id="sos-front">
+          <div class="hold-ring-fill" id="hold-fill-front"></div>
+          <span class="sos-text" id="sos-front-label">SOS</span>
+        </div>
+
+        <div class="sos-face sos-back" id="sos-back">
+          <div class="hold-ring-fill" id="hold-fill-back"></div>
+          <span class="success-text" id="sos-back-label">SUCCESS</span>
+          <span class="success-sub">Нажми, чтобы отметить день</span>
+        </div>
+      </div>
     </div>
-    <div class="sos-hint">Нажми, если нужна помощь</div>
+    <div class="sos-hint" id="sos-hint">Свайпни для успеха · Удержи 5 сек — срыв</div>
   </div>
+</div>
+
+<div class="subview" id="view-tracker">
+  <div class="sub-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="sub-title">Трекер чистоты</div>
+  </div>
+
+  <div class="cal-card">
+    <div class="cal-top">
+      <div class="cal-month" id="cal-month-label">Декабрь 2026</div>
+      <div class="cal-nav">
+        <button onclick="changeMonth(-1)">‹</button>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+    </div>
+    <div class="cal-weekdays">
+      <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+
+    <div class="cal-legend">
+      <div class="legend-item">
+        <span class="legend-dot" style="background: rgba(111,207,151,0.4); border: 1px solid #6FCF97;"></span>
+        <span>Чистый день</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background: rgba(235,87,87,0.4); border: 1px solid #EB5757;"></span>
+        <span>Срыв</span>
+      </div>
+    </div>
+  </div>
+</div>
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    tg.setHeaderColor('#211914');
-    tg.setBackgroundColor('#211914');
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor('#211914');
+      tg.setBackgroundColor('#211914');
+    }
+
+    function showMessage(text) {
+      if (tg && tg.showAlert) {
+        tg.showAlert(text);
+      } else {
+        alert(text);
+      }
+    }
+
+    function haptic(type) {
+      if (!tg || !tg.HapticFeedback) return;
+      if (type === 'heavy') tg.HapticFeedback.impactOccurred('heavy');
+      else tg.HapticFeedback.selectionChanged();
+    }
+
+    (function applyFilmGrain() {
+      const canvas = document.createElement('canvas');
+      const size = 140;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.createImageData(size, size);
+      const buffer = new Uint32Array(imgData.data.buffer);
+
+      for (let i = 0; i < buffer.length; i++) {
+        const isLight = Math.random() > 0.5;
+        const alpha = Math.floor(Math.random() * 26);
+        buffer[i] = isLight
+          ? (alpha << 24) | 0x00EAD8F3
+          : (alpha << 24) | 0x00000000;
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+
+      const grainLayer = document.createElement('div');
+      grainLayer.style.position = 'fixed';
+      grainLayer.style.inset = '0';
+      grainLayer.style.pointerEvents = 'none';
+      grainLayer.style.zIndex = '9999';
+      grainLayer.style.backgroundImage = 'url(' + canvas.toDataURL('image/png') + ')';
+      grainLayer.style.backgroundRepeat = 'repeat';
+      document.body.appendChild(grainLayer);
+    })();
 
     function pluralizeDayWord(n) {
       const mod10 = n % 10;
@@ -369,21 +679,21 @@
     }
 
     function interpolatePoints(x, points) {
-      if (x <= points[0].x) return points[0].y;
-      if (x >= points[points.length - 1].x) return points[points.length - 1].y;
+      if (x <= points.at(0).x) return points.at(0).y;
+      if (x >= points.at(-1).x) return points.at(-1).y;
       for (let i = 0; i < points.length - 1; i++) {
-        const p1 = points[i];
-        const p2 = points[i + 1];
+        const p1 = points.at(i);
+        const p2 = points.at(i + 1);
         if (x >= p1.x && x <= p2.x) {
           const ratio = (x - p1.x) / (p2.x - p1.x);
           return p1.y + ratio * (p2.y - p1.y);
         }
       }
-      return points[points.length - 1].y;
+      return points.at(-1).y;
     }
 
     function getBaseDayRisk(d) {
-      const points = [
+      const points = new Array(
         { x: 0, y: 40 },
         { x: 1, y: 40 },
         { x: 3, y: 45 },
@@ -395,7 +705,7 @@
         { x: 90, y: 15 },
         { x: 180, y: 8 },
         { x: 365, y: 5 }
-      ];
+      );
       return interpolatePoints(d, points);
     }
 
@@ -412,10 +722,9 @@
       }
       return { value: maxBonus, milestone: activeM };
     }
-
     function getCircadianRisk(now) {
       const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-      const points = [
+      const points = new Array(
         { x: -30, y: 28 },
         { x: 180, y: 30 },
         { x: 450, y: 12 },
@@ -424,7 +733,7 @@
         { x: 1290, y: 22 },
         { x: 1410, y: 28 },
         { x: 1620, y: 30 }
-      ];
+      );
       return interpolatePoints(mins, points);
     }
 
@@ -443,9 +752,7 @@
         if (hour < 21) return ((hour - 17) / 4) * 10;
         return 10;
       }
-      if (day === 6) {
-        return 10;
-      }
+      if (day === 6) return 10;
       if (day === 0) {
         if (hour < 20) return 10;
         return Math.max(0, 10 * (1 - (hour - 20) / 4));
@@ -455,25 +762,25 @@
 
     function getSosHistory() {
       try {
-        const raw = JSON.parse(localStorage.getItem('sos_press_history') || '[]');
+        const raw = JSON.parse(localStorage.getItem('sos_press_history') || '');
         const twelveHoursAgo = Date.now() - 12 * 3600 * 1000;
         return raw.filter(ts => ts > twelveHoursAgo);
       } catch (e) {
-        return [];
+        return new Array();
       }
     }
 
     function getSosRisk(nowMs) {
       const history = getSosHistory();
-      if (history.length === 0) return { value: 0, count: 0, hoursAgo: 0 };
+      if (history.length === 0) return { value: 0, count: 0 };
 
-      const lastTs = history[history.length - 1];
+      const lastTs = history.at(-1);
       const deltaHours = (nowMs - lastTs) / (3600 * 1000);
-      if (deltaHours >= 4) return { value: 0, count: history.length, hoursAgo: deltaHours };
+      if (deltaHours >= 4) return { value: 0, count: history.length };
 
       const baseBoost = 25 + Math.min(20, 10 * (history.length - 1));
       const value = baseBoost * Math.max(0, 1 - deltaHours / 4);
-      return { value, count: history.length, hoursAgo: deltaHours };
+      return { value, count: history.length };
     }
 
     let lastRiskReport = null;
@@ -495,13 +802,13 @@
       const rawSum = rDay + rMilestone + rTimeEffective + rWeekend + rSos;
       const percent = Math.min(99, Math.max(5, Math.round(rawSum)));
 
-      let status = { label: 'низкий риск', color: '#6FCF97', advice: 'Стабильный фон, высокий уровень контроля.' };
+      let status = { label: 'минимальный', color: '#6FCF97', advice: 'Стабильный фон, высокий уровень контроля.' };
       if (percent >= 85) {
-        status = { label: 'критическая зона', color: '#EB5757', advice: 'Пик уязвимости или активный кризис — фокус на том, чтобы переждать 20 минут.' };
+        status = { label: 'критический', color: '#EB5757', advice: 'Пик уязвимости или активный кризис — фокус на том, чтобы переждать 20 минут.' };
       } else if (percent >= 65) {
-        status = { label: 'высокий риск', color: '#F2994A', advice: 'Опасное окно — нужна смена обстановки и отвлечение.' };
+        status = { label: 'высокий', color: '#F2994A', advice: 'Опасное окно — нужна смена обстановки и отвлечение.' };
       } else if (percent >= 35) {
-        status = { label: 'повышенное внимание', color: '#F2C94C', advice: 'Привычка ещё свежа или накопилась усталость — важно соблюдать рутину.' };
+        status = { label: 'средний', color: '#F2C94C', advice: 'Привычка ещё свежа или накопилась усталость — важно соблюдать рутину.' };
       }
 
       return {
@@ -531,7 +838,7 @@
 
       document.getElementById('risk-dot').style.backgroundColor = risk.status.color;
       const valEl = document.getElementById('risk-value');
-      valEl.textContent = `${risk.status.label} (${risk.percent}%)`;
+      valEl.textContent = risk.status.label;
       valEl.style.color = risk.status.color;
     }
 
@@ -539,37 +846,37 @@
     setInterval(updateDashboard, 60000);
 
     function showRiskDetails() {
-      if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      haptic('select');
       if (!lastRiskReport) return;
       const r = lastRiskReport;
-      const lines = [
-        `Индекс риска: ${r.percent}% (${r.status.label})`,
-        `${r.status.advice}`,
-        ``,
-        `• Срок (${r.exactDays.toFixed(1)} дн.): +${r.rDay.toFixed(1)}%`
-      ];
+      const lines = new Array(
+        'Индекс риска: ' + r.percent + '% (' + r.status.label + ')',
+        r.status.advice,
+        '',
+        '• Срок (' + r.exactDays.toFixed(1) + ' дн.): +' + r.rDay.toFixed(1) + '%'
+      );
       if (r.rMilestone > 0.1) {
-        lines.push(`• Круглая дата (${r.milestone} дн.): +${r.rMilestone.toFixed(1)}%`);
+        lines.push('• Круглая дата (' + r.milestone + ' дн.): +' + r.rMilestone.toFixed(1) + '%');
       }
-      lines.push(`• Время суток: +${r.rTimeEffective.toFixed(1)}% (база ${r.rTimeRaw.toFixed(0)}% × ${r.mRemission.toFixed(2)})`);
+      lines.push('• Время суток: +' + r.rTimeEffective.toFixed(1) + '% (база ' + r.rTimeRaw.toFixed(0) + '% × ' + r.mRemission.toFixed(2) + ')');
       if (r.rWeekend > 0.1) {
-        lines.push(`• Выходной фактор: +${r.rWeekend.toFixed(1)}%`);
+        lines.push('• Выходной фактор: +' + r.rWeekend.toFixed(1) + '%');
       }
       if (r.rSos > 0.1) {
-        lines.push(`• Кризис SOS (${r.sosCount} за 12ч): +${r.rSos.toFixed(1)}%`);
+        lines.push('• Кризис SOS (' + r.sosCount + ' за 12ч): +' + r.rSos.toFixed(1) + '%');
       }
-      tg.showAlert(lines.join('\n'));
+      showMessage(lines.join('\n'));
     }
 
     function triggerSOS() {
-      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
+      haptic('heavy');
       const nowMs = Date.now();
       const history = getSosHistory();
       const fifteenMins = 15 * 60 * 1000;
 
-      if (history.length > 0 && (nowMs - history[history.length - 1]) < fifteenMins) {
-        const waitMins = Math.ceil((fifteenMins - (nowMs - history[history.length - 1])) / 60000);
-        tg.showAlert(`Режим SOS уже активен. Повторное усиление доступно через ${waitMins} мин.\n\nСфокусируйся на дыхании — пережди ближайшие 20 минут.`);
+      if (history.length > 0 && (nowMs - history.at(-1)) < fifteenMins) {
+        const waitMins = Math.ceil((fifteenMins - (nowMs - history.at(-1))) / 60000);
+        showMessage('Режим SOS уже активен. Повторное усиление доступно через ' + waitMins + ' мин.\n\nСфокусируйся на дыхании — пережди ближайшие 20 минут.');
         return;
       }
 
@@ -578,13 +885,255 @@
       updateDashboard();
 
       const boost = 25 + Math.min(20, 10 * (history.length - 1));
-      tg.showAlert(`Активирован режим SOS (+${boost}% к тревоге на 4 часа).\n\nСделай глубокий вдох. Твоя единственная задача сейчас — переждать ближайшие 20 минут.`);
+      showMessage('Активирован режим SOS (+' + boost + '% к тревоге на 4 часа).\n\nСделай глубокий вдох. Твоя единственная задача сейчас — переждать ближайшие 20 минут.');
     }
 
     function openSection(name) {
-      if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      haptic('select');
+      if (name === 'tracker') {
+        document.getElementById('main-view').classList.add('hidden');
+        document.getElementById('view-tracker').classList.add('active');
+        if (tg && tg.BackButton) {
+          tg.BackButton.show();
+          tg.BackButton.onClick(goHome);
+        }
+        renderCalendar();
+      }
     }
-        if ('serviceWorker' in navigator) {
+
+    function goHome() {
+      haptic('select');
+      document.getElementById('view-tracker').classList.remove('active');
+      document.getElementById('main-view').classList.remove('hidden');
+      if (tg && tg.BackButton) {
+        tg.BackButton.hide();
+      }
+      updateDashboard();
+    }
+    const sosFlipper = document.getElementById('sos-flipper');
+    const holdFillFront = document.getElementById('hold-fill-front');
+    const holdFillBack = document.getElementById('hold-fill-back');
+    const sosFrontLabel = document.getElementById('sos-front-label');
+    const sosBackLabel = document.getElementById('sos-back-label');
+
+    let pointerStartX = 0;
+    let pointerStartTime = 0;
+    let isSwiped = false;
+    let isHolding = false;
+    let holdTimer = null;
+    let holdInterval = null;
+
+    function resetHoldVisuals() {
+      clearTimeout(holdTimer);
+      clearInterval(holdInterval);
+      isHolding = false;
+      holdFillFront.style.height = '0%';
+      holdFillBack.style.height = '0%';
+      sosFrontLabel.textContent = 'SOS';
+      sosBackLabel.textContent = 'SUCCESS';
+    }
+
+    sosFlipper.addEventListener('pointerdown', (e) => {
+      pointerStartX = e.clientX;
+      pointerStartTime = Date.now();
+      isSwiped = false;
+      isHolding = true;
+
+      holdInterval = setInterval(() => {
+        if (!isHolding) return;
+        const elapsed = Date.now() - pointerStartTime;
+        if (elapsed > 350) {
+          const pct = Math.min(100, ((elapsed - 350) / 4650) * 100);
+          holdFillFront.style.height = pct + '%';
+          holdFillBack.style.height = pct + '%';
+          const secLeft = Math.ceil((5000 - elapsed) / 1000);
+          if (secLeft > 0 && secLeft <= 5) {
+            sosFrontLabel.textContent = secLeft;
+            sosBackLabel.textContent = secLeft;
+            if (elapsed % 1000 < 85) haptic('select');
+          }
+        }
+      }, 60);
+
+      holdTimer = setTimeout(() => {
+        if (!isHolding) return;
+        resetHoldVisuals();
+        recordRelapse();
+      }, 5000);
+    });
+
+    sosFlipper.addEventListener('pointermove', (e) => {
+      const diffX = e.clientX - pointerStartX;
+      if (Math.abs(diffX) > 36 && !isSwiped) {
+        isSwiped = true;
+        resetHoldVisuals();
+        sosFlipper.classList.toggle('flipped');
+        haptic('select');
+      }
+    });
+
+    sosFlipper.addEventListener('pointerup', () => {
+      const elapsed = Date.now() - pointerStartTime;
+      const wasHolding = isHolding;
+      resetHoldVisuals();
+
+      if (wasHolding && !isSwiped && elapsed < 450) {
+        if (sosFlipper.classList.contains('flipped')) {
+          recordSuccess();
+        } else {
+          triggerSOS();
+        }
+      }
+    });
+
+    sosFlipper.addEventListener('pointercancel', resetHoldVisuals);
+    sosFlipper.addEventListener('pointerleave', resetHoldVisuals);
+
+    function getCleanDates() {
+      try { return JSON.parse(localStorage.getItem('clean_dates') || ''); }
+      catch (e) { return new Array(); }
+    }
+
+    function getRelapseDates() {
+      try { return JSON.parse(localStorage.getItem('relapse_dates') || ''); }
+      catch (e) { return new Array(); }
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      return now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+    }
+
+    function recordSuccess() {
+      haptic('heavy');
+      launchConfetti();
+
+      const key = getTodayKey();
+      const cleanList = getCleanDates();
+      if (!cleanList.includes(key)) {
+        cleanList.push(key);
+        localStorage.setItem('clean_dates', JSON.stringify(cleanList));
+      }
+
+      const relapses = getRelapseDates().filter(d => d !== key);
+      localStorage.setItem('relapse_dates', JSON.stringify(relapses));
+
+      sosBackLabel.textContent = 'ГОТОВО ✓';
+      setTimeout(() => {
+        sosBackLabel.textContent = 'SUCCESS';
+        sosFlipper.classList.remove('flipped');
+      }, 1800);
+    }
+
+    function recordRelapse() {
+      haptic('heavy');
+      setTimeout(() => haptic('heavy'), 150);
+      setTimeout(() => haptic('heavy'), 300);
+
+      const key = getTodayKey();
+      const relapses = getRelapseDates();
+      if (!relapses.includes(key)) {
+        relapses.push(key);
+        localStorage.setItem('relapse_dates', JSON.stringify(relapses));
+      }
+
+      const cleanList = getCleanDates().filter(d => d !== key);
+      localStorage.setItem('clean_dates', JSON.stringify(cleanList));
+
+      startTimestamp = Date.now();
+      localStorage.setItem('clean_start_ts', startTimestamp);
+      updateDashboard();
+      showMessage('Поражение зафиксировано. День отмечен красным в календаре, а счётчик обнулён.\n\nНе вини себя — сделай выводы и начинай новый отсчёт.');
+    }
+
+    function launchConfetti() {
+      const colors = new Array('#6FCF97', '#CCA97E', '#F3EAD8', '#F2C94C', '#EB5757');
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement('div');
+        piece.style.position = 'fixed';
+        piece.style.left = (Math.random() * 100) + 'vw';
+        piece.style.top = '-12px';
+        piece.style.width = (6 + Math.random() * 6) + 'px';
+        piece.style.height = (6 + Math.random() * 8) + 'px';
+        piece.style.backgroundColor = colors.at(Math.floor(Math.random() * colors.length));
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.zIndex = '10000';
+        piece.style.pointerEvents = 'none';
+        document.body.appendChild(piece);
+
+        const duration = 1400 + Math.random() * 1200;
+        const drift = (Math.random() - 0.5) * 140;
+        const rotate = Math.random() * 720;
+
+        piece.animate(new Array(
+          { transform: 'translate3d(0, 0, 0) rotate(0deg)', opacity: 1 },
+          { transform: 'translate3d(' + drift + 'px, 102vh, 0) rotate(' + rotate + 'deg)', opacity: 0.2 }
+        ), {
+          duration: duration,
+          easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)'
+        }).onfinish = () => piece.remove();
+      }
+    }
+
+    let calDate = new Date();
+
+    function changeMonth(delta) {
+      haptic('select');
+      calDate.setMonth(calDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('cal-grid');
+      const label = document.getElementById('cal-month-label');
+      grid.innerHTML = '';
+
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      const monthNames = new Array('Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь');
+      label.textContent = monthNames.at(month) + ' ' + year;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const offset = firstDay === 0 ? 6 : firstDay - 1;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const startDayObj = new Date(Number(startTimestamp));
+      startDayObj.setHours(0, 0, 0, 0);
+      const todayObj = new Date();
+      todayObj.setHours(0, 0, 0, 0);
+
+      const relapses = getRelapseDates();
+      const cleanList = getCleanDates();
+
+      for (let i = 0; i < offset; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day empty';
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-day';
+        cell.textContent = d;
+
+        const cellDate = new Date(year, month, d);
+        const dateKey = year + '-' + (month + 1) + '-' + d;
+
+        if (relapses.includes(dateKey)) {
+          cell.classList.add('relapse');
+        } else if (cleanList.includes(dateKey) || (cellDate >= startDayObj && cellDate <= todayObj)) {
+          cell.classList.add('clean');
+        }
+
+        if (cellDate.getTime() === todayObj.getTime()) {
+          cell.classList.add('today');
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
@@ -592,5 +1141,3 @@
   </script>
 </body>
 </html>
-
- 
