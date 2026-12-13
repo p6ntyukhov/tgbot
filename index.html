@@ -17,11 +17,10 @@
       --cream-muted: rgba(243, 234, 216, 0.55);
       --accent-gold: #C8A97E;
       --border-subtle: rgba(243, 234, 216, 0.08);
-      /* Цвета для 3D кнопки SOS */
-      --sos-top: #C93B32;
-      --sos-bottom: #8E1F18;
-      --sos-base: #520E0A;
-      --sos-glow: rgba(201, 59, 50, 0.35);
+      /* Матовый рубиново-терракотовый цвет для минималистичной 3D-кнопки */
+      --sos-top: #B8352D;
+      --sos-bottom: #8C211B;
+      --sos-base: #4D100C;
     }
 
     * {
@@ -37,10 +36,10 @@
       color: var(--cream-main);
       font-family: 'Inter', -apple-system, sans-serif;
       min-height: 100vh;
-      padding: 20px 18px 36px;
+      padding: 20px 18px 28px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     /* Заголовок */
@@ -70,7 +69,7 @@
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
-      padding: 16px 18px;
+      padding: 15px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -123,7 +122,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 18px;
+      padding: 15px 18px;
       border-bottom: 1px solid var(--border-subtle);
       cursor: pointer;
       transition: background 0.15s ease;
@@ -167,88 +166,53 @@
       color: var(--cream-muted);
     }
 
-    /* Зона большой 3D-кнопки SOS */
+    /* Зона большой минималистичной 3D-кнопки SOS */
     .sos-section {
       flex: 1;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px 0 10px;
-    }
-
-    .sos-ring {
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(42, 28, 22, 0.9) 0%, rgba(21, 16, 12, 1) 75%);
-      border: 1px solid rgba(243, 234, 216, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 
-        inset 0 4px 14px rgba(0, 0, 0, 0.8),
-        0 10px 30px rgba(0, 0, 0, 0.5);
+      padding: 12px 0;
     }
 
     .sos-3d-btn {
-      width: 172px;
-      height: 172px;
+      width: 224px;
+      height: 224px;
       border-radius: 50%;
       border: none;
       cursor: pointer;
-      position: relative;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       background: linear-gradient(180deg, var(--sos-top) 0%, var(--sos-bottom) 100%);
-      color: var(--cream-main);
-      /* Многослойная тень для 3D-объёма и толщины */
+      /* Чистый 3D-объём: нижняя грань, мягкая тень на фон и лёгкий верхний блик */
       box-shadow: 
-        0 10px 0 var(--sos-base),
-        0 18px 32px rgba(0, 0, 0, 0.75),
-        0 0 35px var(--sos-glow),
-        inset 0 2px 3px rgba(255, 255, 255, 0.35),
-        inset 0 -4px 8px rgba(0, 0, 0, 0.4);
-      transform: translateY(-5px);
+        0 12px 0 var(--sos-base),
+        0 22px 38px rgba(0, 0, 0, 0.7),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      transform: translateY(-6px);
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
 
-    /* Внутренний глянцевый ободок */
-    .sos-3d-btn::after {
-      content: "";
-      position: absolute;
-      inset: 8px;
-      border-radius: 50%;
-      border: 1px solid rgba(243, 234, 216, 0.22);
-      pointer-events: none;
-    }
-
     .sos-3d-btn:active {
-      transform: translateY(4px);
+      transform: translateY(5px);
       box-shadow: 
         0 1px 0 var(--sos-base),
-        0 6px 14px rgba(0, 0, 0, 0.8),
-        0 0 20px var(--sos-glow),
-        inset 0 3px 6px rgba(0, 0, 0, 0.5);
+        0 6px 16px rgba(0, 0, 0, 0.75),
+        inset 0 2px 5px rgba(0, 0, 0, 0.45);
     }
 
+    /* Эффект глубоко вдавленной надписи SOS */
     .sos-text {
-      font-size: 46px;
+      font-size: 58px;
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       line-height: 1;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-    }
-
-    .sos-sub {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: rgba(243, 234, 216, 0.85);
-      margin-top: 6px;
+      padding-left: 0.08em; /* Компенсация межбуквенного интервала для идеального центра */
+      color: #5E140F;
+      text-shadow: 
+        0 1.5px 1px rgba(255, 255, 255, 0.22),
+        0 -1.5px 2px rgba(25, 3, 2, 0.85);
     }
   </style>
 </head>
@@ -329,14 +293,11 @@
     </div>
   </div>
 
-  <!-- Большая 3D-кнопка SOS снизу -->
+  <!-- Большая минималистичная 3D-кнопка SOS -->
   <div class="sos-section">
-    <div class="sos-ring">
-      <button class="sos-3d-btn" onclick="triggerSOS()">
-        <span class="sos-text">SOS</span>
-        <span class="sos-sub">Нужна помощь</span>
-      </button>
-    </div>
+    <button class="sos-3d-btn" onclick="triggerSOS()">
+      <span class="sos-text">SOS</span>
+    </button>
   </div>
 
   <script>
