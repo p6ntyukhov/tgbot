@@ -11,14 +11,15 @@
   <style>
     :root {
       --bg-chocolate: #211914;
-      --bg-card: #2B211A;
-      --bg-card-hover: #352920;
+      --bg-card: #2C221B;
+      --bg-card-hover: #362A21;
       --cream-main: #F3EAD8;
       --cream-bright: #E6CFAF;
       --cream-muted: rgba(243, 234, 216, 0.58);
       --accent-gold: #CCA97E;
-      --border-subtle: rgba(243, 234, 216, 0.1);
+      --border-subtle: rgba(243, 234, 216, 0.11);
       --sos-fill: #A62821;
+      --grain-img: none;
     }
 
     * {
@@ -38,6 +39,35 @@
       display: flex;
       flex-direction: column;
       position: relative;
+    }
+
+    .bg-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: var(--grain-img);
+      background-repeat: repeat;
+    }
+
+    .screen-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: radial-gradient(circle, rgba(111, 207, 151, 0.42) 0%, rgba(31, 110, 67, 0.65) 100%);
+      opacity: 0;
+      transition: opacity 0.55s ease-out;
+    }
+
+    .screen-flash.active {
+      opacity: 1;
+      transition: none;
+    }
+
+    .main-view, .subview {
+      position: relative;
+      z-index: 1;
     }
 
     .main-view {
@@ -125,16 +155,12 @@
       gap: 6px;
       padding: 4px 12px;
       border-radius: 100px;
-      background-color: rgba(243, 234, 216, 0.05);
-      border: 1px solid rgba(243, 234, 216, 0.1);
+      background-color: #221A14;
+      border: 1px solid rgba(243, 234, 216, 0.12);
       font-size: 11px;
       font-weight: 600;
       color: #FFFFFF;
       cursor: pointer;
-    }
-
-    .risk-badge:active {
-      background-color: rgba(243, 234, 216, 0.1);
     }
 
     .risk-dot {
@@ -233,6 +259,7 @@
     .sos-flipper.flipped {
       transform: rotateY(180deg);
     }
+
     .sos-face {
       position: absolute;
       inset: 0;
@@ -249,6 +276,15 @@
       transition: transform 0.09s ease, background-color 0.09s ease;
     }
 
+    .sos-face::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--grain-img);
+      background-repeat: repeat;
+      pointer-events: none;
+      z-index: 3;
+    }
     .sos-front {
       background-color: var(--sos-fill);
       border: 1px solid rgba(243, 234, 216, 0.16);
@@ -297,7 +333,7 @@
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 255, 255, 0.85);
       margin-top: 8px;
       position: relative;
       z-index: 2;
@@ -327,7 +363,7 @@
     .subview {
       display: none;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       min-height: calc(100vh - 38px);
     }
 
@@ -391,7 +427,7 @@
       width: 30px;
       height: 30px;
       border-radius: 8px;
-      background: rgba(243, 234, 216, 0.06);
+      background-color: #221A14;
       border: 1px solid var(--border-subtle);
       color: var(--cream-main);
       cursor: pointer;
@@ -423,27 +459,39 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--cream-muted);
-      background: rgba(243, 234, 216, 0.03);
+      background-color: #221A14;
+      border: 1px solid rgba(243, 234, 216, 0.06);
+      cursor: pointer;
     }
 
-    .cal-day.empty {
-      background: transparent;
+    .cal-day.empty, .cal-day.future {
+      background-color: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.future {
+      opacity: 0.35;
     }
 
     .cal-day.clean {
-      background: rgba(111, 207, 151, 0.18);
-      border: 1px solid rgba(111, 207, 151, 0.4);
+      background-color: #213B2B;
+      border-color: #468C62;
       color: #6FCF97;
     }
 
     .cal-day.relapse {
-      background: rgba(235, 87, 87, 0.22);
-      border: 1px solid rgba(235, 87, 87, 0.5);
+      background-color: #44211E;
+      border-color: #A63A33;
       color: #EB5757;
     }
 
     .cal-day.today {
       box-shadow: 0 0 0 1.5px var(--accent-gold);
+    }
+
+    .cal-day.selected {
+      box-shadow: 0 0 0 2px #FFFFFF;
     }
 
     .cal-legend {
@@ -468,9 +516,66 @@
       height: 10px;
       border-radius: 3px;
     }
+
+    .day-editor {
+      display: none;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 16px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .day-editor.active {
+      display: flex;
+    }
+
+    .editor-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cream-bright);
+    }
+
+    .editor-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .ed-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .ed-clean {
+      background-color: #213B2B;
+      border-color: #468C62;
+      color: #6FCF97;
+    }
+
+    .ed-relapse {
+      background-color: #44211E;
+      border-color: #A63A33;
+      color: #EB5757;
+    }
+
+    .ed-clear {
+      background-color: #221A14;
+      border-color: var(--border-subtle);
+      color: var(--cream-muted);
+    }
   </style>
 </head>
 <body>
+
+<div class="bg-grain"></div>
+<div class="screen-flash" id="screen-flash"></div>
 
 <div class="main-view" id="main-view">
   <div class="header">
@@ -571,13 +676,12 @@
         </div>
 
         <div class="sos-face sos-back" id="sos-back">
-          <div class="hold-ring-fill" id="hold-fill-back"></div>
           <span class="success-text" id="sos-back-label">SUCCESS</span>
           <span class="success-sub">Нажми, чтобы отметить день</span>
         </div>
       </div>
     </div>
-    <div class="sos-hint" id="sos-hint">Свайпни для успеха · Удержи 5 сек — срыв</div>
+    <div class="sos-hint">Нажми, если нужна помощь</div>
   </div>
 </div>
 
@@ -602,13 +706,22 @@
 
     <div class="cal-legend">
       <div class="legend-item">
-        <span class="legend-dot" style="background: rgba(111,207,151,0.4); border: 1px solid #6FCF97;"></span>
+        <span class="legend-dot" style="background: #213B2B; border: 1px solid #468C62;"></span>
         <span>Чистый день</span>
       </div>
       <div class="legend-item">
-        <span class="legend-dot" style="background: rgba(235,87,87,0.4); border: 1px solid #EB5757;"></span>
+        <span class="legend-dot" style="background: #44211E; border: 1px solid #A63A33;"></span>
         <span>Срыв</span>
       </div>
+    </div>
+  </div>
+
+  <div class="day-editor" id="day-editor">
+    <div class="editor-title" id="editor-title">Исправить дату:</div>
+    <div class="editor-actions">
+      <button class="ed-btn ed-clean" onclick="setDayStatus('clean')">Чистый</button>
+      <button class="ed-btn ed-relapse" onclick="setDayStatus('relapse')">Срыв</button>
+      <button class="ed-btn ed-clear" onclick="setDayStatus('clear')">Сбросить</button>
     </div>
   </div>
 </div>
@@ -622,11 +735,8 @@
     }
 
     function showMessage(text) {
-      if (tg && tg.showAlert) {
-        tg.showAlert(text);
-      } else {
-        alert(text);
-      }
+      if (tg && tg.showAlert) tg.showAlert(text);
+      else alert(text);
     }
 
     function haptic(type) {
@@ -635,7 +745,7 @@
       else tg.HapticFeedback.selectionChanged();
     }
 
-    (function applyFilmGrain() {
+    (function generateGrainTexture() {
       const canvas = document.createElement('canvas');
       const size = 140;
       canvas.width = size;
@@ -653,15 +763,7 @@
       }
 
       ctx.putImageData(imgData, 0, 0);
-
-      const grainLayer = document.createElement('div');
-      grainLayer.style.position = 'fixed';
-      grainLayer.style.inset = '0';
-      grainLayer.style.pointerEvents = 'none';
-      grainLayer.style.zIndex = '9999';
-      grainLayer.style.backgroundImage = 'url(' + canvas.toDataURL('image/png') + ')';
-      grainLayer.style.backgroundRepeat = 'repeat';
-      document.body.appendChild(grainLayer);
+      document.documentElement.style.setProperty('--grain-img', 'url(' + canvas.toDataURL('image/png') + ')');
     })();
 
     function pluralizeDayWord(n) {
@@ -694,45 +796,28 @@
 
     function getBaseDayRisk(d) {
       const points = new Array(
-        { x: 0, y: 40 },
-        { x: 1, y: 40 },
-        { x: 3, y: 45 },
-        { x: 8, y: 50 },
-        { x: 14, y: 42 },
-        { x: 30, y: 32 },
-        { x: 45, y: 35 },
-        { x: 66, y: 22 },
-        { x: 90, y: 15 },
-        { x: 180, y: 8 },
-        { x: 365, y: 5 }
+        { x: 0, y: 40 }, { x: 1, y: 40 }, { x: 3, y: 45 }, { x: 8, y: 50 },
+        { x: 14, y: 42 }, { x: 30, y: 32 }, { x: 45, y: 35 }, { x: 66, y: 22 },
+        { x: 90, y: 15 }, { x: 180, y: 8 }, { x: 365, y: 5 }
       );
       return interpolatePoints(d, points);
     }
 
     function getMilestoneRisk(d) {
       const milestones = new Array(14, 30, 66, 90, 180, 365);
-      let maxBonus = 0;
-      let activeM = null;
+      let maxBonus = 0, activeM = null;
       for (const m of milestones) {
         const bonus = 10 * Math.max(0, 1 - Math.abs(d - m) / 2);
-        if (bonus > maxBonus) {
-          maxBonus = bonus;
-          activeM = m;
-        }
+        if (bonus > maxBonus) { maxBonus = bonus; activeM = m; }
       }
       return { value: maxBonus, milestone: activeM };
     }
+
     function getCircadianRisk(now) {
       const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
       const points = new Array(
-        { x: -30, y: 28 },
-        { x: 180, y: 30 },
-        { x: 450, y: 12 },
-        { x: 780, y: 0 },
-        { x: 1110, y: 10 },
-        { x: 1290, y: 22 },
-        { x: 1410, y: 28 },
-        { x: 1620, y: 30 }
+        { x: -30, y: 28 }, { x: 180, y: 30 }, { x: 450, y: 12 }, { x: 780, y: 0 },
+        { x: 1110, y: 10 }, { x: 1290, y: 22 }, { x: 1410, y: 28 }, { x: 1620, y: 30 }
       );
       return interpolatePoints(mins, points);
     }
@@ -740,47 +825,31 @@
     function getRemissionMultiplier(d) {
       if (d <= 45) return 1.0;
       if (d >= 180) return 0.65;
-      return 1.0 - ((d - 45) / (180 - 45)) * (1.0 - 0.65);
+      return 1.0 - ((d - 45) / (180 - 45)) * 0.35;
     }
 
     function getWeekendRisk(now) {
       const day = now.getDay();
       const hour = now.getHours() + now.getMinutes() / 60;
-
-      if (day === 5) {
-        if (hour < 17) return 0;
-        if (hour < 21) return ((hour - 17) / 4) * 10;
-        return 10;
-      }
+      if (day === 5) return hour < 17 ? 0 : (hour < 21 ? ((hour - 17) / 4) * 10 : 10);
       if (day === 6) return 10;
-      if (day === 0) {
-        if (hour < 20) return 10;
-        return Math.max(0, 10 * (1 - (hour - 20) / 4));
-      }
+      if (day === 0) return hour < 20 ? 10 : Math.max(0, 10 * (1 - (hour - 20) / 4));
       return 0;
     }
-
     function getSosHistory() {
       try {
-        const raw = JSON.parse(localStorage.getItem('sos_press_history') || '');
-        const twelveHoursAgo = Date.now() - 12 * 3600 * 1000;
-        return raw.filter(ts => ts > twelveHoursAgo);
-      } catch (e) {
-        return new Array();
-      }
+        const raw = JSON.parse(localStorage.getItem('sos_press_history') || '[]');
+        return raw.filter(ts => ts > Date.now() - 12 * 3600 * 1000);
+      } catch (e) { return new Array(); }
     }
 
     function getSosRisk(nowMs) {
       const history = getSosHistory();
       if (history.length === 0) return { value: 0, count: 0 };
-
-      const lastTs = history.at(-1);
-      const deltaHours = (nowMs - lastTs) / (3600 * 1000);
+      const deltaHours = (nowMs - history.at(-1)) / (3600 * 1000);
       if (deltaHours >= 4) return { value: 0, count: history.length };
-
       const baseBoost = 25 + Math.min(20, 10 * (history.length - 1));
-      const value = baseBoost * Math.max(0, 1 - deltaHours / 4);
-      return { value, count: history.length };
+      return { value: baseBoost * Math.max(0, 1 - deltaHours / 4), count: history.length };
     }
 
     let lastRiskReport = null;
@@ -788,54 +857,31 @@
     function calculateDynamicRisk(nowMs) {
       const now = new Date(nowMs);
       const exactDays = Math.max(0, (nowMs - Number(startTimestamp)) / (86400 * 1000));
-
       const rDay = getBaseDayRisk(exactDays);
       const milestoneObj = getMilestoneRisk(exactDays);
-      const rMilestone = milestoneObj.value;
       const rTimeRaw = getCircadianRisk(now);
       const mRemission = getRemissionMultiplier(exactDays);
       const rTimeEffective = rTimeRaw * mRemission;
       const rWeekend = getWeekendRisk(now);
       const sosObj = getSosRisk(nowMs);
-      const rSos = sosObj.value;
 
-      const rawSum = rDay + rMilestone + rTimeEffective + rWeekend + rSos;
+      const rawSum = rDay + milestoneObj.value + rTimeEffective + rWeekend + sosObj.value;
       const percent = Math.min(99, Math.max(5, Math.round(rawSum)));
 
       let status = { label: 'минимальный', color: '#6FCF97', advice: 'Стабильный фон, высокий уровень контроля.' };
-      if (percent >= 85) {
-        status = { label: 'критический', color: '#EB5757', advice: 'Пик уязвимости или активный кризис — фокус на том, чтобы переждать 20 минут.' };
-      } else if (percent >= 65) {
-        status = { label: 'высокий', color: '#F2994A', advice: 'Опасное окно — нужна смена обстановки и отвлечение.' };
-      } else if (percent >= 35) {
-        status = { label: 'средний', color: '#F2C94C', advice: 'Привычка ещё свежа или накопилась усталость — важно соблюдать рутину.' };
-      }
+      if (percent >= 85) status = { label: 'критический', color: '#EB5757', advice: 'Пик уязвимости или активный кризис — фокус на том, чтобы переждать 20 минут.' };
+      else if (percent >= 65) status = { label: 'высокий', color: '#F2994A', advice: 'Опасное окно — нужна смена обстановки и отвлечение.' };
+      else if (percent >= 35) status = { label: 'средний', color: '#F2C94C', advice: 'Привычка ещё свежа или накопилась усталость — важно соблюдать рутину.' };
 
-      return {
-        percent,
-        exactDays,
-        rDay,
-        rMilestone,
-        milestone: milestoneObj.milestone,
-        rTimeRaw,
-        mRemission,
-        rTimeEffective,
-        rWeekend,
-        rSos,
-        sosCount: sosObj.count,
-        status
-      };
+      return { percent, exactDays, rDay, rMilestone: milestoneObj.value, milestone: milestoneObj.milestone, rTimeRaw, mRemission, rTimeEffective, rWeekend, rSos: sosObj.value, sosCount: sosObj.count, status };
     }
 
     function updateDashboard() {
-      const nowMs = Date.now();
-      const risk = calculateDynamicRisk(nowMs);
+      const risk = calculateDynamicRisk(Date.now());
       lastRiskReport = risk;
-
       const wholeDays = Math.floor(risk.exactDays);
       document.getElementById('days-number').textContent = wholeDays;
       document.getElementById('days-top-word').textContent = pluralizeDayWord(wholeDays);
-
       document.getElementById('risk-dot').style.backgroundColor = risk.status.color;
       const valEl = document.getElementById('risk-value');
       valEl.textContent = risk.status.label;
@@ -851,20 +897,13 @@
       const r = lastRiskReport;
       const lines = new Array(
         'Индекс риска: ' + r.percent + '% (' + r.status.label + ')',
-        r.status.advice,
-        '',
+        r.status.advice, '',
         '• Срок (' + r.exactDays.toFixed(1) + ' дн.): +' + r.rDay.toFixed(1) + '%'
       );
-      if (r.rMilestone > 0.1) {
-        lines.push('• Круглая дата (' + r.milestone + ' дн.): +' + r.rMilestone.toFixed(1) + '%');
-      }
-      lines.push('• Время суток: +' + r.rTimeEffective.toFixed(1) + '% (база ' + r.rTimeRaw.toFixed(0) + '% × ' + r.mRemission.toFixed(2) + ')');
-      if (r.rWeekend > 0.1) {
-        lines.push('• Выходной фактор: +' + r.rWeekend.toFixed(1) + '%');
-      }
-      if (r.rSos > 0.1) {
-        lines.push('• Кризис SOS (' + r.sosCount + ' за 12ч): +' + r.rSos.toFixed(1) + '%');
-      }
+      if (r.rMilestone > 0.1) lines.push('• Круглая дата (' + r.milestone + ' дн.): +' + r.rMilestone.toFixed(1) + '%');
+      lines.push('• Время суток: +' + r.rTimeEffective.toFixed(1) + '%');
+      if (r.rWeekend > 0.1) lines.push('• Выходной фактор: +' + r.rWeekend.toFixed(1) + '%');
+      if (r.rSos > 0.1) lines.push('• Кризис SOS (' + r.sosCount + ' за 12ч): +' + r.rSos.toFixed(1) + '%');
       showMessage(lines.join('\n'));
     }
 
@@ -872,18 +911,14 @@
       haptic('heavy');
       const nowMs = Date.now();
       const history = getSosHistory();
-      const fifteenMins = 15 * 60 * 1000;
-
-      if (history.length > 0 && (nowMs - history.at(-1)) < fifteenMins) {
-        const waitMins = Math.ceil((fifteenMins - (nowMs - history.at(-1))) / 60000);
+      if (history.length > 0 && (nowMs - history.at(-1)) < 15 * 60 * 1000) {
+        const waitMins = Math.ceil((15 * 60 * 1000 - (nowMs - history.at(-1))) / 60000);
         showMessage('Режим SOS уже активен. Повторное усиление доступно через ' + waitMins + ' мин.\n\nСфокусируйся на дыхании — пережди ближайшие 20 минут.');
         return;
       }
-
       history.push(nowMs);
       localStorage.setItem('sos_press_history', JSON.stringify(history));
       updateDashboard();
-
       const boost = 25 + Math.min(20, 10 * (history.length - 1));
       showMessage('Активирован режим SOS (+' + boost + '% к тревоге на 4 часа).\n\nСделай глубокий вдох. Твоя единственная задача сейчас — переждать ближайшие 20 минут.');
     }
@@ -893,10 +928,9 @@
       if (name === 'tracker') {
         document.getElementById('main-view').classList.add('hidden');
         document.getElementById('view-tracker').classList.add('active');
-        if (tg && tg.BackButton) {
-          tg.BackButton.show();
-          tg.BackButton.onClick(goHome);
-        }
+        selectedDateKey = null;
+        document.getElementById('day-editor').classList.remove('active');
+        if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goHome); }
         renderCalendar();
       }
     }
@@ -905,51 +939,40 @@
       haptic('select');
       document.getElementById('view-tracker').classList.remove('active');
       document.getElementById('main-view').classList.remove('hidden');
-      if (tg && tg.BackButton) {
-        tg.BackButton.hide();
-      }
+      if (tg && tg.BackButton) tg.BackButton.hide();
       updateDashboard();
     }
+
     const sosFlipper = document.getElementById('sos-flipper');
     const holdFillFront = document.getElementById('hold-fill-front');
-    const holdFillBack = document.getElementById('hold-fill-back');
     const sosFrontLabel = document.getElementById('sos-front-label');
     const sosBackLabel = document.getElementById('sos-back-label');
 
-    let pointerStartX = 0;
-    let pointerStartTime = 0;
-    let isSwiped = false;
-    let isHolding = false;
-    let holdTimer = null;
-    let holdInterval = null;
+    let pointerStartX = 0, pointerStartTime = 0, isSwiped = false, isHolding = false, holdTimer = null, holdInterval = null;
 
     function resetHoldVisuals() {
       clearTimeout(holdTimer);
       clearInterval(holdInterval);
       isHolding = false;
       holdFillFront.style.height = '0%';
-      holdFillBack.style.height = '0%';
       sosFrontLabel.textContent = 'SOS';
-      sosBackLabel.textContent = 'SUCCESS';
     }
-
     sosFlipper.addEventListener('pointerdown', (e) => {
       pointerStartX = e.clientX;
       pointerStartTime = Date.now();
       isSwiped = false;
       isHolding = true;
 
+      if (sosFlipper.classList.contains('flipped')) return;
+
       holdInterval = setInterval(() => {
         if (!isHolding) return;
         const elapsed = Date.now() - pointerStartTime;
         if (elapsed > 350) {
-          const pct = Math.min(100, ((elapsed - 350) / 4650) * 100);
-          holdFillFront.style.height = pct + '%';
-          holdFillBack.style.height = pct + '%';
+          holdFillFront.style.height = Math.min(100, ((elapsed - 350) / 4650) * 100) + '%';
           const secLeft = Math.ceil((5000 - elapsed) / 1000);
           if (secLeft > 0 && secLeft <= 5) {
             sosFrontLabel.textContent = secLeft;
-            sosBackLabel.textContent = secLeft;
             if (elapsed % 1000 < 85) haptic('select');
           }
         }
@@ -963,8 +986,7 @@
     });
 
     sosFlipper.addEventListener('pointermove', (e) => {
-      const diffX = e.clientX - pointerStartX;
-      if (Math.abs(diffX) > 36 && !isSwiped) {
+      if (Math.abs(e.clientX - pointerStartX) > 36 && !isSwiped) {
         isSwiped = true;
         resetHoldVisuals();
         sosFlipper.classList.toggle('flipped');
@@ -976,13 +998,9 @@
       const elapsed = Date.now() - pointerStartTime;
       const wasHolding = isHolding;
       resetHoldVisuals();
-
       if (wasHolding && !isSwiped && elapsed < 450) {
-        if (sosFlipper.classList.contains('flipped')) {
-          recordSuccess();
-        } else {
-          triggerSOS();
-        }
+        if (sosFlipper.classList.contains('flipped')) recordSuccess();
+        else triggerSOS();
       }
     });
 
@@ -990,55 +1008,52 @@
     sosFlipper.addEventListener('pointerleave', resetHoldVisuals);
 
     function getCleanDates() {
-      try { return JSON.parse(localStorage.getItem('clean_dates') || ''); }
-      catch (e) { return new Array(); }
+      try { return JSON.parse(localStorage.getItem('clean_dates') || '[]'); } catch (e) { return new Array(); }
     }
-
     function getRelapseDates() {
-      try { return JSON.parse(localStorage.getItem('relapse_dates') || ''); }
-      catch (e) { return new Array(); }
+      try { return JSON.parse(localStorage.getItem('relapse_dates') || '[]'); } catch (e) { return new Array(); }
     }
-
+    function getClearedDates() {
+      try { return JSON.parse(localStorage.getItem('cleared_dates') || '[]'); } catch (e) { return new Array(); }
+    }
     function getTodayKey() {
       const now = new Date();
       return now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
     }
 
+    function flashGreenScreen() {
+      const flash = document.getElementById('screen-flash');
+      flash.classList.add('active');
+      requestAnimationFrame(() => {
+        setTimeout(() => flash.classList.remove('active'), 40);
+      });
+    }
+
     function recordSuccess() {
       haptic('heavy');
-      launchConfetti();
-
+      flashGreenScreen();
       const key = getTodayKey();
       const cleanList = getCleanDates();
-      if (!cleanList.includes(key)) {
-        cleanList.push(key);
-        localStorage.setItem('clean_dates', JSON.stringify(cleanList));
-      }
-
-      const relapses = getRelapseDates().filter(d => d !== key);
-      localStorage.setItem('relapse_dates', JSON.stringify(relapses));
+      if (!cleanList.includes(key)) { cleanList.push(key); localStorage.setItem('clean_dates', JSON.stringify(cleanList)); }
+      localStorage.setItem('relapse_dates', JSON.stringify(getRelapseDates().filter(d => d !== key)));
+      localStorage.setItem('cleared_dates', JSON.stringify(getClearedDates().filter(d => d !== key)));
 
       sosBackLabel.textContent = 'ГОТОВО ✓';
       setTimeout(() => {
         sosBackLabel.textContent = 'SUCCESS';
         sosFlipper.classList.remove('flipped');
-      }, 1800);
+      }, 1500);
     }
 
     function recordRelapse() {
       haptic('heavy');
       setTimeout(() => haptic('heavy'), 150);
       setTimeout(() => haptic('heavy'), 300);
-
       const key = getTodayKey();
       const relapses = getRelapseDates();
-      if (!relapses.includes(key)) {
-        relapses.push(key);
-        localStorage.setItem('relapse_dates', JSON.stringify(relapses));
-      }
-
-      const cleanList = getCleanDates().filter(d => d !== key);
-      localStorage.setItem('clean_dates', JSON.stringify(cleanList));
+      if (!relapses.includes(key)) { relapses.push(key); localStorage.setItem('relapse_dates', JSON.stringify(relapses)); }
+      localStorage.setItem('clean_dates', JSON.stringify(getCleanDates().filter(d => d !== key)));
+      localStorage.setItem('cleared_dates', JSON.stringify(getClearedDates().filter(d => d !== key)));
 
       startTimestamp = Date.now();
       localStorage.setItem('clean_start_ts', startTimestamp);
@@ -1046,40 +1061,46 @@
       showMessage('Поражение зафиксировано. День отмечен красным в календаре, а счётчик обнулён.\n\nНе вини себя — сделай выводы и начинай новый отсчёт.');
     }
 
-    function launchConfetti() {
-      const colors = new Array('#6FCF97', '#CCA97E', '#F3EAD8', '#F2C94C', '#EB5757');
-      for (let i = 0; i < 65; i++) {
-        const piece = document.createElement('div');
-        piece.style.position = 'fixed';
-        piece.style.left = (Math.random() * 100) + 'vw';
-        piece.style.top = '-12px';
-        piece.style.width = (6 + Math.random() * 6) + 'px';
-        piece.style.height = (6 + Math.random() * 8) + 'px';
-        piece.style.backgroundColor = colors.at(Math.floor(Math.random() * colors.length));
-        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
-        piece.style.zIndex = '10000';
-        piece.style.pointerEvents = 'none';
-        document.body.appendChild(piece);
-
-        const duration = 1400 + Math.random() * 1200;
-        const drift = (Math.random() - 0.5) * 140;
-        const rotate = Math.random() * 720;
-
-        piece.animate(new Array(
-          { transform: 'translate3d(0, 0, 0) rotate(0deg)', opacity: 1 },
-          { transform: 'translate3d(' + drift + 'px, 102vh, 0) rotate(' + rotate + 'deg)', opacity: 0.2 }
-        ), {
-          duration: duration,
-          easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)'
-        }).onfinish = () => piece.remove();
-      }
-    }
-
     let calDate = new Date();
+    let selectedDateKey = null;
 
     function changeMonth(delta) {
       haptic('select');
       calDate.setMonth(calDate.getMonth() + delta);
+      selectedDateKey = null;
+      document.getElementById('day-editor').classList.remove('active');
+      renderCalendar();
+    }
+
+    function selectCalendarDay(dateKey, labelText) {
+      haptic('select');
+      selectedDateKey = dateKey;
+      document.getElementById('editor-title').textContent = 'Изменить статус за ' + labelText + ':';
+      document.getElementById('day-editor').classList.add('active');
+      renderCalendar();
+    }
+
+    function setDayStatus(status) {
+      if (!selectedDateKey) return;
+      haptic('select');
+      let cleanList = getCleanDates().filter(d => d !== selectedDateKey);
+      let relapses = getRelapseDates().filter(d => d !== selectedDateKey);
+      let cleared = getClearedDates().filter(d => d !== selectedDateKey);
+
+      if (status === 'clean') cleanList.push(selectedDateKey);
+      else if (status === 'relapse') relapses.push(selectedDateKey);
+      else if (status === 'clear') cleared.push(selectedDateKey);
+
+      localStorage.setItem('clean_dates', JSON.stringify(cleanList));
+      localStorage.setItem('relapse_dates', JSON.stringify(relapses));
+      localStorage.setItem('cleared_dates', JSON.stringify(cleared));
+
+      if (selectedDateKey === getTodayKey() && status === 'relapse') {
+        startTimestamp = Date.now();
+        localStorage.setItem('clean_start_ts', startTimestamp);
+        updateDashboard();
+      }
+
       renderCalendar();
     }
 
@@ -1091,6 +1112,7 @@
       const year = calDate.getFullYear();
       const month = calDate.getMonth();
       const monthNames = new Array('Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь');
+      const monthGenitive = new Array('января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря');
       label.textContent = monthNames.at(month) + ' ' + year;
 
       const firstDay = new Date(year, month, 1).getDay();
@@ -1104,6 +1126,7 @@
 
       const relapses = getRelapseDates();
       const cleanList = getCleanDates();
+      const cleared = getClearedDates();
 
       for (let i = 0; i < offset; i++) {
         const empty = document.createElement('div');
@@ -1119,24 +1142,20 @@
         const cellDate = new Date(year, month, d);
         const dateKey = year + '-' + (month + 1) + '-' + d;
 
-        if (relapses.includes(dateKey)) {
-          cell.classList.add('relapse');
-        } else if (cleanList.includes(dateKey) || (cellDate >= startDayObj && cellDate <= todayObj)) {
-          cell.classList.add('clean');
-        }
+        if (cellDate > todayObj) {
+          cell.classList.add('future');
+        } else {
+          if (relapses.includes(dateKey)) cell.classList.add('relapse');
+          else if (!cleared.includes(dateKey) && (cleanList.includes(dateKey) || (cellDate >= startDayObj && cellDate <= todayObj))) cell.classList.add('clean');
 
-        if (cellDate.getTime() === todayObj.getTime()) {
-          cell.classList.add('today');
+          if (cellDate.getTime() === todayObj.getTime()) cell.classList.add('today');
+          if (selectedDateKey === dateKey) cell.classList.add('selected');
+
+          cell.onclick = () => selectCalendarDay(dateKey, d + ' ' + monthGenitive.at(month));
         }
 
         grid.appendChild(cell);
       }
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
     }
   </script>
 </body>
