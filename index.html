@@ -597,6 +597,31 @@
     @keyframes goldShimmer {
       to { background-position: 200% center; }
     }
+     .cal-hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--cream-muted);
+      margin-top: 10px;
+    }
+
+    .reset-cal-btn {
+      margin-top: auto;
+      padding: 13px;
+      border-radius: 14px;
+      background-color: rgba(235, 87, 87, 0.12);
+      border: 1px solid rgba(235, 87, 87, 0.3);
+      color: #F28B82;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .reset-cal-btn:active {
+      background-color: rgba(235, 87, 87, 0.24);
+    }
   </style>
 </head>
 <body>
@@ -759,6 +784,15 @@
       <button class="ed-btn ed-clear" onclick="setDayStatus('clear')">Сбросить</button>
     </div>
   </div>
+    <div class="day-editor" id="day-editor">
+    <div class="editor-title" id="editor-title">Исправить дату:</div>
+    <div class="editor-actions">
+      <button class="ed-btn ed-clean" onclick="setDayStatus('clean')">Чистый</button>
+      <button class="ed-btn ed-relapse" onclick="setDayStatus('relapse')">Срыв</button>
+      <button class="ed-btn ed-clear" onclick="setDayStatus('clear')">Сбросить</button>
+    </div>
+  </div>
+</div>
 </div>
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1160,43 +1194,104 @@
       showMessage('Поражение зафиксировано. День отмечен красным в календаре, а счётчик обнулён.');
     }
 
-    let calDate = new Date();
-    let selectedDateKey = null;
+        let calDate = new Date();
+    let selectedDates = new Array();
+    let isMultiSelecting = false;
+    let isDragPainting = false;
+    let longPressTimer = null;
 
     function changeMonth(delta) {
       haptic('select');
       calDate.setMonth(calDate.getMonth() + delta);
-      selectedDateKey = null;
-      document.getElementById('day-editor').classList.remove('active');
+      clearSelection();
       renderCalendar();
     }
 
-    function selectCalendarDay(dateKey, labelText) {
-      haptic('select');
-      selectedDateKey = dateKey;
-      document.getElementById('editor-title').textContent = 'Изменить статус за ' + labelText + ':';
-      document.getElementById('day-editor').classList.add('active');
+    function clearSelection() {
+      selectedDates = new Array();
+      isMultiSelecting = false;
+      isDragPainting = false;
+      document.getElementById('day-editor').classList.remove('active');
+    }
+
+    function toggleDateInSelection(dateKey, labelText) {
+      if (selectedDates.includes(dateKey)) {
+        selectedDates = selectedDates.filter(k => k !== dateKey);
+      } else {
+        selectedDates.push(dateKey);
+      }
+
+      if (selectedDates.length === 0) {
+        clearSelection();
+      } else {
+        document.getElementById('day-editor').classList.add('active');
+        document.getElementById('editor-title').textContent = selectedDates.length === 1
+          ? 'Изменить статус за ' + labelText + ':'
+          : 'Выбрано дней: ' + selectedDates.length;
+      }
       renderCalendar();
+    }
+
+    function addDateToSelection(dateKey) {
+      if (!selectedDates.includes(dateKey)) {
+        selectedDates.push(dateKey);
+        haptic('select');
+        document.getElementById('day-editor').classList.add('active');
+        document.getElementById('editor-title').textContent = 'Выбрано дней: ' + selectedDates.length;
+        renderCalendar();
+      }
     }
 
     function setDayStatus(status) {
-      if (!selectedDateKey) return;
-      haptic('select');
-      let cleanList = getCleanDates().filter(d => d !== selectedDateKey);
-      let relapses = getRelapseDates().filter(d => d !== selectedDateKey);
-      let cleared = getClearedDates().filter(d => d !== selectedDateKey);
+      if (selectedDates.length === 0) return;
+      haptic('heavy');
+      let cleanList = getCleanDates().filter(d => !selectedDates.includes(d));
+      let relapses = getRelapseDates().filter(d => !selectedDates.includes(d));
+      let cleared = getClearedDates().filter(d => !selectedDates.includes(d));
 
-      if (status === 'clean') cleanList.push(selectedDateKey);
-      else if (status === 'relapse') relapses.push(selectedDateKey);
-      else if (status === 'clear') cleared.push(selectedDateKey);
+      for (const key of selectedDates) {
+        if (status === 'clean') cleanList.push(key);
+        else if (status === 'relapse') relapses.push(key);
+        else if (status === 'clear') cleared.push(key);
+      }
 
       localStorage.setItem('clean_dates', JSON.stringify(cleanList));
       localStorage.setItem('relapse_dates', JSON.stringify(relapses));
       localStorage.setItem('cleared_dates', JSON.stringify(cleared));
 
+      clearSelection();
       updateDashboard();
       renderCalendar();
     }
+
+    function resetEntireCalendar() {
+      haptic('heavy');
+      const doReset = () => {
+        localStorage.removeItem('clean_dates');
+        localStorage.removeItem('relapse_dates');
+        localStorage.removeItem('cleared_dates');
+        localStorage.removeItem('sos_press_history');
+        startTimestamp = Date.now();
+        localStorage.setItem('clean_start_ts', startTimestamp);
+        clearSelection();
+        updateDashboard();
+        renderCalendar();
+        showMessage('Календарь полностью очищен, счётчик сброшен на 0 дней.');
+      };
+
+      if (tg && tg.showConfirm) {
+        tg.showConfirm('Точно очистить весь календарь и обнулить счётчик дней?', (ok) => {
+          if (ok) doReset();
+        });
+      } else if (confirm('Точно очистить весь календарь и обнулить счётчик дней?')) {
+        doReset();
+      }
+    }
+
+    document.addEventListener('pointerup', () => {
+      clearTimeout(longPressTimer);
+      isDragPainting = false;
+    });
 
     function renderCalendar() {
       const grid = document.getElementById('cal-grid');
@@ -1229,6 +1324,8 @@
 
         const cellDate = new Date(year, month, d);
         const dateKey = formatDateKey(cellDate);
+        const labelText = d + ' ' + monthGenitive.at(month);
+        cell.dataset.key = dateKey;
 
         if (cellDate > todayObj) {
           cell.classList.add('future');
@@ -1237,9 +1334,44 @@
           else if (isDateClean(cellDate)) cell.classList.add('clean');
 
           if (cellDate.getTime() === todayObj.getTime()) cell.classList.add('today');
-          if (selectedDateKey === dateKey) cell.classList.add('selected');
+          if (selectedDates.includes(dateKey)) cell.classList.add('selected');
 
-          cell.onclick = () => selectCalendarDay(dateKey, d + ' ' + monthGenitive.at(month));
+          cell.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'touch') cell.releasePointerCapture(e.pointerId);
+            longPressTimer = setTimeout(() => {
+              isMultiSelecting = true;
+              isDragPainting = true;
+              haptic('heavy');
+              addDateToSelection(dateKey);
+            }, 380);
+          });
+
+          cell.addEventListener('pointerenter', () => {
+            if (isDragPainting) {
+              addDateToSelection(dateKey);
+            }
+          });
+
+          cell.addEventListener('pointermove', (e) => {
+            if (!isDragPainting) return;
+            const elUnderFinger = document.elementFromPoint(e.clientX, e.clientY);
+            if (elUnderFinger && elUnderFinger.dataset && elUnderFinger.dataset.key) {
+              addDateToSelection(elUnderFinger.dataset.key);
+            }
+          });
+
+          cell.addEventListener('click', () => {
+            if (isMultiSelecting) {
+              haptic('select');
+              toggleDateInSelection(dateKey, labelText);
+            } else {
+              haptic('select');
+              selectedDates = new Array(dateKey);
+              document.getElementById('day-editor').classList.add('active');
+              document.getElementById('editor-title').textContent = 'Изменить статус за ' + labelText + ':';
+              renderCalendar();
+            }
+          });
         }
 
         grid.appendChild(cell);
