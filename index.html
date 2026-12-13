@@ -14,6 +14,7 @@
       --bg-card: #2B211A;
       --bg-card-hover: #352920;
       --cream-main: #F3EAD8;
+      --cream-bright: #E6CFAF;
       --cream-muted: rgba(243, 234, 216, 0.58);
       --accent-gold: #CCA97E;
       --border-subtle: rgba(243, 234, 216, 0.1);
@@ -33,26 +34,12 @@
       color: var(--cream-main);
       font-family: 'Inter', -apple-system, sans-serif;
       min-height: 100vh;
-      padding: 18px 18px 18px;
+      padding: 18px 18px 20px;
       display: flex;
       flex-direction: column;
       position: relative;
     }
 
-    /* Настоящая шероховатая текстура (плёночный шум) поверх всего экрана */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 999;
-      opacity: 0.14;
-      background-repeat: repeat;
-      background-size: 160px 160px;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://w3.org id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.55'/%3E%3C/svg%3E");
-    }
-
-    /* Шапка */
     .header {
       text-align: left;
       padding: 2px 2px 0;
@@ -76,13 +63,12 @@
       color: var(--accent-gold);
     }
 
-    /* Верхняя карточка со счетчиком (опущена чуть ниже от шапки) */
     .counter-card {
-      margin-top: 22px;
+      margin-top: 20px;
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
-      padding: 18px 16px 15px;
+      padding: 26px 16px 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -119,12 +105,11 @@
       line-height: 0.96;
       letter-spacing: 0.02em;
       text-transform: uppercase;
-      color: var(--accent-gold);
+      color: var(--cream-bright);
     }
 
-    /* Бейдж риска */
     .risk-badge {
-      margin-top: 14px;
+      margin-top: 16px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -152,9 +137,8 @@
       font-weight: 700;
     }
 
-    /* Меню разделов (опущено чуть ниже для равномерного воздуха) */
     .menu-group {
-      margin-top: 18px;
+      margin-top: 16px;
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
@@ -165,7 +149,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 11px 15px;
+      padding: 10.5px 15px;
       border-bottom: 1px solid var(--border-subtle);
       cursor: pointer;
     }
@@ -208,20 +192,24 @@
       color: var(--cream-muted);
     }
 
-    /* Крупная минималистичная кнопка SOS поднята выше к меню */
     .sos-section {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding-top: 22px;
-      padding-bottom: 4px;
+    }
+
+    .sos-btn-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0;
     }
 
     .sos-btn {
-      width: 254px;
-      height: 254px;
+      width: 244px;
+      height: 244px;
       border-radius: 50%;
       background-color: var(--sos-fill);
       border: 1px solid rgba(243, 234, 216, 0.16);
@@ -233,7 +221,6 @@
       transition: transform 0.09s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.09s ease, box-shadow 0.09s ease;
     }
 
-    /* Четкое физическое ощущение нажатия */
     .sos-btn:active {
       transform: scale(0.945) translateY(3px);
       background-color: #8C1E18;
@@ -243,7 +230,7 @@
     }
 
     .sos-text {
-      font-size: 74px;
+      font-size: 72px;
       font-weight: 900;
       letter-spacing: 0.06em;
       padding-left: 0.06em;
@@ -251,15 +238,13 @@
       color: #FFFFFF;
     }
 
-    /* Подпись опущена в самый низ экрана */
     .sos-hint {
-      margin-top: auto;
-      padding-top: 14px;
       font-size: 12.5px;
       font-weight: 500;
       letter-spacing: 0.02em;
       color: var(--accent-gold);
       opacity: 0.88;
+      padding-bottom: 2px;
     }
   </style>
 </head>
@@ -270,7 +255,6 @@
     <p>ПУТЬ К СВОБОДЕ И ЧИСТОТЕ</p>
   </div>
 
-  <!-- Верхняя карточка со счетчиком -->
   <div class="counter-card">
     <div class="streak-line" onclick="openSection('tracker')">
       <span class="streak-number" id="days-number">7</span>
@@ -286,7 +270,6 @@
     </div>
   </div>
 
-  <!-- Список разделов -->
   <div class="menu-group">
     <div class="menu-item" onclick="openSection('daily')">
       <div class="menu-left">
@@ -317,6 +300,18 @@
       </div>
     </div>
 
+    <div class="menu-item" onclick="openSection('stats')">
+      <div class="menu-left">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M18 20V10M12 20V4M6 20v-6"/>
+        </svg>
+        <span>Статистика</span>
+      </div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </div>
+
     <div class="menu-item" onclick="openSection('materials')">
       <div class="menu-left">
         <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -344,11 +339,12 @@
     </div>
   </div>
 
-  <!-- Крупная фронтальная кнопка SOS + подпись внизу -->
   <div class="sos-section">
-    <button class="sos-btn" onclick="triggerSOS()">
-      <span class="sos-text">SOS</span>
-    </button>
+    <div class="sos-btn-wrap">
+      <button class="sos-btn" onclick="triggerSOS()">
+        <span class="sos-text">SOS</span>
+      </button>
+    </div>
     <div class="sos-hint">Нажми, если нужна помощь</div>
   </div>
 
@@ -358,6 +354,35 @@
     tg.expand();
     tg.setHeaderColor('#211914');
     tg.setBackgroundColor('#211914');
+
+    (function applyFilmGrain() {
+      const canvas = document.createElement('canvas');
+      const size = 140;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.createImageData(size, size);
+      const buffer = new Uint32Array(imgData.data.buffer);
+
+      for (let i = 0; i < buffer.length; i++) {
+        const isLight = Math.random() > 0.5;
+        const alpha = Math.floor(Math.random() * 26);
+        buffer[i] = isLight
+          ? (alpha << 24) | 0x00EAD8F3
+          : (alpha << 24) | 0x00000000;
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+
+      const grainLayer = document.createElement('div');
+      grainLayer.style.position = 'fixed';
+      grainLayer.style.inset = '0';
+      grainLayer.style.pointerEvents = 'none';
+      grainLayer.style.zIndex = '9999';
+      grainLayer.style.backgroundImage = `url(${canvas.toDataURL('image/png')})`;
+      grainLayer.style.backgroundRepeat = 'repeat';
+      document.body.appendChild(grainLayer);
+    })();
 
     function pluralizeDayWord(n) {
       const mod10 = n % 10;
