@@ -2,7 +2,7 @@ const CACHE_NAME = 'ff-app-cache-v1';
 const ASSETS = [
   './',
   './index.html',
-  'https://telegram.org'
+  'https://telegram.org' + '/js/telegram-web-app.js'
 ];
 
 self.addEventListener('install', (event) => {
