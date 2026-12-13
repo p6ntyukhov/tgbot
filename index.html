@@ -36,24 +36,24 @@
       color: var(--cream-main);
       font-family: 'Inter', -apple-system, sans-serif;
       min-height: 100vh;
-      padding: 20px 18px 28px;
+      padding: 18px 18px 26px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 14px;
     }
 
     /* Заголовок */
     .header {
-      padding-top: 4px;
+      padding-top: 2px;
     }
 
     .header h1 {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--cream-main);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .header p {
@@ -64,12 +64,12 @@
       color: var(--accent-gold);
     }
 
-    /* Карточка участника */
-    .profile-card {
+    /* Блок крупного счётчика дней чистоты */
+    .streak-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 15px 18px;
+      border-radius: 18px;
+      padding: 18px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -78,36 +78,125 @@
       cursor: pointer;
     }
 
-    .profile-card::before {
+    .streak-card::before {
       content: "";
       position: absolute;
       left: 0;
-      top: 12px;
-      bottom: 12px;
+      top: 14px;
+      bottom: 14px;
       width: 3px;
       border-radius: 0 4px 4px 0;
       background-color: var(--accent-gold);
     }
 
-    .profile-info {
-      padding-left: 8px;
+    .streak-main {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding-left: 6px;
     }
 
-    .profile-name {
-      font-size: 16px;
-      font-weight: 600;
+    .streak-number {
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
       color: var(--cream-main);
-      margin-bottom: 4px;
     }
 
-    .profile-days {
-      font-size: 13px;
+    .streak-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .streak-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--cream-main);
+      line-height: 1.1;
+    }
+
+    .streak-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent-gold);
+    }
+
+    /* Отдельная карточка оценки риска срыва */
+    .risk-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .risk-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .risk-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       color: var(--cream-muted);
     }
 
-    .profile-days span {
-      color: var(--accent-gold);
-      font-weight: 500;
+    .risk-current {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6FCF97;
+      transition: color 0.2s ease;
+    }
+
+    .risk-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .risk-pill {
+      background-color: rgba(21, 16, 12, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cream-muted);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .risk-pill.active[data-level="low"] {
+      background-color: rgba(111, 207, 151, 0.14);
+      border-color: rgba(111, 207, 151, 0.45);
+      color: #6FCF97;
+    }
+
+    .risk-pill.active[data-level="mid"] {
+      background-color: rgba(242, 201, 76, 0.14);
+      border-color: rgba(242, 201, 76, 0.45);
+      color: #F2C94C;
+    }
+
+    .risk-pill.active[data-level="high"] {
+      background-color: rgba(242, 153, 74, 0.16);
+      border-color: rgba(242, 153, 74, 0.5);
+      color: #F2994A;
+    }
+
+    .risk-pill.active[data-level="critical"] {
+      background-color: rgba(235, 87, 87, 0.18);
+      border-color: rgba(235, 87, 87, 0.55);
+      color: #EB5757;
     }
 
     /* Меню разделов */
@@ -122,7 +211,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 15px 18px;
+      padding: 13px 16px;
       border-bottom: 1px solid var(--border-subtle);
       cursor: pointer;
       transition: background 0.15s ease;
@@ -139,15 +228,15 @@
     .menu-left {
       display: flex;
       align-items: center;
-      gap: 14px;
-      font-size: 15px;
+      gap: 12px;
+      font-size: 14px;
       font-weight: 500;
       color: var(--cream-main);
     }
 
     .menu-icon {
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       color: var(--accent-gold);
       flex-shrink: 0;
     }
@@ -156,7 +245,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
+      font-size: 12px;
       color: var(--cream-muted);
     }
 
@@ -172,12 +261,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 12px 0;
+      padding: 8px 0 4px;
     }
 
     .sos-3d-btn {
-      width: 224px;
-      height: 224px;
+      width: 210px;
+      height: 210px;
       border-radius: 50%;
       border: none;
       cursor: pointer;
@@ -185,11 +274,10 @@
       align-items: center;
       justify-content: center;
       background: linear-gradient(180deg, var(--sos-top) 0%, var(--sos-bottom) 100%);
-      /* Чистый 3D-объём: нижняя грань, мягкая тень на фон и лёгкий верхний блик */
       box-shadow: 
         0 12px 0 var(--sos-base),
         0 22px 38px rgba(0, 0, 0, 0.7),
-        inset 0 1px 1px rgba(255, 255, 255, 0.22);
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
       transform: translateY(-6px);
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
@@ -202,17 +290,18 @@
         inset 0 2px 5px rgba(0, 0, 0, 0.45);
     }
 
-    /* Эффект глубоко вдавленной надписи SOS */
-    .sos-text {
-      font-size: 58px;
+    .sos-svg {
+      width: 150px;
+      height: 64px;
+      overflow: visible;
+    }
+
+    .sos-svg text {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 56px;
       font-weight: 800;
       letter-spacing: 0.08em;
-      line-height: 1;
-      padding-left: 0.08em; /* Компенсация межбуквенного интервала для идеального центра */
-      color: #5E140F;
-      text-shadow: 
-        0 1.5px 1px rgba(255, 255, 255, 0.22),
-        0 -1.5px 2px rgba(25, 3, 2, 0.85);
+      fill: #F9F5EE;
     }
   </style>
 </head>
@@ -224,15 +313,32 @@
     <p>ПУТЬ К СВОБОДЕ И ЧИСТОТЕ</p>
   </div>
 
-  <!-- Карточка участника -->
-  <div class="profile-card" onclick="openSection('profile')">
-    <div class="profile-info">
-      <div class="profile-name" id="user-name">Участник</div>
-      <div class="profile-days">Счётчик дней · <span id="days-count">0 дней</span></div>
+  <!-- Крупный счётчик дней чистоты -->
+  <div class="streak-card" onclick="openSection('tracker')">
+    <div class="streak-main">
+      <div class="streak-number" id="days-number">7</div>
+      <div class="streak-label">
+        <div class="streak-title" id="days-word">дней</div>
+        <div class="streak-sub">чистоты</div>
+      </div>
     </div>
     <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M9 18l6-6-6-6"/>
     </svg>
+  </div>
+
+  <!-- Отдельная карточка оценки риска срыва -->
+  <div class="risk-card">
+    <div class="risk-header">
+      <span class="risk-title">Риск срыва сейчас</span>
+      <span class="risk-current" id="risk-status">Минимальный</span>
+    </div>
+    <div class="risk-pills">
+      <button class="risk-pill active" data-level="low" onclick="setRisk(this, 'Минимальный', '#6FCF97')">Миним.</button>
+      <button class="risk-pill" data-level="mid" onclick="setRisk(this, 'Средний', '#F2C94C')">Средний</button>
+      <button class="risk-pill" data-level="high" onclick="setRisk(this, 'Высокий', '#F2994A')">Высокий</button>
+      <button class="risk-pill" data-level="critical" onclick="setRisk(this, 'Очень высокий', '#EB5757')">Критич.</button>
+    </div>
   </div>
 
   <!-- Список разделов -->
@@ -270,60 +376,3 @@
       <div class="menu-left">
         <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/>
-          <path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>
-        </svg>
-        <span>Полезные материалы</span>
-      </div>
-      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M9 18l6-6-6-6"/>
-      </svg>
-    </div>
-
-    <div class="menu-item" onclick="openSection('about')">
-      <div class="menu-left">
-        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <circle cx="12" cy="12" r="9"/>
-          <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
-        </svg>
-        <span>О проекте</span>
-      </div>
-      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M9 18l6-6-6-6"/>
-      </svg>
-    </div>
-  </div>
-
-  <!-- Большая минималистичная 3D-кнопка SOS -->
-  <div class="sos-section">
-    <button class="sos-3d-btn" onclick="triggerSOS()">
-      <span class="sos-text">SOS</span>
-    </button>
-  </div>
-
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    tg.setHeaderColor('#15100C');
-    tg.setBackgroundColor('#15100C');
-
-    const user = tg.initDataUnsafe?.user;
-    if (user && user.first_name) {
-      document.getElementById('user-name').textContent = user.first_name;
-    }
-
-    function triggerSOS() {
-      if (tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred('heavy');
-      }
-      tg.showAlert('Режим экстренной поддержки активирован. Сделай глубокий вдох — ты не один.');
-    }
-
-    function openSection(name) {
-      if (tg.HapticFeedback) {
-        tg.HapticFeedback.selectionChanged();
-      }
-    }
-  </script>
-</body>
-</html>
