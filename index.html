@@ -930,8 +930,7 @@
     <div class="sos-hint">Нажми, если нужна помощь</div>
   </div>
 </div>
-<div class="subview" id="view-tracker">
-  <!-- Экран: Слово на каждый день -->
+<!-- Экран: Слово на каждый день -->
 <div class="subview" id="view-daily">
   <div class="sub-header">
     <button class="back-btn" onclick="goHome()">←</button>
@@ -994,6 +993,9 @@
 
   <button class="prayer-exit-btn" onclick="cancelPrayerTimer()">Выйти</button>
 </div>
+
+<!-- Экран: Трекер чистоты -->
+<div class="subview" id="view-tracker">
   <div class="sub-header">
     <button class="back-btn" onclick="goHome()" aria-label="Назад">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1040,9 +1042,8 @@
       <button class="ed-btn ed-clear" onclick="setDayStatus('clear')">Сбросить</button>
     </div>
   </div>
-      <div class="cal-hint">Нажми на день или удержи палец, чтобы выделить несколько</div>
+  <div class="cal-hint">Нажми на день или удержи палец, чтобы выделить несколько</div>
   <button class="reset-cal-btn" onclick="resetEntireCalendar()">Сбросить весь календарь</button>
-</div>
 </div>
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
