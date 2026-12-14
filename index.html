@@ -1132,10 +1132,43 @@
       return 'ДНЕЙ';
     }
 
+        // Синхронизация данных через Telegram CloudStorage между телефоном и ПК
+    const SYNC_KEYS = new Array('clean_start_ts', 'clean_dates', 'relapse_dates', 'cleared_dates', 'sos_press_history');
+
+    function syncSave(key, value) {
+      const strVal = typeof value === 'string' ? value : JSON.stringify(value);
+      localStorage.setItem(key, strVal);
+      if (tg && tg.CloudStorage) {
+        tg.CloudStorage.setItem(key, strVal);
+      }
+    }
+
     let startTimestamp = localStorage.getItem('clean_start_ts');
     if (!startTimestamp) {
-      startTimestamp = Date.now() - 7 * 24 * 60 * 60 * 1000;
-      localStorage.setItem('clean_start_ts', startTimestamp);
+      startTimestamp = String(Date.now());
+      syncSave('clean_start_ts', startTimestamp);
+    }
+
+    if (tg && tg.CloudStorage) {
+      tg.CloudStorage.getItems(SYNC_KEYS, (err, values) => {
+        if (err || !values) return;
+        let hasUpdates = false;
+        for (const k of SYNC_KEYS) {
+          if (values[k] && values[k] !== localStorage.getItem(k)) {
+            localStorage.setItem(k, values[k]);
+            hasUpdates = true;
+          }
+        }
+        if (values['clean_start_ts']) {
+          startTimestamp = values['clean_start_ts'];
+        } else {
+          tg.CloudStorage.setItem('clean_start_ts', String(startTimestamp));
+        }
+        if (hasUpdates) {
+          updateDashboard();
+          if (typeof renderCalendar === 'function') renderCalendar();
+        }
+      });
     }
 
     function getCleanDates() {
