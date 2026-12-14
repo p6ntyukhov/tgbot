@@ -4,21 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Free & Forever</title>
-      <script>
-    const tgScript = document.createElement('script');
-    tgScript.src = 'https://telegram.org' + '/js/telegram-web-app.js';
-    document.head.appendChild(tgScript);
-  </script>
-  <script src="./daily_data.js"></script>
-  </script>
+  <script src="https://telegram.org"></script>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg-chocolate: #18120E;
-      --bg-card: #231B15;
-      --bg-card-hover: #2D231B;
+      --bg-chocolate: #211914;
+      --bg-card: #2C221B;
+      --bg-card-hover: #362A21;
       --cream-main: #F3EAD8;
       --cream-bright: #E6CFAF;
       --cream-muted: rgba(243, 234, 216, 0.58);
@@ -161,7 +155,7 @@
       gap: 6px;
       padding: 4px 12px;
       border-radius: 100px;
-      background-color: #1A130F;
+      background-color: #221A14;
       border: 1px solid rgba(243, 234, 216, 0.12);
       font-size: 11px;
       font-weight: 600;
@@ -278,10 +272,19 @@
       justify-content: center;
       cursor: pointer;
       overflow: hidden;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
       transition: transform 0.09s ease, background-color 0.09s ease;
     }
 
+    .sos-face::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--grain-img);
+      background-repeat: repeat;
+      pointer-events: none;
+      z-index: 3;
+    }
     .sos-front {
       background-color: var(--sos-fill);
       border: 1px solid rgba(243, 234, 216, 0.16);
@@ -291,6 +294,7 @@
       transform: scale(0.95);
       background-color: #8C1E18;
     }
+
     .sos-text {
       font-size: 72px;
       font-weight: 900;
@@ -341,7 +345,7 @@
       left: 0;
       right: 0;
       height: 0%;
-      background-color: rgba(15, 4, 3, 0.68);
+      background-color: rgba(20, 5, 4, 0.65);
       pointer-events: none;
       z-index: 1;
     }
@@ -374,8 +378,8 @@
     }
 
     .back-btn {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 12px;
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -384,11 +388,6 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .back-btn:active {
-      background-color: var(--bg-card-hover);
     }
 
     .sub-title {
@@ -398,13 +397,11 @@
       color: var(--cream-main);
     }
 
-       .cal-card {
+    .cal-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
       padding: 18px;
-      overflow: hidden;
-      touch-action: pan-y;
     }
 
     .cal-top {
@@ -427,16 +424,14 @@
     }
 
     .cal-nav button {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background-color: #1A130F;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background-color: #221A14;
       border: 1px solid var(--border-subtle);
       color: var(--cream-main);
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      font-weight: 700;
     }
 
     .cal-weekdays {
@@ -464,7 +459,7 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--cream-muted);
-      background-color: #1A130F;
+      background-color: #221A14;
       border: 1px solid rgba(243, 234, 216, 0.06);
       cursor: pointer;
     }
@@ -480,13 +475,13 @@
     }
 
     .cal-day.clean {
-      background-color: #1E3828;
+      background-color: #213B2B;
       border-color: #468C62;
       color: #6FCF97;
     }
 
     .cal-day.relapse {
-      background-color: #3E1D1A;
+      background-color: #44211E;
       border-color: #A63A33;
       color: #EB5757;
     }
@@ -559,296 +554,21 @@
     }
 
     .ed-clean {
-      background-color: #1E3828;
+      background-color: #213B2B;
       border-color: #468C62;
       color: #6FCF97;
     }
 
     .ed-relapse {
-      background-color: #3E1D1A;
+      background-color: #44211E;
       border-color: #A63A33;
       color: #EB5757;
     }
 
     .ed-clear {
-      background-color: #1A130F;
+      background-color: #221A14;
       border-color: var(--border-subtle);
       color: var(--cream-muted);
-    }
-     .risk-badge, .cal-nav button, .cal-day, .ed-clear {
-      background-color: rgba(0, 0, 0, 0.28);
-    }
-
-    body.theme-legendary {
-      background-image: radial-gradient(circle at 50% 0%, rgba(255, 215, 0, 0.14) 0%, rgba(224, 82, 101, 0.07) 40%, rgba(100, 181, 246, 0.06) 75%, transparent 100%);
-    }
-
-    body.theme-legendary .counter-card {
-      position: relative;
-      border: 1px solid rgba(255, 215, 0, 0.45);
-      box-shadow: 0 8px 32px rgba(255, 215, 0, 0.12);
-    }
-
-    body.theme-legendary .streak-number,
-    body.theme-legendary .streak-words span {
-      background: linear-gradient(120deg, #FFD700 0%, #FFF2B2 25%, #FF8C42 50%, #E05265 70%, #64B5F6 85%, #FFD700 100%);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: goldShimmer 6s linear infinite;
-    }
-
-    @keyframes goldShimmer {
-      to { background-position: 200% center; }
-    }
-     .cal-hint {
-      text-align: center;
-      font-size: 11px;
-      color: var(--cream-muted);
-      margin-top: 10px;
-    }
-
-        .reset-cal-btn {
-      margin-top: auto;
-      padding: 13px;
-      border-radius: 14px;
-      background-color: #361A18;
-      border: 1px solid #6E2D29;
-      color: #F28B82;
-      font-family: 'Inter', sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .reset-cal-btn:active {
-      background-color: #47211E;
-    }
-        /* Экран Слово на каждый день */
-    .steps-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .step-pill {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 8px 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--cream-muted);
-      transition: all 0.2s ease;
-    }
-
-    .step-pill.done {
-      background-color: #213B2B;
-      border-color: #468C62;
-      color: #6FCF97;
-    }
-
-    .step-check {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 1.5px solid currentColor;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 9px;
-      font-weight: 900;
-      flex-shrink: 0;
-    }
-
-    .step-pill.done .step-check {
-      background-color: #6FCF97;
-      color: #15100C;
-      border-color: #6FCF97;
-    }
-
-       .daily-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 22px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    /* Особое книжное оформление карточки для стиха дня */
-    .verse-card {
-      background: linear-gradient(180deg, #31251D 0%, #291F18 100%);
-      border: 1px solid rgba(204, 169, 126, 0.24);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    }
-
-    .daily-tag {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent-gold);
-    }
-
-    .verse-text {
-      font-family: 'Lora', 'Georgia', serif;
-      font-size: 17px;
-      font-weight: 500;
-      line-height: 1.65;
-      color: #F7EFE0;
-      letter-spacing: 0.01em;
-    }
-
-    .verse-ref {
-      font-family: 'Lora', 'Georgia', serif;
-      font-style: italic;
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--accent-gold);
-      text-align: right;
-      margin-top: 2px;
-    }
-
-    .daily-tag {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent-gold);
-    }
-
-    .verse-text {
-      font-size: 15px;
-      font-weight: 500;
-      line-height: 1.55;
-      color: var(--cream-main);
-    }
-
-    .verse-ref {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--cream-bright);
-    }
-
-    .advice-text {
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: var(--cream-main);
-    }
-
-    .daily-action-btn {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      background-color: #362A21;
-      border: 1px solid rgba(204, 169, 126, 0.28);
-      color: var(--cream-bright);
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .daily-action-btn.completed {
-      background-color: #213B2B;
-      border-color: #468C62;
-      color: #6FCF97;
-    }
-
-    /* Полноэкранный круговой таймер молитвы (10 мин) */
-    .prayer-overlay {
-      position: fixed;
-      inset: 0;
-      background-color: var(--bg-chocolate);
-      z-index: 500;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 36px 20px 32px;
-    }
-
-    .prayer-overlay.active {
-      display: flex;
-    }
-
-    .prayer-header {
-      text-align: center;
-    }
-
-    .prayer-header h2 {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--cream-main);
-      margin-bottom: 4px;
-    }
-
-    .prayer-header p {
-      font-size: 12px;
-      color: var(--accent-gold);
-    }
-
-    .timer-ring-wrap {
-      position: relative;
-      width: 250px;
-      height: 250px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .timer-svg {
-      width: 250px;
-      height: 250px;
-      transform: rotate(-90deg);
-    }
-
-    .timer-track {
-      fill: none;
-      stroke: #2C221B;
-      stroke-width: 8;
-    }
-
-    .timer-progress {
-      fill: none;
-      stroke: var(--accent-gold);
-      stroke-width: 8;
-      stroke-linecap: round;
-      stroke-dasharray: 691.15;
-      stroke-dashoffset: 691.15;
-      transition: stroke-dashoffset 0.5s linear;
-    }
-
-    .timer-digits {
-      position: absolute;
-      font-size: 48px;
-      font-weight: 900;
-      letter-spacing: 0.02em;
-      color: var(--cream-main);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .prayer-exit-btn {
-      width: 100%;
-      max-width: 280px;
-      padding: 14px;
-      border-radius: 14px;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--cream-muted);
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
     }
   </style>
 </head>
@@ -872,7 +592,7 @@
       </div>
     </div>
 
-    <div class="risk-badge" onclick="showRiskAdvice()">
+    <div class="risk-badge" onclick="showRiskDetails()">
       <span class="risk-dot" id="risk-dot"></span>
       <span>Риск: <span class="risk-value" id="risk-value">расчёт...</span></span>
     </div>
@@ -956,7 +676,7 @@
         </div>
 
         <div class="sos-face sos-back" id="sos-back">
-          <span class="success-text">SUCCESS</span>
+          <span class="success-text" id="sos-back-label">SUCCESS</span>
           <span class="success-sub">Нажми, чтобы отметить день</span>
         </div>
       </div>
@@ -964,82 +684,10 @@
     <div class="sos-hint">Нажми, если нужна помощь</div>
   </div>
 </div>
-<!-- Экран: Слово на каждый день -->
-<div class="subview" id="view-daily">
-  <div class="sub-header">
-    <button class="back-btn" onclick="goHome()" aria-label="Назад">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M19 12H5M12 19l-7-7 7-7"/>
-  </svg>
-</button>
-    <div class="sub-title">Слово на каждый день</div>
-  </div>
 
-  <!-- 3 галочки прогресса за сегодня -->
-  <div class="steps-bar">
-    <div class="step-pill" id="step-pill-word">
-      <span class="step-check" id="step-check-word"></span>
-      <span>Слово</span>
-    </div>
-    <div class="step-pill" id="step-pill-prayer">
-      <span class="step-check" id="step-check-prayer"></span>
-      <span>Молитва</span>
-    </div>
-    <div class="step-pill" id="step-pill-advice">
-      <span class="step-check" id="step-check-advice"></span>
-      <span>Назидание</span>
-    </div>
-  </div>
-
-  <!-- Блок 1: Стих дня (Синодальный перевод) -->
-  <div class="daily-card">
-    <div class="daily-tag" id="daily-day-tag">Писание дня</div>
-    <div class="verse-text" id="daily-verse-text">Загрузка...</div>
-    <div class="verse-ref" id="daily-verse-ref"></div>
-    <button class="daily-action-btn" id="btn-mark-word" onclick="completeDailyStep('word')">Прочитано</button>
-  </div>
-
-  <!-- Блок 2: Ежедневная молитва (в отдельной рамке) -->
-  <div class="daily-card">
-    <div class="daily-tag">Ежедневная молитва · 10 минут</div>
-    <div class="advice-text">Уединись в тишине на 10 минут для молитвы и обновления сил.</div>
-    <button class="daily-action-btn" id="btn-start-prayer" onclick="startPrayerTimer()">Начать молитву (10:00)</button>
-  </div>
-
-  <!-- Блок 3: Назидание -->
-  <div class="daily-card">
-    <div class="daily-tag">Назидание</div>
-    <div class="advice-text" id="daily-advice-text">Загрузка...</div>
-    <button class="daily-action-btn" id="btn-mark-advice" onclick="completeDailyStep('advice')">Принять совет</button>
-  </div>
-</div>
-
-<!-- Полноэкранный круговой таймер молитвы -->
-<div class="prayer-overlay" id="prayer-overlay">
-  <div class="prayer-header">
-    <h2>Ежедневная молитва</h2>
-    <p>Будь в тишине и покое</p>
-  </div>
-
-  <div class="timer-ring-wrap">
-    <svg class="timer-svg" viewBox="0 0 250 250">
-      <circle class="timer-track" cx="125" cy="125" r="110"></circle>
-      <circle class="timer-progress" id="timer-progress-circle" cx="125" cy="125" r="110"></circle>
-    </svg>
-    <div class="timer-digits" id="timer-digits">10:00</div>
-  </div>
-
-  <button class="prayer-exit-btn" onclick="cancelPrayerTimer()">Выйти</button>
-</div>
-
-<!-- Экран: Трекер чистоты -->
 <div class="subview" id="view-tracker">
   <div class="sub-header">
-    <button class="back-btn" onclick="goHome()" aria-label="Назад">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M19 12H5M12 19l-7-7 7-7"/>
-      </svg>
-    </button>
+    <button class="back-btn" onclick="goHome()">←</button>
     <div class="sub-title">Трекер чистоты</div>
   </div>
 
@@ -1047,12 +695,8 @@
     <div class="cal-top">
       <div class="cal-month" id="cal-month-label">Декабрь 2026</div>
       <div class="cal-nav">
-        <button onclick="changeMonth(-1)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <button onclick="changeMonth(1)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
+        <button onclick="changeMonth(-1)">‹</button>
+        <button onclick="changeMonth(1)">›</button>
       </div>
     </div>
     <div class="cal-weekdays">
@@ -1062,11 +706,11 @@
 
     <div class="cal-legend">
       <div class="legend-item">
-        <span class="legend-dot" style="background: #1E3828; border: 1px solid #468C62;"></span>
+        <span class="legend-dot" style="background: #213B2B; border: 1px solid #468C62;"></span>
         <span>Чистый день</span>
       </div>
       <div class="legend-item">
-        <span class="legend-dot" style="background: #3E1D1A; border: 1px solid #A63A33;"></span>
+        <span class="legend-dot" style="background: #44211E; border: 1px solid #A63A33;"></span>
         <span>Срыв</span>
       </div>
     </div>
@@ -1080,8 +724,6 @@
       <button class="ed-btn ed-clear" onclick="setDayStatus('clear')">Сбросить</button>
     </div>
   </div>
-  <div class="cal-hint">Нажми на день или удержи палец, чтобы выделить несколько</div>
-  <button class="reset-cal-btn" onclick="resetEntireCalendar()">Сбросить весь календарь</button>
 </div>
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1103,57 +745,26 @@
       else tg.HapticFeedback.selectionChanged();
     }
 
-    function getTodayKey() {
-      const now = new Date();
-      return now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-    }
+    (function generateGrainTexture() {
+      const canvas = document.createElement('canvas');
+      const size = 140;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.createImageData(size, size);
+      const buffer = new Uint32Array(imgData.data.buffer);
 
-    const SYNC_KEYS = new Array(
-      'clean_start_ts',
-      'clean_dates',
-      'relapse_dates',
-      'cleared_dates',
-      'sos_press_history',
-      'daily_progress_' + getTodayKey()
-    );
-
-    function syncSave(key, value) {
-      const strVal = typeof value === 'string' ? value : JSON.stringify(value);
-      localStorage.setItem(key, strVal);
-      if (tg && tg.CloudStorage) {
-        tg.CloudStorage.setItem(key, strVal);
+      for (let i = 0; i < buffer.length; i++) {
+        const isLight = Math.random() > 0.5;
+        const alpha = Math.floor(Math.random() * 26);
+        buffer[i] = isLight
+          ? (alpha << 24) | 0x00EAD8F3
+          : (alpha << 24) | 0x00000000;
       }
-    }
 
-    let startTimestamp = localStorage.getItem('clean_start_ts');
-    if (!startTimestamp) {
-      startTimestamp = String(Date.now());
-      syncSave('clean_start_ts', startTimestamp);
-    }
-
-    function pullCloudData() {
-      if (!tg || !tg.CloudStorage) return;
-      tg.CloudStorage.getItems(SYNC_KEYS, (err, values) => {
-        if (err || !values) return;
-        let changed = false;
-        for (const k of SYNC_KEYS) {
-          if (values[k] && values[k] !== localStorage.getItem(k)) {
-            localStorage.setItem(k, values[k]);
-            changed = true;
-          }
-        }
-        if (values['clean_start_ts']) {
-          startTimestamp = values['clean_start_ts'];
-        } else {
-          tg.CloudStorage.setItem('clean_start_ts', String(startTimestamp));
-        }
-        if (changed) {
-          updateDashboard();
-          if (document.getElementById('view-tracker').classList.contains('active')) renderCalendar();
-          if (document.getElementById('view-daily').classList.contains('active')) renderDailyProgress();
-        }
-      });
-    }
+      ctx.putImageData(imgData, 0, 0);
+      document.documentElement.style.setProperty('--grain-img', 'url(' + canvas.toDataURL('image/png') + ')');
+    })();
 
     function pluralizeDayWord(n) {
       const mod10 = n % 10;
@@ -1161,6 +772,12 @@
       if (mod10 === 1 && mod100 !== 11) return 'ДЕНЬ';
       if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'ДНЯ';
       return 'ДНЕЙ';
+    }
+
+    let startTimestamp = localStorage.getItem('clean_start_ts');
+    if (!startTimestamp) {
+      startTimestamp = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      localStorage.setItem('clean_start_ts', startTimestamp);
     }
 
     function interpolatePoints(x, points) {
@@ -1195,6 +812,7 @@
       }
       return { value: maxBonus, milestone: activeM };
     }
+
     function getCircadianRisk(now) {
       const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
       const points = new Array(
@@ -1219,13 +837,21 @@
       return 0;
     }
 
-    function getSosHistory() {
+    function loadArray(storageKey) {
       try {
-        const raw = JSON.parse(localStorage.getItem('sos_press_history') || '');
-        return raw.filter(ts => ts > Date.now() - 12 * 3600 * 1000);
-      } catch (e) { return new Array(); }
+        const val = localStorage.getItem(storageKey);
+        if (!val) return new Array();
+        const parsed = JSON.parse(val);
+        return Array.isArray(parsed) ? parsed : new Array();
+      } catch (e) {
+        return new Array();
+      }
     }
 
+    function getSosHistory() {
+      const raw = loadArray('sos_press_history');
+      return raw.filter(ts => ts > Date.now() - 12 * 3600 * 1000);
+    }
     function getSosRisk(nowMs) {
       const history = getSosHistory();
       if (history.length === 0) return { value: 0, count: 0 };
@@ -1271,56 +897,7 @@
       valEl.style.color = risk.status.color;
     }
 
-        // Пересчёт точного количества дней чистоты напрямую от отметок в календаре
-    function getStreakDaysFromCalendar() {
-      const cleanList = getCleanDates();
-      const relapses = getRelapseDates();
-      const cleared = getClearedDates();
-
-      let streak = 0;
-      const checkDate = new Date();
-      checkDate.setHours(0, 0, 0, 0);
-
-      // Идём назад от сегодняшнего дня по календарю (до 3650 дней)
-      for (let i = 0; i < 3650; i++) {
-        const key = checkDate.getFullYear() + '-' + (checkDate.getMonth() + 1) + '-' + checkDate.getDate();
-        if (relapses.includes(key) || cleared.includes(key)) {
-          break; // Встретили срыв или пустой сброшенный день — серия прервалась
-        }
-        if (cleanList.includes(key)) {
-          streak++;
-        } else {
-          // Если сегодняшний день ещё не отмечен ни зелёным, ни красным — проверяем вчерашний
-          if (i === 0) {
-            checkDate.setDate(checkDate.getDate() - 1);
-            continue;
-          }
-          break;
-        }
-        checkDate.setDate(checkDate.getDate() - 1);
-      }
-      return streak;
-    }
-
-    function updateDashboard() {
-      const streakDays = getStreakDaysFromCalendar();
-      // Синхронизируем startTimestamp под актуальную серию из календаря для формулы риска
-      const now = new Date();
-      const msToday = (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()) * 1000;
-      startTimestamp = String(Date.now() - (streakDays * 86400 * 1000) - (streakDays > 0 ? 0 : 0));
-
-      const risk = calculateDynamicRisk(Date.now());
-      lastRiskReport = risk;
-
-      document.getElementById('days-number').textContent = streakDays;
-      document.getElementById('days-top-word').textContent = pluralizeDayWord(streakDays);
-      document.getElementById('risk-dot').style.backgroundColor = risk.status.color;
-      const valEl = document.getElementById('risk-value');
-      valEl.textContent = risk.status.label;
-      valEl.style.color = risk.status.color;
-    }
     updateDashboard();
-    pullCloudData();
     setInterval(updateDashboard, 60000);
 
     function showRiskDetails() {
@@ -1349,11 +926,12 @@
         return;
       }
       history.push(nowMs);
-      syncSave('sos_press_history', history);
+      localStorage.setItem('sos_press_history', JSON.stringify(history));
       updateDashboard();
       const boost = 25 + Math.min(20, 10 * (history.length - 1));
       showMessage('Активирован режим SOS (+' + boost + '% к тревоге на 4 часа).\n\nСделай глубокий вдох. Твоя единственная задача сейчас — переждать ближайшие 20 минут.');
     }
+
     function openSection(name) {
       haptic('select');
       if (name === 'tracker') {
@@ -1363,18 +941,12 @@
         document.getElementById('day-editor').classList.remove('active');
         if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goHome); }
         renderCalendar();
-      } else if (name === 'daily') {
-        document.getElementById('main-view').classList.add('hidden');
-        document.getElementById('view-daily').classList.add('active');
-        if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goHome); }
-        initDailyView();
       }
     }
 
     function goHome() {
       haptic('select');
       document.getElementById('view-tracker').classList.remove('active');
-      document.getElementById('view-daily').classList.remove('active');
       document.getElementById('main-view').classList.remove('hidden');
       if (tg && tg.BackButton) tg.BackButton.hide();
       updateDashboard();
@@ -1394,7 +966,6 @@
       holdFillFront.style.height = '0%';
       sosFrontLabel.textContent = 'SOS';
     }
-
     sosFlipper.addEventListener('pointerdown', (e) => {
       pointerStartX = e.clientX;
       pointerStartTime = Date.now();
@@ -1445,14 +1016,13 @@
     sosFlipper.addEventListener('pointercancel', resetHoldVisuals);
     sosFlipper.addEventListener('pointerleave', resetHoldVisuals);
 
-    function getCleanDates() {
-      try { return JSON.parse(localStorage.getItem('clean_dates') || ''); } catch (e) { return new Array(); }
-    }
-    function getRelapseDates() {
-      try { return JSON.parse(localStorage.getItem('relapse_dates') || ''); } catch (e) { return new Array(); }
-    }
-    function getClearedDates() {
-      try { return JSON.parse(localStorage.getItem('cleared_dates') || ''); } catch (e) { return new Array(); }
+    function getCleanDates() { return loadArray('clean_dates'); }
+    function getRelapseDates() { return loadArray('relapse_dates'); }
+    function getClearedDates() { return loadArray('cleared_dates'); }
+
+    function getTodayKey() {
+      const now = new Date();
+      return now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
     }
 
     function flashGreenScreen() {
@@ -1468,10 +1038,9 @@
       flashGreenScreen();
       const key = getTodayKey();
       const cleanList = getCleanDates();
-      if (!cleanList.includes(key)) { cleanList.push(key); }
-      syncSave('clean_dates', cleanList);
-      syncSave('relapse_dates', getRelapseDates().filter(d => d !== key));
-      syncSave('cleared_dates', getClearedDates().filter(d => d !== key));
+      if (!cleanList.includes(key)) { cleanList.push(key); localStorage.setItem('clean_dates', JSON.stringify(cleanList)); }
+      localStorage.setItem('relapse_dates', JSON.stringify(getRelapseDates().filter(d => d !== key)));
+      localStorage.setItem('cleared_dates', JSON.stringify(getClearedDates().filter(d => d !== key)));
 
       sosBackLabel.textContent = 'ГОТОВО ✓';
       setTimeout(() => {
@@ -1486,16 +1055,16 @@
       setTimeout(() => haptic('heavy'), 300);
       const key = getTodayKey();
       const relapses = getRelapseDates();
-      if (!relapses.includes(key)) { relapses.push(key); }
-      syncSave('relapse_dates', relapses);
-      syncSave('clean_dates', getCleanDates().filter(d => d !== key));
-      syncSave('cleared_dates', getClearedDates().filter(d => d !== key));
+      if (!relapses.includes(key)) { relapses.push(key); localStorage.setItem('relapse_dates', JSON.stringify(relapses)); }
+      localStorage.setItem('clean_dates', JSON.stringify(getCleanDates().filter(d => d !== key)));
+      localStorage.setItem('cleared_dates', JSON.stringify(getClearedDates().filter(d => d !== key)));
 
-      startTimestamp = String(Date.now());
-      syncSave('clean_start_ts', startTimestamp);
+      startTimestamp = Date.now();
+      localStorage.setItem('clean_start_ts', startTimestamp);
       updateDashboard();
       showMessage('Поражение зафиксировано. День отмечен красным в календаре, а счётчик обнулён.\n\nНе вини себя — сделай выводы и начинай новый отсчёт.');
     }
+
     let calDate = new Date();
     let selectedDateKey = null;
 
@@ -1515,7 +1084,7 @@
       renderCalendar();
     }
 
-       function setDayStatus(status) {
+    function setDayStatus(status) {
       if (!selectedDateKey) return;
       haptic('select');
       let cleanList = getCleanDates().filter(d => d !== selectedDateKey);
@@ -1526,11 +1095,16 @@
       else if (status === 'relapse') relapses.push(selectedDateKey);
       else if (status === 'clear') cleared.push(selectedDateKey);
 
-      syncSave('clean_dates', cleanList);
-      syncSave('relapse_dates', relapses);
-      syncSave('cleared_dates', cleared);
+      localStorage.setItem('clean_dates', JSON.stringify(cleanList));
+      localStorage.setItem('relapse_dates', JSON.stringify(relapses));
+      localStorage.setItem('cleared_dates', JSON.stringify(cleared));
 
-      updateDashboard();
+      if (selectedDateKey === getTodayKey() && status === 'relapse') {
+        startTimestamp = Date.now();
+        localStorage.setItem('clean_start_ts', startTimestamp);
+        updateDashboard();
+      }
+
       renderCalendar();
     }
 
@@ -1586,104 +1160,6 @@
 
         grid.appendChild(cell);
       }
-    }
-
-    function getDailyProgress() {
-      const key = 'daily_progress_' + getTodayKey();
-      try { return JSON.parse(localStorage.getItem(key) || '{"word":false,"prayer":false,"advice":false}'); }
-      catch (e) { return { word: false, prayer: false, advice: false }; }
-    }
-
-    function saveDailyProgress(obj) {
-      syncSave('daily_progress_' + getTodayKey(), obj);
-    }
-
-    function initDailyView() {
-      if (typeof getTodayDailyContent === 'function') {
-        const content = getTodayDailyContent();
-        document.getElementById('daily-verse-text').textContent = '«' + content.verse.text + '»';
-        document.getElementById('daily-verse-ref').textContent = content.verse.ref;
-        document.getElementById('daily-advice-text').textContent = content.advice;
-      }
-      renderDailyProgress();
-    }
-
-    function renderDailyProgress() {
-      const prog = getDailyProgress();
-      const steps = new Array('word', 'prayer', 'advice');
-
-      for (const s of steps) {
-        const pill = document.getElementById('step-pill-' + s);
-        const check = document.getElementById('step-check-' + s);
-        if (prog[s]) { pill.classList.add('done'); check.textContent = '✓'; }
-        else { pill.classList.remove('done'); check.textContent = ''; }
-      }
-
-      const btnWord = document.getElementById('btn-mark-word');
-      btnWord.textContent = prog.word ? 'Прочитано ✓' : 'Прочитано';
-      btnWord.classList.toggle('completed', prog.word);
-
-      const btnPrayer = document.getElementById('btn-start-prayer');
-      const lblPrayer = document.getElementById('btn-prayer-label');
-      btnPrayer.classList.toggle('completed', prog.prayer);
-      if (lblPrayer) lblPrayer.textContent = prog.prayer ? 'Молитва завершена ✓ (повторить)' : 'Начать молитву (10:00)';
-
-      const btnAdvice = document.getElementById('btn-mark-advice');
-      btnAdvice.textContent = prog.advice ? 'Принято ✓' : 'Принять совет';
-      btnAdvice.classList.toggle('completed', prog.advice);
-    }
-
-    function completeDailyStep(stepName) {
-      haptic('select');
-      const prog = getDailyProgress();
-      prog[stepName] = !prog[stepName];
-      saveDailyProgress(prog);
-      renderDailyProgress();
-    }
-
-    const TOTAL_PRAYER_SECONDS = 600;
-    const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 110;
-    let prayerInterval = null;
-    let prayerSecondsLeft = TOTAL_PRAYER_SECONDS;
-
-    function updatePrayerRing() {
-      const mins = Math.floor(prayerSecondsLeft / 60);
-      const secs = prayerSecondsLeft % 60;
-      document.getElementById('timer-digits').textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
-      const elapsedRatio = (TOTAL_PRAYER_SECONDS - prayerSecondsLeft) / TOTAL_PRAYER_SECONDS;
-      document.getElementById('timer-progress-circle').style.strokeDashoffset = CIRCLE_CIRCUMFERENCE * (1 - elapsedRatio);
-    }
-
-    function startPrayerTimer() {
-      haptic('heavy');
-      clearInterval(prayerInterval);
-      prayerSecondsLeft = TOTAL_PRAYER_SECONDS;
-      updatePrayerRing();
-      document.getElementById('prayer-overlay').classList.add('active');
-
-      prayerInterval = setInterval(() => {
-        prayerSecondsLeft--;
-        updatePrayerRing();
-
-        if (prayerSecondsLeft <= 0) {
-          clearInterval(prayerInterval);
-          document.getElementById('prayer-overlay').classList.remove('active');
-          haptic('heavy');
-          setTimeout(() => haptic('heavy'), 200);
-
-          const prog = getDailyProgress();
-          prog.prayer = true;
-          saveDailyProgress(prog);
-          renderDailyProgress();
-          showMessage('Ежедневная молитва завершена. Пусть мир и стойкость будут с тобой сегодня.');
-        }
-      }, 1000);
-    }
-
-    function cancelPrayerTimer() {
-      haptic('select');
-      clearInterval(prayerInterval);
-      document.getElementById('prayer-overlay').classList.remove('active');
     }
   </script>
 </body>
