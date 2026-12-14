@@ -8,6 +8,7 @@
     const tgScript = document.createElement('script');
     tgScript.src = 'https://telegram.org' + '/js/telegram-web-app.js';
     document.head.appendChild(tgScript);
+      <script src="./daily_data.js"></script>
   </script>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
@@ -624,6 +625,196 @@
     .reset-cal-btn:active {
       background-color: #47211E;
     }
+        /* Экран Слово на каждый день */
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .step-pill {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cream-muted);
+      transition: all 0.2s ease;
+    }
+
+    .step-pill.done {
+      background-color: #213B2B;
+      border-color: #468C62;
+      color: #6FCF97;
+    }
+
+    .step-check {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .step-pill.done .step-check {
+      background-color: #6FCF97;
+      color: #15100C;
+      border-color: #6FCF97;
+    }
+
+    .daily-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .daily-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+    }
+
+    .verse-text {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.55;
+      color: var(--cream-main);
+    }
+
+    .verse-ref {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cream-bright);
+    }
+
+    .advice-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--cream-main);
+    }
+
+    .daily-action-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      background-color: #362A21;
+      border: 1px solid rgba(204, 169, 126, 0.28);
+      color: var(--cream-bright);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .daily-action-btn.completed {
+      background-color: #213B2B;
+      border-color: #468C62;
+      color: #6FCF97;
+    }
+
+    /* Полноэкранный круговой таймер молитвы (10 мин) */
+    .prayer-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-chocolate);
+      z-index: 500;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 20px 32px;
+    }
+
+    .prayer-overlay.active {
+      display: flex;
+    }
+
+    .prayer-header {
+      text-align: center;
+    }
+
+    .prayer-header h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--cream-main);
+      margin-bottom: 4px;
+    }
+
+    .prayer-header p {
+      font-size: 12px;
+      color: var(--accent-gold);
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 250px;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-svg {
+      width: 250px;
+      height: 250px;
+      transform: rotate(-90deg);
+    }
+
+    .timer-track {
+      fill: none;
+      stroke: #2C221B;
+      stroke-width: 8;
+    }
+
+    .timer-progress {
+      fill: none;
+      stroke: var(--accent-gold);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 691.15;
+      stroke-dashoffset: 691.15;
+      transition: stroke-dashoffset 0.5s linear;
+    }
+
+    .timer-digits {
+      position: absolute;
+      font-size: 48px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: var(--cream-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prayer-exit-btn {
+      width: 100%;
+      max-width: 280px;
+      padding: 14px;
+      border-radius: 14px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--cream-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -740,6 +931,69 @@
 </div>
 
 <div class="subview" id="view-tracker">
+  <!-- Экран: Слово на каждый день -->
+<div class="subview" id="view-daily">
+  <div class="sub-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="sub-title">Слово на каждый день</div>
+  </div>
+
+  <!-- 3 галочки прогресса за сегодня -->
+  <div class="steps-bar">
+    <div class="step-pill" id="step-pill-word">
+      <span class="step-check" id="step-check-word"></span>
+      <span>Слово</span>
+    </div>
+    <div class="step-pill" id="step-pill-prayer">
+      <span class="step-check" id="step-check-prayer"></span>
+      <span>Молитва</span>
+    </div>
+    <div class="step-pill" id="step-pill-advice">
+      <span class="step-check" id="step-check-advice"></span>
+      <span>Назидание</span>
+    </div>
+  </div>
+
+  <!-- Блок 1: Стих дня (Синодальный перевод) -->
+  <div class="daily-card">
+    <div class="daily-tag" id="daily-day-tag">Писание дня</div>
+    <div class="verse-text" id="daily-verse-text">Загрузка...</div>
+    <div class="verse-ref" id="daily-verse-ref"></div>
+    <button class="daily-action-btn" id="btn-mark-word" onclick="completeDailyStep('word')">Прочитано</button>
+  </div>
+
+  <!-- Блок 2: Ежедневная молитва (в отдельной рамке) -->
+  <div class="daily-card">
+    <div class="daily-tag">Ежедневная молитва · 10 минут</div>
+    <div class="advice-text">Уединись в тишине на 10 минут для молитвы и обновления сил.</div>
+    <button class="daily-action-btn" id="btn-start-prayer" onclick="startPrayerTimer()">Начать молитву (10:00)</button>
+  </div>
+
+  <!-- Блок 3: Назидание -->
+  <div class="daily-card">
+    <div class="daily-tag">Назидание</div>
+    <div class="advice-text" id="daily-advice-text">Загрузка...</div>
+    <button class="daily-action-btn" id="btn-mark-advice" onclick="completeDailyStep('advice')">Принять совет</button>
+  </div>
+</div>
+
+<!-- Полноэкранный круговой таймер молитвы -->
+<div class="prayer-overlay" id="prayer-overlay">
+  <div class="prayer-header">
+    <h2>Ежедневная молитва</h2>
+    <p>Будь в тишине и покое</p>
+  </div>
+
+  <div class="timer-ring-wrap">
+    <svg class="timer-svg" viewBox="0 0 250 250">
+      <circle class="timer-track" cx="125" cy="125" r="110"></circle>
+      <circle class="timer-progress" id="timer-progress-circle" cx="125" cy="125" r="110"></circle>
+    </svg>
+    <div class="timer-digits" id="timer-digits">10:00</div>
+  </div>
+
+  <button class="prayer-exit-btn" onclick="cancelPrayerTimer()">Выйти</button>
+</div>
   <div class="sub-header">
     <button class="back-btn" onclick="goHome()" aria-label="Назад">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
