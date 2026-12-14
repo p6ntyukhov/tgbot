@@ -1271,7 +1271,54 @@
       valEl.style.color = risk.status.color;
     }
 
-    updateDashboard();
+        // Пересчёт точного количества дней чистоты напрямую от отметок в календаре
+    function getStreakDaysFromCalendar() {
+      const cleanList = getCleanDates();
+      const relapses = getRelapseDates();
+      const cleared = getClearedDates();
+
+      let streak = 0;
+      const checkDate = new Date();
+      checkDate.setHours(0, 0, 0, 0);
+
+      // Идём назад от сегодняшнего дня по календарю (до 3650 дней)
+      for (let i = 0; i < 3650; i++) {
+        const key = checkDate.getFullYear() + '-' + (checkDate.getMonth() + 1) + '-' + checkDate.getDate();
+        if (relapses.includes(key) || cleared.includes(key)) {
+          break; // Встретили срыв или пустой сброшенный день — серия прервалась
+        }
+        if (cleanList.includes(key)) {
+          streak++;
+        } else {
+          // Если сегодняшний день ещё не отмечен ни зелёным, ни красным — проверяем вчерашний
+          if (i === 0) {
+            checkDate.setDate(checkDate.getDate() - 1);
+            continue;
+          }
+          break;
+        }
+        checkDate.setDate(checkDate.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function updateDashboard() {
+      const streakDays = getStreakDaysFromCalendar();
+      // Синхронизируем startTimestamp под актуальную серию из календаря для формулы риска
+      const now = new Date();
+      const msToday = (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()) * 1000;
+      startTimestamp = String(Date.now() - (streakDays * 86400 * 1000) - (streakDays > 0 ? 0 : 0));
+
+      const risk = calculateDynamicRisk(Date.now());
+      lastRiskReport = risk;
+
+      document.getElementById('days-number').textContent = streakDays;
+      document.getElementById('days-top-word').textContent = pluralizeDayWord(streakDays);
+      document.getElementById('risk-dot').style.backgroundColor = risk.status.color;
+      const valEl = document.getElementById('risk-value');
+      valEl.textContent = risk.status.label;
+      valEl.style.color = risk.status.color;
+    }
     pullCloudData();
     setInterval(updateDashboard, 60000);
 
@@ -1467,7 +1514,7 @@
       renderCalendar();
     }
 
-    function setDayStatus(status) {
+       function setDayStatus(status) {
       if (!selectedDateKey) return;
       haptic('select');
       let cleanList = getCleanDates().filter(d => d !== selectedDateKey);
@@ -1482,12 +1529,7 @@
       syncSave('relapse_dates', relapses);
       syncSave('cleared_dates', cleared);
 
-      if (selectedDateKey === getTodayKey() && status === 'relapse') {
-        startTimestamp = String(Date.now());
-        syncSave('clean_start_ts', startTimestamp);
-        updateDashboard();
-      }
-
+      updateDashboard();
       renderCalendar();
     }
 
