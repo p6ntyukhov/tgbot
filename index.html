@@ -725,9 +725,37 @@
     }
 
     .daily-action-btn.completed {
-      background-color: #213B2B;
-      border-color: #468C62;
+          /* Акцентная кнопка запуска молитвы */
+    .prayer-start-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #CCA97E 0%, #A88459 100%);
+      border: none;
+      color: #1A130F;
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(204, 169, 126, 0.22);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .prayer-start-btn:active {
+      transform: scale(0.98);
+    }
+
+    .prayer-start-btn.completed {
+      background: #213B2B;
+      border: 1px solid #468C62;
       color: #6FCF97;
+      box-shadow: none;
+  
     }
 
     /* Полноэкранный круговой таймер молитвы (10 мин) */
@@ -933,7 +961,11 @@
 <!-- Экран: Слово на каждый день -->
 <div class="subview" id="view-daily">
   <div class="sub-header">
-    <button class="back-btn" onclick="goHome()">←</button>
+    <button class="back-btn" onclick="goHome()" aria-label="Назад">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 12H5M12 19l-7-7 7-7"/>
+  </svg>
+</button>
     <div class="sub-title">Слово на каждый день</div>
   </div>
 
@@ -955,7 +987,7 @@
 
   <!-- Блок 1: Стих дня (Синодальный перевод) -->
   <div class="daily-card">
-    <div class="daily-tag" id="daily-day-tag">Писание дня</div>
+    <div class="daily-tag" id="daily-day-tag">СТИХ ДНЯ</div>
     <div class="verse-text" id="daily-verse-text">Загрузка...</div>
     <div class="verse-ref" id="daily-verse-ref"></div>
     <button class="daily-action-btn" id="btn-mark-word" onclick="completeDailyStep('word')">Прочитано</button>
@@ -965,7 +997,13 @@
   <div class="daily-card">
     <div class="daily-tag">Ежедневная молитва · 10 минут</div>
     <div class="advice-text">Уединись в тишине на 10 минут для молитвы и обновления сил.</div>
-    <button class="daily-action-btn" id="btn-start-prayer" onclick="startPrayerTimer()">Начать молитву (10:00)</button>
+   <button class="prayer-start-btn" id="btn-start-prayer" onclick="startPrayerTimer()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 7v5l3 2"/>
+  </svg>
+  <span id="btn-prayer-label">Начать молитву (10:00)</span>
+</button>
   </div>
 
   <!-- Блок 3: Назидание -->
@@ -1067,7 +1105,7 @@
 
     (function generateGrainTexture() {
       const canvas = document.createElement('canvas');
-      const size = 140;
+      const size = 80;
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
