@@ -1319,6 +1319,7 @@
       valEl.textContent = risk.status.label;
       valEl.style.color = risk.status.color;
     }
+    updateDashboard();
     pullCloudData();
     setInterval(updateDashboard, 60000);
 
