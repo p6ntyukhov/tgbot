@@ -1324,7 +1324,7 @@
       updateDashboard();
       showMessage('Сделай глубокий вдох и смени обстановку — твоя задача сейчас просто переждать 20 минут.');
     }
-    function openSection(name) {
+       function openSection(name) {
       haptic('select');
       if (name === 'tracker') {
         document.getElementById('main-view').classList.add('hidden');
@@ -1333,12 +1333,18 @@
         document.getElementById('day-editor').classList.remove('active');
         if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goHome); }
         renderCalendar();
+      } else if (name === 'daily') {
+        document.getElementById('main-view').classList.add('hidden');
+        document.getElementById('view-daily').classList.add('active');
+        if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goHome); }
+        initDailyView();
       }
     }
 
     function goHome() {
       haptic('select');
       document.getElementById('view-tracker').classList.remove('active');
+      document.getElementById('view-daily').classList.remove('active');
       document.getElementById('main-view').classList.remove('hidden');
       if (tg && tg.BackButton) tg.BackButton.hide();
       updateDashboard();
