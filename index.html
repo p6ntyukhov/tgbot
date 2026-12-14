@@ -930,8 +930,7 @@
     <div class="sos-hint">Нажми, если нужна помощь</div>
   </div>
 </div>
-<div class="subview" id="view-tracker">
-  <!-- Экран: Слово на каждый день -->
+<!-- Экран: Слово на каждый день -->
 <div class="subview" id="view-daily">
   <div class="sub-header">
     <button class="back-btn" onclick="goHome()">←</button>
@@ -994,6 +993,9 @@
 
   <button class="prayer-exit-btn" onclick="cancelPrayerTimer()">Выйти</button>
 </div>
+
+<!-- Экран: Трекер чистоты -->
+<div class="subview" id="view-tracker">
   <div class="sub-header">
     <button class="back-btn" onclick="goHome()" aria-label="Назад">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1040,9 +1042,8 @@
       <button class="ed-btn ed-clear" onclick="setDayStatus('clear')">Сбросить</button>
     </div>
   </div>
-      <div class="cal-hint">Нажми на день или удержи палец, чтобы выделить несколько</div>
+  <div class="cal-hint">Нажми на день или удержи палец, чтобы выделить несколько</div>
   <button class="reset-cal-btn" onclick="resetEntireCalendar()">Сбросить весь календарь</button>
-</div>
 </div>
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1066,7 +1067,7 @@
 
     (function generateGrainTexture() {
       const canvas = document.createElement('canvas');
-      const size = 140;
+      const size = 80;
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
@@ -1332,7 +1333,7 @@
         document.getElementById('day-editor').classList.remove('active');
         if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goHome); }
         renderCalendar();
-      } else if (name === 'daily') {
+         } else if (name === 'daily') {
         document.getElementById('main-view').classList.add('hidden');
         document.getElementById('view-daily').classList.add('active');
         if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goHome); }
@@ -1749,6 +1750,123 @@
         grid.style.transform = 'translateX(0px)';
         grid.style.opacity = '1';
       }
+    }
+    // --- Логика раздела "Слово на каждый день" и таймера молитвы ---
+    function getDailyProgress() {
+      const key = 'daily_progress_' + getTodayKey();
+      try {
+        return JSON.parse(localStorage.getItem(key) || '{"word":false,"prayer":false,"advice":false}');
+      } catch (e) {
+        return { word: false, prayer: false, advice: false };
+      }
+    }
+
+    function saveDailyProgress(obj) {
+      const key = 'daily_progress_' + getTodayKey();
+      localStorage.setItem(key, JSON.stringify(obj));
+    }
+
+    function initDailyView() {
+      if (typeof getTodayDailyContent === 'function') {
+        const content = getTodayDailyContent();
+        document.getElementById('daily-day-tag').textContent = 'Писание дня · #' + content.dayNumber;
+        document.getElementById('daily-verse-text').textContent = '«' + content.verse.text + '»';
+        document.getElementById('daily-verse-ref').textContent = content.verse.ref;
+        document.getElementById('daily-advice-text').textContent = content.advice;
+      } else {
+        document.getElementById('daily-verse-text').textContent = 'Не удалось загрузить базу стихов. Проверь файл daily_data.js на лишние скобки.';
+        document.getElementById('daily-advice-text').textContent = 'Проверь, что файл daily_data.js сохранён в репозитории без ошибок.';
+      }
+      renderDailyProgress();
+    }
+
+    function renderDailyProgress() {
+      const prog = getDailyProgress();
+      const steps = new Array('word', 'prayer', 'advice');
+
+      for (const s of steps) {
+        const pill = document.getElementById('step-pill-' + s);
+        const check = document.getElementById('step-check-' + s);
+        if (!pill || !check) continue;
+        if (prog[s]) {
+          pill.classList.add('done');
+          check.textContent = '✓';
+        } else {
+          pill.classList.remove('done');
+          check.textContent = '';
+        }
+      }
+
+      const btnWord = document.getElementById('btn-mark-word');
+      if (btnWord) {
+        btnWord.textContent = prog.word ? 'Прочитано ✓' : 'Прочитано';
+        btnWord.classList.toggle('completed', prog.word);
+      }
+
+      const btnPrayer = document.getElementById('btn-start-prayer');
+      if (btnPrayer) {
+        btnPrayer.textContent = prog.prayer ? 'Молитва завершена ✓ (повторить)' : 'Начать молитву (10:00)';
+        btnPrayer.classList.toggle('completed', prog.prayer);
+      }
+
+      const btnAdvice = document.getElementById('btn-mark-advice');
+      if (btnAdvice) {
+        btnAdvice.textContent = prog.advice ? 'Принято ✓' : 'Принять совет';
+        btnAdvice.classList.toggle('completed', prog.advice);
+      }
+    }
+
+    function completeDailyStep(stepName) {
+      haptic('select');
+      const prog = getDailyProgress();
+      prog[stepName] = !prog[stepName];
+      saveDailyProgress(prog);
+      renderDailyProgress();
+    }
+
+    const TOTAL_PRAYER_SECONDS = 600;
+    const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 110;
+    let prayerInterval = null;
+    let prayerSecondsLeft = TOTAL_PRAYER_SECONDS;
+
+    function updatePrayerRing() {
+      const mins = Math.floor(prayerSecondsLeft / 60);
+      const secs = prayerSecondsLeft % 60;
+      document.getElementById('timer-digits').textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      const elapsedRatio = (TOTAL_PRAYER_SECONDS - prayerSecondsLeft) / TOTAL_PRAYER_SECONDS;
+      document.getElementById('timer-progress-circle').style.strokeDashoffset = CIRCLE_CIRCUMFERENCE * (1 - elapsedRatio);
+    }
+
+    function startPrayerTimer() {
+      haptic('heavy');
+      clearInterval(prayerInterval);
+      prayerSecondsLeft = TOTAL_PRAYER_SECONDS;
+      updatePrayerRing();
+      document.getElementById('prayer-overlay').classList.add('active');
+
+      prayerInterval = setInterval(() => {
+        prayerSecondsLeft--;
+        updatePrayerRing();
+
+        if (prayerSecondsLeft <= 0) {
+          clearInterval(prayerInterval);
+          document.getElementById('prayer-overlay').classList.remove('active');
+          haptic('heavy');
+          setTimeout(() => haptic('heavy'), 200);
+
+          const prog = getDailyProgress();
+          prog.prayer = true;
+          saveDailyProgress(prog);
+          renderDailyProgress();
+          showMessage('Ежедневная молитва завершена. Пусть мир и стойкость будут с тобой сегодня.');
+        }
+      }, 1000);
+    }
+
+    function cancelPrayerTimer() {
+      haptic('select');
+      clearInterval(prayerInterval);
+      document.getElementById('prayer-overlay').classList.remove('active');
     }
   </script>   
 </body>
