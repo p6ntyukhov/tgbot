@@ -4,15 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Free & Forever</title>
-  <script src="https://telegram.org"></script>
+      <script>
+    const tgScript = document.createElement('script');
+    tgScript.src = 'https://telegram.org' + '/js/telegram-web-app.js';
+    document.head.appendChild(tgScript);
+  </script>
+  <script src="./daily_data.js"></script>
+  </script>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg-chocolate: #211914;
-      --bg-card: #2C221B;
-      --bg-card-hover: #362A21;
+      --bg-chocolate: #18120E;
+      --bg-card: #231B15;
+      --bg-card-hover: #2D231B;
       --cream-main: #F3EAD8;
       --cream-bright: #E6CFAF;
       --cream-muted: rgba(243, 234, 216, 0.58);
@@ -155,7 +161,7 @@
       gap: 6px;
       padding: 4px 12px;
       border-radius: 100px;
-      background-color: #221A14;
+      background-color: #1A130F;
       border: 1px solid rgba(243, 234, 216, 0.12);
       font-size: 11px;
       font-weight: 600;
@@ -272,19 +278,10 @@
       justify-content: center;
       cursor: pointer;
       overflow: hidden;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
       transition: transform 0.09s ease, background-color 0.09s ease;
     }
 
-    .sos-face::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: var(--grain-img);
-      background-repeat: repeat;
-      pointer-events: none;
-      z-index: 3;
-    }
     .sos-front {
       background-color: var(--sos-fill);
       border: 1px solid rgba(243, 234, 216, 0.16);
@@ -294,7 +291,6 @@
       transform: scale(0.95);
       background-color: #8C1E18;
     }
-
     .sos-text {
       font-size: 72px;
       font-weight: 900;
@@ -345,7 +341,7 @@
       left: 0;
       right: 0;
       height: 0%;
-      background-color: rgba(20, 5, 4, 0.65);
+      background-color: rgba(15, 4, 3, 0.68);
       pointer-events: none;
       z-index: 1;
     }
@@ -378,8 +374,8 @@
     }
 
     .back-btn {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 12px;
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -388,6 +384,11 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .back-btn:active {
+      background-color: var(--bg-card-hover);
     }
 
     .sub-title {
@@ -397,11 +398,13 @@
       color: var(--cream-main);
     }
 
-    .cal-card {
+       .cal-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
       padding: 18px;
+      overflow: hidden;
+      touch-action: pan-y;
     }
 
     .cal-top {
@@ -424,14 +427,16 @@
     }
 
     .cal-nav button {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background-color: #221A14;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background-color: #1A130F;
       border: 1px solid var(--border-subtle);
       color: var(--cream-main);
       cursor: pointer;
-      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .cal-weekdays {
@@ -459,7 +464,7 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--cream-muted);
-      background-color: #221A14;
+      background-color: #1A130F;
       border: 1px solid rgba(243, 234, 216, 0.06);
       cursor: pointer;
     }
@@ -475,13 +480,13 @@
     }
 
     .cal-day.clean {
-      background-color: #213B2B;
+      background-color: #1E3828;
       border-color: #468C62;
       color: #6FCF97;
     }
 
     .cal-day.relapse {
-      background-color: #44211E;
+      background-color: #3E1D1A;
       border-color: #A63A33;
       color: #EB5757;
     }
@@ -554,21 +559,262 @@
     }
 
     .ed-clean {
-      background-color: #213B2B;
+      background-color: #1E3828;
       border-color: #468C62;
       color: #6FCF97;
     }
 
     .ed-relapse {
-      background-color: #44211E;
+      background-color: #3E1D1A;
       border-color: #A63A33;
       color: #EB5757;
     }
 
     .ed-clear {
-      background-color: #221A14;
+      background-color: #1A130F;
       border-color: var(--border-subtle);
       color: var(--cream-muted);
+    }
+     .risk-badge, .cal-nav button, .cal-day, .ed-clear {
+      background-color: rgba(0, 0, 0, 0.28);
+    }
+
+    body.theme-legendary {
+      background-image: radial-gradient(circle at 50% 0%, rgba(255, 215, 0, 0.14) 0%, rgba(224, 82, 101, 0.07) 40%, rgba(100, 181, 246, 0.06) 75%, transparent 100%);
+    }
+
+    body.theme-legendary .counter-card {
+      position: relative;
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      box-shadow: 0 8px 32px rgba(255, 215, 0, 0.12);
+    }
+
+    body.theme-legendary .streak-number,
+    body.theme-legendary .streak-words span {
+      background: linear-gradient(120deg, #FFD700 0%, #FFF2B2 25%, #FF8C42 50%, #E05265 70%, #64B5F6 85%, #FFD700 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: goldShimmer 6s linear infinite;
+    }
+
+    @keyframes goldShimmer {
+      to { background-position: 200% center; }
+    }
+     .cal-hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--cream-muted);
+      margin-top: 10px;
+    }
+
+        .reset-cal-btn {
+      margin-top: auto;
+      padding: 13px;
+      border-radius: 14px;
+      background-color: #361A18;
+      border: 1px solid #6E2D29;
+      color: #F28B82;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .reset-cal-btn:active {
+      background-color: #47211E;
+    }
+        /* Экран Слово на каждый день */
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .step-pill {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cream-muted);
+      transition: all 0.2s ease;
+    }
+
+    .step-pill.done {
+      background-color: #213B2B;
+      border-color: #468C62;
+      color: #6FCF97;
+    }
+
+    .step-check {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .step-pill.done .step-check {
+      background-color: #6FCF97;
+      color: #15100C;
+      border-color: #6FCF97;
+    }
+
+    .daily-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .daily-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+    }
+
+    .verse-text {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.55;
+      color: var(--cream-main);
+    }
+
+    .verse-ref {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cream-bright);
+    }
+
+    .advice-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--cream-main);
+    }
+
+    .daily-action-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      background-color: #362A21;
+      border: 1px solid rgba(204, 169, 126, 0.28);
+      color: var(--cream-bright);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .daily-action-btn.completed {
+      background-color: #213B2B;
+      border-color: #468C62;
+      color: #6FCF97;
+    }
+
+    /* Полноэкранный круговой таймер молитвы (10 мин) */
+    .prayer-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-chocolate);
+      z-index: 500;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 20px 32px;
+    }
+
+    .prayer-overlay.active {
+      display: flex;
+    }
+
+    .prayer-header {
+      text-align: center;
+    }
+
+    .prayer-header h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--cream-main);
+      margin-bottom: 4px;
+    }
+
+    .prayer-header p {
+      font-size: 12px;
+      color: var(--accent-gold);
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 250px;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-svg {
+      width: 250px;
+      height: 250px;
+      transform: rotate(-90deg);
+    }
+
+    .timer-track {
+      fill: none;
+      stroke: #2C221B;
+      stroke-width: 8;
+    }
+
+    .timer-progress {
+      fill: none;
+      stroke: var(--accent-gold);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 691.15;
+      stroke-dashoffset: 691.15;
+      transition: stroke-dashoffset 0.5s linear;
+    }
+
+    .timer-digits {
+      position: absolute;
+      font-size: 48px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: var(--cream-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prayer-exit-btn {
+      width: 100%;
+      max-width: 280px;
+      padding: 14px;
+      border-radius: 14px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--cream-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -592,7 +838,7 @@
       </div>
     </div>
 
-    <div class="risk-badge" onclick="showRiskDetails()">
+    <div class="risk-badge" onclick="showRiskAdvice()">
       <span class="risk-dot" id="risk-dot"></span>
       <span>Риск: <span class="risk-value" id="risk-value">расчёт...</span></span>
     </div>
@@ -676,7 +922,7 @@
         </div>
 
         <div class="sos-face sos-back" id="sos-back">
-          <span class="success-text" id="sos-back-label">SUCCESS</span>
+          <span class="success-text">SUCCESS</span>
           <span class="success-sub">Нажми, чтобы отметить день</span>
         </div>
       </div>
@@ -686,8 +932,75 @@
 </div>
 
 <div class="subview" id="view-tracker">
+  <!-- Экран: Слово на каждый день -->
+<div class="subview" id="view-daily">
   <div class="sub-header">
     <button class="back-btn" onclick="goHome()">←</button>
+    <div class="sub-title">Слово на каждый день</div>
+  </div>
+
+  <!-- 3 галочки прогресса за сегодня -->
+  <div class="steps-bar">
+    <div class="step-pill" id="step-pill-word">
+      <span class="step-check" id="step-check-word"></span>
+      <span>Слово</span>
+    </div>
+    <div class="step-pill" id="step-pill-prayer">
+      <span class="step-check" id="step-check-prayer"></span>
+      <span>Молитва</span>
+    </div>
+    <div class="step-pill" id="step-pill-advice">
+      <span class="step-check" id="step-check-advice"></span>
+      <span>Назидание</span>
+    </div>
+  </div>
+
+  <!-- Блок 1: Стих дня (Синодальный перевод) -->
+  <div class="daily-card">
+    <div class="daily-tag" id="daily-day-tag">Писание дня</div>
+    <div class="verse-text" id="daily-verse-text">Загрузка...</div>
+    <div class="verse-ref" id="daily-verse-ref"></div>
+    <button class="daily-action-btn" id="btn-mark-word" onclick="completeDailyStep('word')">Прочитано</button>
+  </div>
+
+  <!-- Блок 2: Ежедневная молитва (в отдельной рамке) -->
+  <div class="daily-card">
+    <div class="daily-tag">Ежедневная молитва · 10 минут</div>
+    <div class="advice-text">Уединись в тишине на 10 минут для молитвы и обновления сил.</div>
+    <button class="daily-action-btn" id="btn-start-prayer" onclick="startPrayerTimer()">Начать молитву (10:00)</button>
+  </div>
+
+  <!-- Блок 3: Назидание -->
+  <div class="daily-card">
+    <div class="daily-tag">Назидание</div>
+    <div class="advice-text" id="daily-advice-text">Загрузка...</div>
+    <button class="daily-action-btn" id="btn-mark-advice" onclick="completeDailyStep('advice')">Принять совет</button>
+  </div>
+</div>
+
+<!-- Полноэкранный круговой таймер молитвы -->
+<div class="prayer-overlay" id="prayer-overlay">
+  <div class="prayer-header">
+    <h2>Ежедневная молитва</h2>
+    <p>Будь в тишине и покое</p>
+  </div>
+
+  <div class="timer-ring-wrap">
+    <svg class="timer-svg" viewBox="0 0 250 250">
+      <circle class="timer-track" cx="125" cy="125" r="110"></circle>
+      <circle class="timer-progress" id="timer-progress-circle" cx="125" cy="125" r="110"></circle>
+    </svg>
+    <div class="timer-digits" id="timer-digits">10:00</div>
+  </div>
+
+  <button class="prayer-exit-btn" onclick="cancelPrayerTimer()">Выйти</button>
+</div>
+  <div class="sub-header">
+    <button class="back-btn" onclick="goHome()" aria-label="Назад">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+    </button>
     <div class="sub-title">Трекер чистоты</div>
   </div>
 
@@ -695,8 +1008,12 @@
     <div class="cal-top">
       <div class="cal-month" id="cal-month-label">Декабрь 2026</div>
       <div class="cal-nav">
-        <button onclick="changeMonth(-1)">‹</button>
-        <button onclick="changeMonth(1)">›</button>
+        <button onclick="changeMonth(-1)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button onclick="changeMonth(1)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
       </div>
     </div>
     <div class="cal-weekdays">
@@ -706,11 +1023,11 @@
 
     <div class="cal-legend">
       <div class="legend-item">
-        <span class="legend-dot" style="background: #213B2B; border: 1px solid #468C62;"></span>
+        <span class="legend-dot" style="background: #1E3828; border: 1px solid #468C62;"></span>
         <span>Чистый день</span>
       </div>
       <div class="legend-item">
-        <span class="legend-dot" style="background: #44211E; border: 1px solid #A63A33;"></span>
+        <span class="legend-dot" style="background: #3E1D1A; border: 1px solid #A63A33;"></span>
         <span>Срыв</span>
       </div>
     </div>
@@ -724,14 +1041,17 @@
       <button class="ed-btn ed-clear" onclick="setDayStatus('clear')">Сбросить</button>
     </div>
   </div>
+      <div class="cal-hint">Нажми на день или удержи палец, чтобы выделить несколько</div>
+  <button class="reset-cal-btn" onclick="resetEntireCalendar()">Сбросить весь календарь</button>
+</div>
 </div>
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
-      tg.setHeaderColor('#211914');
-      tg.setBackgroundColor('#211914');
+      tg.setHeaderColor('#18120E');
+      tg.setBackgroundColor('#18120E');
     }
 
     function showMessage(text) {
@@ -780,6 +1100,58 @@
       localStorage.setItem('clean_start_ts', startTimestamp);
     }
 
+    function getCleanDates() {
+      try { return JSON.parse(localStorage.getItem('clean_dates') || '[]'); } catch (e) { return new Array(); }
+    }
+    function getRelapseDates() {
+      try { return JSON.parse(localStorage.getItem('relapse_dates') || '[]'); } catch (e) { return new Array(); }
+    }
+    function getClearedDates() {
+      try { return JSON.parse(localStorage.getItem('cleared_dates') || '[]'); } catch (e) { return new Array(); }
+    }
+    function formatDateKey(dateObj) {
+      return dateObj.getFullYear() + '-' + (dateObj.getMonth() + 1) + '-' + dateObj.getDate();
+    }
+    function getTodayKey() {
+      return formatDateKey(new Date());
+    }
+
+    function isDateClean(dateObj) {
+      const key = formatDateKey(dateObj);
+      const relapses = getRelapseDates();
+      const cleared = getClearedDates();
+      const cleanList = getCleanDates();
+      const startDayObj = new Date(Number(startTimestamp));
+      startDayObj.setHours(0, 0, 0, 0);
+      const todayObj = new Date();
+      todayObj.setHours(0, 0, 0, 0);
+
+      if (relapses.includes(key) || cleared.includes(key)) return false;
+      return cleanList.includes(key) || (dateObj >= startDayObj && dateObj <= todayObj);
+    }
+
+    // Автоматический подсчёт непрерывной серии чистых дней с учётом правок в календаре
+    function calculateStreakDays() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayKey = formatDateKey(today);
+
+      if (getRelapseDates().includes(todayKey)) return 0;
+
+      let streak = 0;
+      const cursor = new Date(today);
+      // Если сегодняшний день ещё не отмечен, проверяем начиная со вчерашнего
+      if (!isDateClean(cursor)) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      while (isDateClean(cursor) && streak < 3650) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    }
+
     function interpolatePoints(x, points) {
       if (x <= points.at(0).x) return points.at(0).y;
       if (x >= points.at(-1).x) return points.at(-1).y;
@@ -793,7 +1165,6 @@
       }
       return points.at(-1).y;
     }
-
     function getBaseDayRisk(d) {
       const points = new Array(
         { x: 0, y: 40 }, { x: 1, y: 40 }, { x: 3, y: 45 }, { x: 8, y: 50 },
@@ -805,12 +1176,12 @@
 
     function getMilestoneRisk(d) {
       const milestones = new Array(14, 30, 66, 90, 180, 365);
-      let maxBonus = 0, activeM = null;
+      let maxBonus = 0;
       for (const m of milestones) {
         const bonus = 10 * Math.max(0, 1 - Math.abs(d - m) / 2);
-        if (bonus > maxBonus) { maxBonus = bonus; activeM = m; }
+        if (bonus > maxBonus) maxBonus = bonus;
       }
-      return { value: maxBonus, milestone: activeM };
+      return maxBonus;
     }
 
     function getCircadianRisk(now) {
@@ -837,83 +1208,106 @@
       return 0;
     }
 
-    function loadArray(storageKey) {
+    function getSosHistory() {
       try {
-        const val = localStorage.getItem(storageKey);
-        if (!val) return new Array();
-        const parsed = JSON.parse(val);
-        return Array.isArray(parsed) ? parsed : new Array();
-      } catch (e) {
-        return new Array();
-      }
+        const raw = JSON.parse(localStorage.getItem('sos_press_history') || '');
+        return raw.filter(ts => ts > Date.now() - 12 * 3600 * 1000);
+      } catch (e) { return new Array(); }
     }
 
-    function getSosHistory() {
-      const raw = loadArray('sos_press_history');
-      return raw.filter(ts => ts > Date.now() - 12 * 3600 * 1000);
-    }
     function getSosRisk(nowMs) {
       const history = getSosHistory();
-      if (history.length === 0) return { value: 0, count: 0 };
+      if (history.length === 0) return 0;
       const deltaHours = (nowMs - history.at(-1)) / (3600 * 1000);
-      if (deltaHours >= 4) return { value: 0, count: history.length };
+      if (deltaHours >= 4) return 0;
       const baseBoost = 25 + Math.min(20, 10 * (history.length - 1));
-      return { value: baseBoost * Math.max(0, 1 - deltaHours / 4), count: history.length };
+      return baseBoost * Math.max(0, 1 - deltaHours / 4);
     }
 
-    let lastRiskReport = null;
+    let currentRiskAdvice = 'Сохраняй спокойный ритм дня и придерживайся привычной рутины.';
 
-    function calculateDynamicRisk(nowMs) {
+    function calculateDynamicRisk(nowMs, wholeDays) {
       const now = new Date(nowMs);
-      const exactDays = Math.max(0, (nowMs - Number(startTimestamp)) / (86400 * 1000));
+      const fractionOfDay = (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()) / 86400;
+      const exactDays = wholeDays + fractionOfDay;
+
       const rDay = getBaseDayRisk(exactDays);
-      const milestoneObj = getMilestoneRisk(exactDays);
-      const rTimeRaw = getCircadianRisk(now);
-      const mRemission = getRemissionMultiplier(exactDays);
-      const rTimeEffective = rTimeRaw * mRemission;
+      const rMilestone = getMilestoneRisk(exactDays);
+      const rTimeEffective = getCircadianRisk(now) * getRemissionMultiplier(exactDays);
       const rWeekend = getWeekendRisk(now);
-      const sosObj = getSosRisk(nowMs);
+      const rSos = getSosRisk(nowMs);
 
-      const rawSum = rDay + milestoneObj.value + rTimeEffective + rWeekend + sosObj.value;
-      const percent = Math.min(99, Math.max(5, Math.round(rawSum)));
+      const percent = Math.min(99, Math.max(5, Math.round(rDay + rMilestone + rTimeEffective + rWeekend + rSos)));
 
-      let status = { label: 'минимальный', color: '#6FCF97', advice: 'Стабильный фон, высокий уровень контроля.' };
-      if (percent >= 85) status = { label: 'критический', color: '#EB5757', advice: 'Пик уязвимости или активный кризис — фокус на том, чтобы переждать 20 минут.' };
-      else if (percent >= 65) status = { label: 'высокий', color: '#F2994A', advice: 'Опасное окно — нужна смена обстановки и отвлечение.' };
-      else if (percent >= 35) status = { label: 'средний', color: '#F2C94C', advice: 'Привычка ещё свежа или накопилась усталость — важно соблюдать рутину.' };
-
-      return { percent, exactDays, rDay, rMilestone: milestoneObj.value, milestone: milestoneObj.milestone, rTimeRaw, mRemission, rTimeEffective, rWeekend, rSos: sosObj.value, sosCount: sosObj.count, status };
+      if (percent >= 85) {
+        return { label: 'критический', color: '#EB5757', advice: 'Сфокусируйся только на том, чтобы переждать ближайшие 20 минут и сменить обстановку.' };
+      }
+      if (percent >= 65) {
+        return { label: 'высокий', color: '#F2994A', advice: 'Убери лишние триггеры, выйди на прогулку или займи руки полезным делом.' };
+      }
+      if (percent >= 35) {
+        return { label: 'средний', color: '#F2C94C', advice: 'Не оставайся наедине со скукой и усталостью — соблюдай вечерний режим.' };
+      }
+      return { label: 'минимальный', color: '#6FCF97', advice: 'Фон стабильный — просто продолжай двигаться в своём спокойном ритме.' };
     }
+    function applyStreakTheme(days) {
+      const themes = new Array(
+        { bg: '#18120E', card: '#231B15', hover: '#2D231B', accent: '#CCA97E', bright: '#E6CFAF' },
+        { bg: '#1C140E', card: '#281D14', hover: '#33251A', accent: '#CD7F32', bright: '#E8B88A' },
+        { bg: '#141517', card: '#1E2023', hover: '#272A2E', accent: '#9EA4B0', bright: '#D4D8E0' },
+        { bg: '#0F171E', card: '#16222D', hover: '#1E2E3D', accent: '#64B5F6', bright: '#BBE0FC' },
+        { bg: '#0E1A19', card: '#152625', hover: '#1C3332', accent: '#4DB6AC', bright: '#B2DFDB' },
+        { bg: '#0F1A13', card: '#16261C', hover: '#1E3326', accent: '#66BB6A', bright: '#C8E6C9' },
+        { bg: '#1C190E', card: '#292414', hover: '#36301B', accent: '#E6C245', bright: '#F7E7A8' },
+        { bg: '#1E130C', card: '#2B1C12', hover: '#382518', accent: '#E68A3E', bright: '#F7CBA4' },
+        { bg: '#1E0F12', card: '#2B161B', hover: '#381D23', accent: '#E05265', bright: '#F5B3BC' },
+        { bg: '#1C0F1B', card: '#291627', hover: '#361D34', accent: '#CE63C7', bright: '#F0B9ED' },
+        { bg: '#151021', card: '#1F1830', hover: '#292040', accent: '#9575CD', bright: '#D1C4E9' },
+        { bg: '#1A150B', card: '#261F10', hover: '#332A16', accent: '#FFD700', bright: '#FFF2B2' }
+      );
 
-    function updateDashboard() {
-      const risk = calculateDynamicRisk(Date.now());
-      lastRiskReport = risk;
-      const wholeDays = Math.floor(risk.exactDays);
+      let index = Math.floor(days / 30);
+      if (days >= 365) {
+        index = 11;
+        document.body.classList.add('theme-legendary');
+      } else {
+        if (index > 10) index = 10;
+        document.body.classList.remove('theme-legendary');
+      }
+
+      const t = themes.at(index);
+      const root = document.documentElement.style;
+      root.setProperty('--bg-chocolate', t.bg);
+      root.setProperty('--bg-card', t.card);
+      root.setProperty('--bg-card-hover', t.hover);
+      root.setProperty('--accent-gold', t.accent);
+      root.setProperty('--cream-bright', t.bright);
+
+      if (tg) {
+        tg.setHeaderColor(t.bg);
+        tg.setBackgroundColor(t.bg);
+      }
+    }
+      function updateDashboard() {
+      const wholeDays = calculateStreakDays();
+      applyStreakTheme(wholeDays);
+      const risk = calculateDynamicRisk(Date.now(), wholeDays);
+      currentRiskAdvice = risk.advice;
+
       document.getElementById('days-number').textContent = wholeDays;
       document.getElementById('days-top-word').textContent = pluralizeDayWord(wholeDays);
-      document.getElementById('risk-dot').style.backgroundColor = risk.status.color;
+      document.getElementById('risk-dot').style.backgroundColor = risk.color;
       const valEl = document.getElementById('risk-value');
-      valEl.textContent = risk.status.label;
-      valEl.style.color = risk.status.color;
+      valEl.textContent = risk.label;
+      valEl.style.color = risk.color;
     }
 
     updateDashboard();
     setInterval(updateDashboard, 60000);
 
-    function showRiskDetails() {
+    function showRiskAdvice() {
       haptic('select');
-      if (!lastRiskReport) return;
-      const r = lastRiskReport;
-      const lines = new Array(
-        'Индекс риска: ' + r.percent + '% (' + r.status.label + ')',
-        r.status.advice, '',
-        '• Срок (' + r.exactDays.toFixed(1) + ' дн.): +' + r.rDay.toFixed(1) + '%'
-      );
-      if (r.rMilestone > 0.1) lines.push('• Круглая дата (' + r.milestone + ' дн.): +' + r.rMilestone.toFixed(1) + '%');
-      lines.push('• Время суток: +' + r.rTimeEffective.toFixed(1) + '%');
-      if (r.rWeekend > 0.1) lines.push('• Выходной фактор: +' + r.rWeekend.toFixed(1) + '%');
-      if (r.rSos > 0.1) lines.push('• Кризис SOS (' + r.sosCount + ' за 12ч): +' + r.rSos.toFixed(1) + '%');
-      showMessage(lines.join('\n'));
+      showMessage(currentRiskAdvice);
     }
 
     function triggerSOS() {
@@ -922,16 +1316,14 @@
       const history = getSosHistory();
       if (history.length > 0 && (nowMs - history.at(-1)) < 15 * 60 * 1000) {
         const waitMins = Math.ceil((15 * 60 * 1000 - (nowMs - history.at(-1))) / 60000);
-        showMessage('Режим SOS уже активен. Повторное усиление доступно через ' + waitMins + ' мин.\n\nСфокусируйся на дыхании — пережди ближайшие 20 минут.');
+        showMessage('Режим поддержки уже включён (повтор через ' + waitMins + ' мин). Сделай глубокий вдох и пережди 20 минут.');
         return;
       }
       history.push(nowMs);
       localStorage.setItem('sos_press_history', JSON.stringify(history));
       updateDashboard();
-      const boost = 25 + Math.min(20, 10 * (history.length - 1));
-      showMessage('Активирован режим SOS (+' + boost + '% к тревоге на 4 часа).\n\nСделай глубокий вдох. Твоя единственная задача сейчас — переждать ближайшие 20 минут.');
+      showMessage('Сделай глубокий вдох и смени обстановку — твоя задача сейчас просто переждать 20 минут.');
     }
-
     function openSection(name) {
       haptic('select');
       if (name === 'tracker') {
@@ -955,7 +1347,6 @@
     const sosFlipper = document.getElementById('sos-flipper');
     const holdFillFront = document.getElementById('hold-fill-front');
     const sosFrontLabel = document.getElementById('sos-front-label');
-    const sosBackLabel = document.getElementById('sos-back-label');
 
     let pointerStartX = 0, pointerStartTime = 0, isSwiped = false, isHolding = false, holdTimer = null, holdInterval = null;
 
@@ -966,6 +1357,7 @@
       holdFillFront.style.height = '0%';
       sosFrontLabel.textContent = 'SOS';
     }
+
     sosFlipper.addEventListener('pointerdown', (e) => {
       pointerStartX = e.clientX;
       pointerStartTime = Date.now();
@@ -1016,15 +1408,6 @@
     sosFlipper.addEventListener('pointercancel', resetHoldVisuals);
     sosFlipper.addEventListener('pointerleave', resetHoldVisuals);
 
-    function getCleanDates() { return loadArray('clean_dates'); }
-    function getRelapseDates() { return loadArray('relapse_dates'); }
-    function getClearedDates() { return loadArray('cleared_dates'); }
-
-    function getTodayKey() {
-      const now = new Date();
-      return now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-    }
-
     function flashGreenScreen() {
       const flash = document.getElementById('screen-flash');
       flash.classList.add('active');
@@ -1042,11 +1425,8 @@
       localStorage.setItem('relapse_dates', JSON.stringify(getRelapseDates().filter(d => d !== key)));
       localStorage.setItem('cleared_dates', JSON.stringify(getClearedDates().filter(d => d !== key)));
 
-      sosBackLabel.textContent = 'ГОТОВО ✓';
-      setTimeout(() => {
-        sosBackLabel.textContent = 'SUCCESS';
-        sosFlipper.classList.remove('flipped');
-      }, 1500);
+      updateDashboard();
+      sosFlipper.classList.remove('flipped');
     }
 
     function recordRelapse() {
@@ -1062,51 +1442,206 @@
       startTimestamp = Date.now();
       localStorage.setItem('clean_start_ts', startTimestamp);
       updateDashboard();
-      showMessage('Поражение зафиксировано. День отмечен красным в календаре, а счётчик обнулён.\n\nНе вини себя — сделай выводы и начинай новый отсчёт.');
+      showMessage('Поражение зафиксировано. День отмечен красным в календаре, а счётчик обнулён.');
     }
-
+    let calAnimDir = 0;
     let calDate = new Date();
-    let selectedDateKey = null;
+    let selectedDates = new Array();
+    let isMultiSelecting = false;
+    let isDragPainting = false;
+    let dragMode = 'add';
+    let lastDraggedKey = null;
+    let longPressTimer = null;
 
     function changeMonth(delta) {
       haptic('select');
-      calDate.setMonth(calDate.getMonth() + delta);
-      selectedDateKey = null;
-      document.getElementById('day-editor').classList.remove('active');
-      renderCalendar();
+      const grid = document.getElementById('cal-grid');
+      grid.style.transition = 'transform 0.16s ease-in, opacity 0.16s ease-in';
+      grid.style.transform = 'translateX(' + (delta > 0 ? '-28px' : '28px') + ')';
+      grid.style.opacity = '0';
+
+      setTimeout(() => {
+        calDate.setMonth(calDate.getMonth() + delta);
+        clearSelection();
+        calAnimDir = delta;
+        renderCalendar();
+      }, 150);
     }
 
-    function selectCalendarDay(dateKey, labelText) {
-      haptic('select');
-      selectedDateKey = dateKey;
-      document.getElementById('editor-title').textContent = 'Изменить статус за ' + labelText + ':';
-      document.getElementById('day-editor').classList.add('active');
+    function clearSelection() {
+      selectedDates = new Array();
+      isMultiSelecting = false;
+      isDragPainting = false;
+      lastDraggedKey = null;
+      document.getElementById('day-editor').classList.remove('active');
+    }
+
+    function updateEditorBar(singleLabel) {
+      const editor = document.getElementById('day-editor');
+      const title = document.getElementById('editor-title');
+      if (selectedDates.length === 0) {
+        clearSelection();
+      } else {
+        editor.classList.add('active');
+        title.textContent = (selectedDates.length === 1 && singleLabel)
+          ? 'Изменить статус за ' + singleLabel + ':'
+          : 'Выбрано дней: ' + selectedDates.length;
+      }
+    }
+
+    function applyDragAction(dateKey, cellEl) {
+      if (!dateKey || dateKey === lastDraggedKey) return;
+      lastDraggedKey = dateKey;
+
+      if (dragMode === 'add') {
+        if (!selectedDates.includes(dateKey)) {
+          selectedDates.push(dateKey);
+          if (cellEl) cellEl.classList.add('selected');
+          haptic('select');
+          updateEditorBar(null);
+        }
+      } else {
+        if (selectedDates.includes(dateKey)) {
+          selectedDates = selectedDates.filter(k => k !== dateKey);
+          if (cellEl) cellEl.classList.remove('selected');
+          haptic('select');
+          updateEditorBar(null);
+        }
+      }
+    }
+
+    function toggleDateInSelection(dateKey, labelText) {
+      if (selectedDates.includes(dateKey)) {
+        selectedDates = selectedDates.filter(k => k !== dateKey);
+      } else {
+        selectedDates.push(dateKey);
+      }
+      updateEditorBar(labelText);
       renderCalendar();
     }
 
     function setDayStatus(status) {
-      if (!selectedDateKey) return;
-      haptic('select');
-      let cleanList = getCleanDates().filter(d => d !== selectedDateKey);
-      let relapses = getRelapseDates().filter(d => d !== selectedDateKey);
-      let cleared = getClearedDates().filter(d => d !== selectedDateKey);
+      if (selectedDates.length === 0) return;
+      haptic('heavy');
+      let cleanList = getCleanDates().filter(d => !selectedDates.includes(d));
+      let relapses = getRelapseDates().filter(d => !selectedDates.includes(d));
+      let cleared = getClearedDates().filter(d => !selectedDates.includes(d));
 
-      if (status === 'clean') cleanList.push(selectedDateKey);
-      else if (status === 'relapse') relapses.push(selectedDateKey);
-      else if (status === 'clear') cleared.push(selectedDateKey);
+      for (const key of selectedDates) {
+        if (status === 'clean') cleanList.push(key);
+        else if (status === 'relapse') relapses.push(key);
+        else if (status === 'clear') cleared.push(key);
+      }
 
       localStorage.setItem('clean_dates', JSON.stringify(cleanList));
       localStorage.setItem('relapse_dates', JSON.stringify(relapses));
       localStorage.setItem('cleared_dates', JSON.stringify(cleared));
 
-      if (selectedDateKey === getTodayKey() && status === 'relapse') {
-        startTimestamp = Date.now();
-        localStorage.setItem('clean_start_ts', startTimestamp);
-        updateDashboard();
-      }
-
+      clearSelection();
+      updateDashboard();
       renderCalendar();
     }
+
+    function resetEntireCalendar() {
+      haptic('heavy');
+      const doReset = () => {
+        localStorage.removeItem('clean_dates');
+        localStorage.removeItem('relapse_dates');
+        localStorage.removeItem('cleared_dates');
+        localStorage.removeItem('sos_press_history');
+        startTimestamp = Date.now();
+        localStorage.setItem('clean_start_ts', startTimestamp);
+        clearSelection();
+        updateDashboard();
+        renderCalendar();
+        showMessage('Календарь полностью очищен, счётчик сброшен на 0 дней.');
+      };
+
+      if (tg && tg.showConfirm) {
+        tg.showConfirm('Точно очистить весь календарь и обнулить счётчик дней?', (ok) => {
+          if (ok) doReset();
+        });
+      } else if (confirm('Точно очистить весь календарь и обнулить счётчик дней?')) {
+        doReset();
+      }
+    }
+         const calCardEl = document.querySelector('.cal-card');
+    const calGridEl = document.getElementById('cal-grid');
+    let calSwipeStartX = 0;
+    let calSwipeStartY = 0;
+    let isCalSwiping = false;
+    let blockCellClick = false;
+
+    calCardEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        calSwipeStartX = e.touches[0].clientX;
+        calSwipeStartY = e.touches[0].clientY;
+        isCalSwiping = false;
+        calGridEl.style.transition = 'none';
+      }
+    }, { passive: true });
+
+    calCardEl.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 1) return;
+
+      if (isDragPainting) {
+        e.preventDefault();
+        const t = e.touches[0];
+        const elUnderFinger = document.elementFromPoint(t.clientX, t.clientY);
+        if (elUnderFinger && elUnderFinger.dataset && elUnderFinger.dataset.key && !elUnderFinger.classList.contains('future')) {
+          applyDragAction(elUnderFinger.dataset.key, elUnderFinger);
+        }
+        return;
+      }
+
+      if (isMultiSelecting) return;
+
+      const dx = e.touches[0].clientX - calSwipeStartX;
+      const dy = e.touches[0].clientY - calSwipeStartY;
+
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        e.preventDefault();
+        clearTimeout(longPressTimer);
+        isCalSwiping = true;
+        blockCellClick = true;
+        calGridEl.style.transform = 'translateX(' + (dx * 0.45) + 'px)';
+        calGridEl.style.opacity = String(Math.max(0.45, 1 - Math.abs(dx) / 260));
+      }
+    }, { passive: false });
+
+    calCardEl.addEventListener('touchend', (e) => {
+      clearTimeout(longPressTimer);
+      if (isDragPainting) {
+        isDragPainting = false;
+        lastDraggedKey = null;
+        blockCellClick = true;
+        setTimeout(() => { blockCellClick = false; }, 120);
+        return;
+      }
+
+      if (!isCalSwiping) return;
+      const dx = e.changedTouches[0].clientX - calSwipeStartX;
+      isCalSwiping = false;
+
+      if (Math.abs(dx) > 48) {
+        changeMonth(dx < 0 ? 1 : -1);
+      } else {
+        calGridEl.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease';
+        calGridEl.style.transform = 'translateX(0px)';
+        calGridEl.style.opacity = '1';
+      }
+      setTimeout(() => { blockCellClick = false; }, 120);
+    }, { passive: true });
+
+    document.addEventListener('pointerup', () => {
+      clearTimeout(longPressTimer);
+      if (isDragPainting) {
+        isDragPainting = false;
+        lastDraggedKey = null;
+        blockCellClick = true;
+        setTimeout(() => { blockCellClick = false; }, 120);
+      }
+    });
 
     function renderCalendar() {
       const grid = document.getElementById('cal-grid');
@@ -1123,14 +1658,8 @@
       const offset = firstDay === 0 ? 6 : firstDay - 1;
       const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-      const startDayObj = new Date(Number(startTimestamp));
-      startDayObj.setHours(0, 0, 0, 0);
       const todayObj = new Date();
       todayObj.setHours(0, 0, 0, 0);
-
-      const relapses = getRelapseDates();
-      const cleanList = getCleanDates();
-      const cleared = getClearedDates();
 
       for (let i = 0; i < offset; i++) {
         const empty = document.createElement('div');
@@ -1144,23 +1673,78 @@
         cell.textContent = d;
 
         const cellDate = new Date(year, month, d);
-        const dateKey = year + '-' + (month + 1) + '-' + d;
+        const dateKey = formatDateKey(cellDate);
+        const labelText = d + ' ' + monthGenitive.at(month);
+        cell.dataset.key = dateKey;
 
         if (cellDate > todayObj) {
           cell.classList.add('future');
         } else {
-          if (relapses.includes(dateKey)) cell.classList.add('relapse');
-          else if (!cleared.includes(dateKey) && (cleanList.includes(dateKey) || (cellDate >= startDayObj && cellDate <= todayObj))) cell.classList.add('clean');
+          if (getRelapseDates().includes(dateKey)) cell.classList.add('relapse');
+          else if (isDateClean(cellDate)) cell.classList.add('clean');
 
           if (cellDate.getTime() === todayObj.getTime()) cell.classList.add('today');
-          if (selectedDateKey === dateKey) cell.classList.add('selected');
+          if (selectedDates.includes(dateKey)) cell.classList.add('selected');
 
-          cell.onclick = () => selectCalendarDay(dateKey, d + ' ' + monthGenitive.at(month));
+          cell.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'touch') {
+              try { cell.releasePointerCapture(e.pointerId); } catch (err) {}
+            }
+            clearTimeout(longPressTimer);
+            longPressTimer = setTimeout(() => {
+              if (isCalSwiping) return;
+              isMultiSelecting = true;
+              isDragPainting = true;
+              lastDraggedKey = null;
+              dragMode = selectedDates.includes(dateKey) ? 'remove' : 'add';
+              haptic('heavy');
+              applyDragAction(dateKey, cell);
+            }, 340);
+          });
+
+          cell.addEventListener('pointermove', (e) => {
+            if (!isDragPainting || e.pointerType === 'touch') return;
+            const elUnderCursor = document.elementFromPoint(e.clientX, e.clientY);
+            if (elUnderCursor && elUnderCursor.dataset && elUnderCursor.dataset.key && !elUnderCursor.classList.contains('future')) {
+              applyDragAction(elUnderCursor.dataset.key, elUnderCursor);
+            }
+          });
+
+          cell.addEventListener('click', () => {
+            if (blockCellClick || isCalSwiping || isDragPainting) return;
+            if (isMultiSelecting) {
+              haptic('select');
+              toggleDateInSelection(dateKey, labelText);
+            } else {
+              haptic('select');
+              selectedDates = new Array(dateKey);
+              updateEditorBar(labelText);
+              renderCalendar();
+            }
+          });
         }
 
         grid.appendChild(cell);
       }
+
+      if (calAnimDir !== 0) {
+        grid.style.transition = 'none';
+        grid.style.transform = 'translateX(' + (calAnimDir > 0 ? '28px' : '-28px') + ')';
+        grid.style.opacity = '0';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            grid.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease';
+            grid.style.transform = 'translateX(0px)';
+            grid.style.opacity = '1';
+          });
+        });
+        calAnimDir = 0;
+      } else {
+        grid.style.transition = 'none';
+        grid.style.transform = 'translateX(0px)';
+        grid.style.opacity = '1';
+      }
     }
-  </script>
+  </script>   
 </body>
 </html>
