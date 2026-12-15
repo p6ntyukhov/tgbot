@@ -2192,10 +2192,11 @@
         if (btnAdvice) btnAdvice.style.display = 'block';
       }
 
-      if (btnAdvice) {
+           if (btnAdvice) {
         btnAdvice.textContent = prog.advice ? 'Принято ✓' : 'Принять совет';
         btnAdvice.classList.toggle('completed', prog.advice);
       }
+    }
       
         function revealAdviceSpoiler() {
       const box = document.getElementById('advice-spoiler-box');
