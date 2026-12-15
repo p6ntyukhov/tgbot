@@ -386,6 +386,20 @@
       text-align: center;
     }
 
+        @keyframes viewSlideIn {
+      0% { opacity: 0; transform: translateX(22px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes viewSlideBack {
+      0% { opacity: 0; transform: translateX(-18px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    .main-view.animate-back {
+      animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     .subview {
       display: none;
       flex-direction: column;
@@ -395,6 +409,7 @@
 
     .subview.active {
       display: flex;
+      animation: viewSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .sub-header {
@@ -976,7 +991,11 @@
 <!-- Экран: Слово на каждый день -->
 <div class="subview" id="view-daily">
   <div class="sub-header">
-    <button class="back-btn" onclick="goHome()">←</button>
+    <button class="back-btn" onclick="goHome()" aria-label="Назад">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+    </button>
     <div class="sub-title">Слово на каждый день</div>
   </div>
 
@@ -1110,7 +1129,7 @@
 
     (function generateGrainTexture() {
       const canvas = document.createElement('canvas');
-      const size = 80;
+      const size = 0;
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
@@ -1438,28 +1457,46 @@
       pushDataToCloud();
       showMessage('Сделай глубокий вдох и смени обстановку — твоя задача сейчас просто переждать 20 минут.');
     }
-       function openSection(name) {
+             function openSection(name) {
       haptic('select');
+      const targetView = document.getElementById('view-' + name);
+      if (!targetView) return;
+
+      const mainView = document.getElementById('main-view');
+      mainView.classList.remove('animate-back');
+      mainView.classList.add('hidden');
+
+      targetView.classList.remove('active');
+      void targetView.offsetWidth;
+      targetView.classList.add('active');
+      window.scrollTo(0, 0);
+
+      if (tg && tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(goHome);
+      }
+
       if (name === 'tracker') {
-        document.getElementById('main-view').classList.add('hidden');
-        document.getElementById('view-tracker').classList.add('active');
-        selectedDateKey = null;
-        document.getElementById('day-editor').classList.remove('active');
-        if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goHome); }
+        clearSelection();
         renderCalendar();
-         } else if (name === 'daily') {
-        document.getElementById('main-view').classList.add('hidden');
-        document.getElementById('view-daily').classList.add('active');
-        if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goHome); }
+      } else if (name === 'daily') {
         initDailyView();
+      } else if (name === 'stats' && typeof renderStatsView === 'function') {
+        renderStatsView();
       }
     }
 
     function goHome() {
       haptic('select');
-      document.getElementById('view-tracker').classList.remove('active');
-      document.getElementById('view-daily').classList.remove('active');
-      document.getElementById('main-view').classList.remove('hidden');
+      const subviews = document.querySelectorAll('.subview');
+      for (const sv of subviews) sv.classList.remove('active');
+
+      const mainView = document.getElementById('main-view');
+      mainView.classList.remove('hidden', 'animate-back');
+      void mainView.offsetWidth;
+      mainView.classList.add('animate-back');
+      window.scrollTo(0, 0);
+
       if (tg && tg.BackButton) tg.BackButton.hide();
       updateDashboard();
     }
