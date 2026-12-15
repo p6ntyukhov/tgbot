@@ -1194,8 +1194,9 @@
         <span class="spoiler-seal-text">Открыть наставление</span>
       </div>
     </div>
-    <button class="daily-action-btn" id="btn-mark-advice" style="display: none;" onclick="completeDailyStep('advice')">Принять совет</button>
+      <button class="daily-action-btn" id="btn-mark-advice" style="display: none;" onclick="completeDailyStep('advice')">Принять совет</button>
   </div>
+</div>
 
 <!-- Полноэкранный круговой таймер молитвы -->
 <div class="prayer-overlay" id="prayer-overlay">
@@ -2184,19 +2185,18 @@
         if (prayerPill) prayerPill.textContent = prog.prayer ? '✓' : '10:00';
       }
 
-      const spoilerBox = document.getElementById('advice-spoiler-box');
+            const spoilerBox = document.getElementById('advice-spoiler-box');
       const btnAdvice = document.getElementById('btn-mark-advice');
       if (prog.advice && spoilerBox) {
         spoilerBox.classList.add('revealed');
         if (btnAdvice) btnAdvice.style.display = 'block';
       }
 
-      const btnAdvice = document.getElementById('btn-mark-advice');
       if (btnAdvice) {
         btnAdvice.textContent = prog.advice ? 'Принято ✓' : 'Принять совет';
         btnAdvice.classList.toggle('completed', prog.advice);
       }
-    }
+      
         function revealAdviceSpoiler() {
       const box = document.getElementById('advice-spoiler-box');
       const btn = document.getElementById('btn-mark-advice');
