@@ -666,230 +666,230 @@
     .reset-cal-btn:active {
       background-color: #47211E;
     }
-             /* Экран Слово на каждый день — Чистый минимализм */
-    .steps-bar {
+             /* Экран Слово на каждый день — Quiet Luxury */
+    #view-daily {
+      background-color: #161210;
+      margin: -18px -18px -20px;
+      padding: 22px 24px 36px;
+      min-height: 100vh;
+      gap: 0;
+    }
+
+    .ql-header {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+
+    .ql-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ql-title {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #F3ECE1;
+    }
+
+    .ql-back-link {
+      background: none;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: #9C8E82;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .ql-progress-bars {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
 
-    .step-pill {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 8px 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--cream-muted);
-      transition: all 0.2s ease;
+    .ql-bar {
+      height: 2px;
+      border-radius: 2px;
+      background-color: rgba(156, 142, 130, 0.2);
+      transition: background-color 0.35s ease;
     }
 
-    .step-pill.done {
-      background-color: #213B2B;
-      border-color: #468C62;
-      color: #6FCF97;
+    .ql-bar.done {
+      background-color: #D4B483;
     }
 
-    .step-check {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 1.5px solid currentColor;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 9px;
-      font-weight: 900;
-      flex-shrink: 0;
-    }
-
-    .step-pill.done .step-check {
-      background-color: #6FCF97;
-      color: #15100C;
-      border-color: #6FCF97;
-    }
-
-    .daily-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 18px;
+    .ql-section {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
+      padding: 28px 0;
+      border-bottom: 1px solid rgba(156, 142, 130, 0.14);
     }
 
-    .daily-tag {
+    .ql-section:first-of-type {
+      padding-top: 4px;
+    }
+
+    .ql-label {
       font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
+      font-weight: 600;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--accent-gold);
+      color: #9C8E82;
     }
 
-    .verse-text {
+    .ql-verse {
       font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
-      font-size: 17px;
+      font-size: 18.5px;
       font-weight: 500;
       font-style: italic;
-      line-height: 1.58;
-      color: var(--cream-main);
-      padding: 2px 2px 2px 13px;
-      border-left: 2px solid rgba(204, 169, 126, 0.45);
+      line-height: 1.68;
+      color: #F3ECE1;
+      padding-left: 16px;
+      border-left: 1.5px solid #C8A27A;
     }
 
-    .verse-ref {
-      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--accent-gold);
-      text-align: right;
-    }
-
-    .advice-text {
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: var(--cream-main);
-    }
-
-    .daily-action-btn {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      background-color: #362A21;
-      border: 1px solid rgba(204, 169, 126, 0.28);
-      color: var(--cream-bright);
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .daily-action-btn.completed {
-      background-color: #213B2B;
-      border-color: #468C62;
-      color: #6FCF97;
-    }
-
-    .prayer-luxe-btn {
-      width: 100%;
-      background-color: #2E231B;
-      border: 1px solid rgba(204, 169, 126, 0.32);
-      border-radius: 18px;
-      padding: 16px 18px;
+    .ql-verse-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .ql-ref {
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #9C8E82;
+    }
+
+    .ql-pill-btn {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 15px;
+      border-radius: 100px;
+      background-color: rgba(200, 162, 122, 0.12);
+      border: 1px solid rgba(200, 162, 122, 0.28);
+      color: #F3ECE1;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
       cursor: pointer;
-      text-align: left;
-      transition: transform 0.1s ease, background-color 0.15s ease;
+      transition: all 0.2s ease;
     }
 
-    .prayer-luxe-btn:active {
-      transform: scale(0.98);
-      background-color: #382B21;
+    .ql-pill-btn:active {
+      transform: scale(0.97);
     }
 
-    .prayer-luxe-left {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
+    .ql-pill-btn.completed {
+      background-color: transparent;
+      border-color: rgba(156, 142, 130, 0.22);
+      color: #D4B483;
     }
 
-    .prayer-luxe-tag {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent-gold);
-    }
-
-    .prayer-luxe-title {
-      font-family: 'Inter', -apple-system, sans-serif;
-      font-size: 16.5px;
-      font-weight: 800;
-      color: var(--cream-main);
-      line-height: 1.2;
-    }
-
-    .prayer-luxe-pill {
-      padding: 8px 12px;
-      border-radius: 11px;
-      background-color: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(204, 169, 126, 0.22);
-      color: var(--cream-bright);
-      font-family: 'Inter', -apple-system, sans-serif;
-      font-size: 14px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      flex-shrink: 0;
-    }
-
-    .prayer-luxe-btn.completed {
-      background-color: #213B2B;
-      border-color: #468C62;
-    }
-
-    .prayer-luxe-btn.completed .prayer-luxe-tag,
-    .prayer-luxe-btn.completed .prayer-luxe-title {
-      color: #6FCF97;
-    }
-
-    .prayer-luxe-btn.completed .prayer-luxe-pill {
-      background-color: rgba(111, 207, 151, 0.16);
-      border-color: transparent;
-      color: #6FCF97;
-    }
-
-    .spoiler-box {
+    .ql-advice-wrap {
       position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      min-height: 58px;
+      min-height: 54px;
       display: flex;
       align-items: center;
     }
 
-    .spoiler-box .advice-text {
+    .ql-advice-text {
+      font-family: 'Inter', sans-serif;
+      font-size: 14.5px;
+      font-weight: 400;
+      line-height: 1.65;
+      color: #F3ECE1;
       filter: blur(7px);
-      opacity: 0.2;
-      transition: filter 0.45s ease, opacity 0.45s ease;
+      opacity: 0.18;
+      transition: filter 0.55s ease, opacity 0.55s ease;
     }
 
-    .spoiler-box.revealed .advice-text {
+    .ql-advice-wrap.revealed .ql-advice-text {
       filter: blur(0px);
       opacity: 1;
     }
 
-    .spoiler-seal {
+    .ql-spoiler-trigger {
       position: absolute;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.28);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       cursor: pointer;
       transition: opacity 0.35s ease;
     }
 
-    .spoiler-seal-text {
-      font-size: 12px;
-      font-weight: 700;
+    .ql-spoiler-trigger span {
+      font-size: 12.5px;
+      font-weight: 500;
       letter-spacing: 0.04em;
-      color: var(--cream-bright);
+      color: #C8A27A;
+      border-bottom: 1px solid rgba(200, 162, 122, 0.35);
+      padding-bottom: 2px;
     }
 
-    .spoiler-box.revealed .spoiler-seal {
+    .ql-advice-wrap.revealed .ql-spoiler-trigger {
       opacity: 0;
       pointer-events: none;
+    }
+
+    .ql-prayer-row {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 28px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      text-align: left;
+      transition: opacity 0.2s ease;
+    }
+
+    .ql-prayer-row:active {
+      opacity: 0.7;
+    }
+
+    .ql-prayer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ql-prayer-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: #F3ECE1;
+    }
+
+    .ql-prayer-time {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #F3ECE1;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .ql-prayer-row.completed .ql-prayer-title,
+    .ql-prayer-row.completed .ql-prayer-time {
+      color: #D4B483;
     }
 
     /* Полноэкранный круговой таймер молитвы (10 мин) */
@@ -1096,61 +1096,50 @@
 </div>
 <!-- Экран: Слово на каждый день -->
 <div class="subview" id="view-daily">
-  <div class="sub-header">
-    <button class="back-btn" onclick="goHome()" aria-label="Назад">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M19 12H5M12 19l-7-7 7-7"/>
-      </svg>
-    </button>
-    <div class="sub-title">Слово на каждый день</div>
-  </div>
-
-  <!-- 3 галочки прогресса за сегодня -->
-  <div class="steps-bar">
-    <div class="step-pill" id="step-pill-word">
-      <span class="step-check" id="step-check-word"></span>
-      <span>Слово</span>
+  <div class="ql-header">
+    <div class="ql-title-row">
+      <div class="ql-title">Слово на каждый день</div>
+      <button class="ql-back-link" onclick="goHome()">Назад</button>
     </div>
-    <div class="step-pill" id="step-pill-advice">
-      <span class="step-check" id="step-check-advice"></span>
-      <span>Совет</span>
-    </div>
-    <div class="step-pill" id="step-pill-prayer">
-      <span class="step-check" id="step-check-prayer"></span>
-      <span>Молитва</span>
+    <div class="ql-progress-bars">
+      <div class="ql-bar" id="step-pill-word"></div>
+      <div class="ql-bar" id="step-pill-advice"></div>
+      <div class="ql-bar" id="step-pill-prayer"></div>
     </div>
   </div>
 
-  <!-- Блок 1: Стих дня -->
-  <div class="daily-card">
-    <div class="daily-tag" id="daily-day-tag">Стих дня</div>
-    <div class="verse-text" id="daily-verse-text">Загрузка...</div>
-    <div class="verse-ref" id="daily-verse-ref"></div>
-    <button class="daily-action-btn" id="btn-mark-word" onclick="completeDailyStep('word')">Прочитано</button>
+  <!-- Стих дня -->
+  <div class="ql-section">
+    <div class="ql-label" id="daily-day-tag">Стих дня</div>
+    <div class="ql-verse" id="daily-verse-text">Загрузка...</div>
+    <div class="ql-verse-footer">
+      <button class="ql-pill-btn" id="btn-mark-word" onclick="completeDailyStep('word')">Прочитано</button>
+      <div class="ql-ref" id="daily-verse-ref"></div>
+    </div>
   </div>
 
-  <!-- Блок 2: Полезный совет со спойлером -->
-  <div class="daily-card">
-    <div class="daily-tag">Полезный совет</div>
-    <div class="spoiler-box" id="advice-spoiler-box" onclick="revealAdviceSpoiler()">
-      <div class="advice-text" id="daily-advice-text">Загрузка...</div>
-      <div class="spoiler-seal">
-        <span class="spoiler-seal-text">Нажми, чтобы открыть</span>
+  <!-- Полезный совет -->
+  <div class="ql-section">
+    <div class="ql-label">Полезный совет</div>
+    <div class="ql-advice-wrap" id="advice-spoiler-box" onclick="revealAdviceSpoiler()">
+      <div class="ql-advice-text" id="daily-advice-text">Загрузка...</div>
+      <div class="ql-spoiler-trigger">
+        <span>Открыть совет дня</span>
       </div>
     </div>
-    <button class="daily-action-btn" id="btn-mark-advice" style="display: none;" onclick="completeDailyStep('advice')">Принять совет</button>
+    <button class="ql-pill-btn" id="btn-mark-advice" style="display: none;" onclick="completeDailyStep('advice')">Принять совет</button>
   </div>
 
-  <!-- Блок 3: Ежедневная молитва -->
-  <button class="prayer-luxe-btn" id="btn-start-prayer" onclick="startPrayerTimer()">
-    <div class="prayer-luxe-left">
-      <span class="prayer-luxe-tag">Ежедневная молитва</span>
-      <span class="prayer-luxe-title" id="prayer-luxe-title">Уединиться в тишине</span>
+  <!-- Ежедневная молитва -->
+  <button class="ql-prayer-row" id="btn-start-prayer" onclick="startPrayerTimer()">
+    <div class="ql-prayer-info">
+      <span class="ql-label">Ежедневная молитва</span>
+      <span class="ql-prayer-title" id="prayer-luxe-title">Уединиться в тишине</span>
     </div>
-    <div class="prayer-luxe-pill" id="prayer-luxe-pill">10:00</div>
+    <span class="ql-prayer-time" id="prayer-luxe-pill">10:00</span>
   </button>
 </div>
-
+  
 <!-- Полноэкранный круговой таймер молитвы -->
 <div class="prayer-overlay" id="prayer-overlay">
   <div class="prayer-header">
@@ -2096,7 +2085,7 @@
       if (typeof getTodayDailyContent === 'function') {
         const content = getTodayDailyContent();
         document.getElementById('daily-day-tag').textContent = 'Стих дня';
-        document.getElementById('daily-verse-text').textContent = '«' + content.verse.text + '»';
+                document.getElementById('daily-verse-text').textContent = content.verse.text;
         document.getElementById('daily-verse-ref').textContent = content.verse.ref;
         document.getElementById('daily-advice-text').textContent = content.advice;
       } else {
@@ -2106,48 +2095,40 @@
       renderDailyProgress();
     }
 
-    function renderDailyProgress() {
+       function renderDailyProgress() {
       const prog = getDailyProgress();
-      const steps = new Array('word', 'prayer', 'advice');
+      const steps = new Array('word', 'advice', 'prayer');
 
       for (const s of steps) {
-        const pill = document.getElementById('step-pill-' + s);
-        const check = document.getElementById('step-check-' + s);
-        if (!pill || !check) continue;
-        if (prog[s]) {
-          pill.classList.add('done');
-          check.textContent = '✓';
-        } else {
-          pill.classList.remove('done');
-          check.textContent = '';
-        }
+        const bar = document.getElementById('step-pill-' + s);
+        if (bar) bar.classList.toggle('done', Boolean(Reflect.get(prog, s)));
       }
 
       const btnWord = document.getElementById('btn-mark-word');
       if (btnWord) {
-        btnWord.textContent = prog.word ? 'Прочитано ✓' : 'Прочитано';
-        btnWord.classList.toggle('completed', prog.word);
+        btnWord.textContent = prog.word ? 'Прочитано' : 'Прочитано';
+        btnWord.classList.toggle('completed', Boolean(prog.word));
       }
 
-            const btnPrayer = document.getElementById('btn-start-prayer');
-      const prayerTitle = document.getElementById('prayer-luxe-title');
-      const prayerPill = document.getElementById('prayer-luxe-pill');
-      if (btnPrayer) {
-        btnPrayer.classList.toggle('completed', prog.prayer);
-        if (prayerTitle) prayerTitle.textContent = prog.prayer ? 'Молитва завершена' : 'Уединиться в тишине';
-        if (prayerPill) prayerPill.textContent = prog.prayer ? '✓' : '10:00';
-      }
-
-            const spoilerBox = document.getElementById('advice-spoiler-box');
+      const spoilerBox = document.getElementById('advice-spoiler-box');
       const btnAdvice = document.getElementById('btn-mark-advice');
       if (prog.advice && spoilerBox) {
         spoilerBox.classList.add('revealed');
-        if (btnAdvice) btnAdvice.style.display = 'block';
+        if (btnAdvice) btnAdvice.style.display = 'inline-flex';
       }
 
-           if (btnAdvice) {
-        btnAdvice.textContent = prog.advice ? 'Принято ✓' : 'Принять совет';
-        btnAdvice.classList.toggle('completed', prog.advice);
+      if (btnAdvice) {
+        btnAdvice.textContent = prog.advice ? 'Принято' : 'Принять совет';
+        btnAdvice.classList.toggle('completed', Boolean(prog.advice));
+      }
+
+      const btnPrayer = document.getElementById('btn-start-prayer');
+      const prayerTitle = document.getElementById('prayer-luxe-title');
+      const prayerPill = document.getElementById('prayer-luxe-pill');
+      if (btnPrayer) {
+        btnPrayer.classList.toggle('completed', Boolean(prog.prayer));
+        if (prayerTitle) prayerTitle.textContent = 'Уединиться в тишине';
+        if (prayerPill) prayerPill.textContent = prog.prayer ? '10:00 ✓' : '10:00';
       }
     }
       
