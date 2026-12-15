@@ -998,7 +998,7 @@
 
   <!-- Блок 1: Стих дня (Синодальный перевод) -->
   <div class="daily-card">
-    <div class="daily-tag" id="daily-day-tag">Писание дня</div>
+    <div class="daily-tag" id="daily-day-tag">Стих дня</div>
     <div class="verse-text" id="daily-verse-text">Загрузка...</div>
     <div class="verse-ref" id="daily-verse-ref"></div>
     <button class="daily-action-btn" id="btn-mark-word" onclick="completeDailyStep('word')">Прочитано</button>
@@ -1945,7 +1945,7 @@
     function initDailyView() {
       if (typeof getTodayDailyContent === 'function') {
         const content = getTodayDailyContent();
-        document.getElementById('daily-day-tag').textContent = 'Писание дня · #' + content.dayNumber;
+        document.getElementById('daily-day-tag').textContent = 'Стих дня';
         document.getElementById('daily-verse-text').textContent = '«' + content.verse.text + '»';
         document.getElementById('daily-verse-ref').textContent = content.verse.ref;
         document.getElementById('daily-advice-text').textContent = content.advice;
