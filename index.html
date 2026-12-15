@@ -1099,6 +1099,76 @@
       startTimestamp = Date.now() - 7 * 24 * 60 * 60 * 1000;
       localStorage.setItem('clean_start_ts', startTimestamp);
     }
+        const SYNC_KEYS = new Array('clean_start_ts', 'clean_dates', 'relapse_dates', 'cleared_dates', 'sos_press_history');
+    let cloudSyncTimer = null;
+
+    function getAllSyncKeys() {
+      const keys = new Array(...SYNC_KEYS);
+      keys.push('daily_progress_' + getTodayKey());
+      return keys;
+    }
+
+    function pushDataToCloud() {
+      if (!tg || !tg.CloudStorage) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        const keys = getAllSyncKeys();
+        for (const k of keys) {
+          const val = localStorage.getItem(k);
+          if (val !== null) {
+            try { tg.CloudStorage.setItem(k, val); } catch (e) {}
+          } else {
+            try { tg.CloudStorage.removeItem(k); } catch (e) {}
+          }
+        }
+      }, 250);
+    }
+
+    function pullDataFromCloud(onComplete) {
+      if (!tg || !tg.CloudStorage) {
+        if (onComplete) onComplete();
+        return;
+      }
+      const keys = getAllSyncKeys();
+      try {
+        tg.CloudStorage.getItems(keys, (err, items) => {
+          if (!err && items) {
+            let hasUpdates = false;
+            for (const k of keys) {
+              const cloudVal = Reflect.get(items, k);
+              const localVal = localStorage.getItem(k);
+              if (cloudVal !== undefined && cloudVal !== '' && cloudVal !== localVal) {
+                localStorage.setItem(k, cloudVal);
+                if (k === 'clean_start_ts') startTimestamp = cloudVal;
+                hasUpdates = true;
+              }
+            }
+            if (hasUpdates) {
+              updateDashboard();
+              if (document.getElementById('view-tracker').classList.contains('active')) renderCalendar();
+              if (document.getElementById('view-daily').classList.contains('active')) renderDailyProgress();
+            }
+          }
+          if (onComplete) onComplete();
+        });
+      } catch (e) {
+        if (onComplete) onComplete();
+      }
+    }
+
+    pullDataFromCloud(() => {
+      if (tg && tg.CloudStorage && !localStorage.getItem('cloud_initialized')) {
+        localStorage.setItem('cloud_initialized', '1');
+        pushDataToCloud();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') pullDataFromCloud();
+    });
+    if (tg && tg.onEvent) {
+      tg.onEvent('activated', () => pullDataFromCloud());
+    }
 
     function getCleanDates() {
       try { return JSON.parse(localStorage.getItem('clean_dates') || '[]'); } catch (e) { return new Array(); }
@@ -1319,9 +1389,10 @@
         showMessage('Режим поддержки уже включён (повтор через ' + waitMins + ' мин). Сделай глубокий вдох и пережди 20 минут.');
         return;
       }
-      history.push(nowMs);
+            history.push(nowMs);
       localStorage.setItem('sos_press_history', JSON.stringify(history));
       updateDashboard();
+      pushDataToCloud();
       showMessage('Сделай глубокий вдох и смени обстановку — твоя задача сейчас просто переждать 20 минут.');
     }
        function openSection(name) {
@@ -1432,6 +1503,7 @@
       localStorage.setItem('cleared_dates', JSON.stringify(getClearedDates().filter(d => d !== key)));
 
       updateDashboard();
+      pushDataToCloud();
       sosFlipper.classList.remove('flipped');
     }
 
@@ -1445,9 +1517,10 @@
       localStorage.setItem('clean_dates', JSON.stringify(getCleanDates().filter(d => d !== key)));
       localStorage.setItem('cleared_dates', JSON.stringify(getClearedDates().filter(d => d !== key)));
 
-      startTimestamp = Date.now();
+           startTimestamp = Date.now();
       localStorage.setItem('clean_start_ts', startTimestamp);
       updateDashboard();
+      pushDataToCloud();
       showMessage('Поражение зафиксировано. День отмечен красным в календаре, а счётчик обнулён.');
     }
     let calAnimDir = 0;
@@ -1546,6 +1619,7 @@
       clearSelection();
       updateDashboard();
       renderCalendar();
+      pushDataToCloud();
     }
 
     function resetEntireCalendar() {
@@ -1560,6 +1634,7 @@
         clearSelection();
         updateDashboard();
         renderCalendar();
+        pushDataToCloud();
         showMessage('Календарь полностью очищен, счётчик сброшен на 0 дней.');
       };
 
@@ -1761,9 +1836,10 @@
       }
     }
 
-    function saveDailyProgress(obj) {
+        function saveDailyProgress(obj) {
       const key = 'daily_progress_' + getTodayKey();
       localStorage.setItem(key, JSON.stringify(obj));
+      pushDataToCloud();
     }
 
     function initDailyView() {
