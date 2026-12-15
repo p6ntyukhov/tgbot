@@ -11,7 +11,7 @@
   </script>
   <script src="./daily_data.js"></script>
   </script>
-    <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
@@ -721,33 +721,17 @@
       color: var(--accent-gold);
     }
 
-          .verse-text {
-      position: relative;
-      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
-      font-size: 19px;
+    .verse-text {
+      font-size: 15px;
       font-weight: 500;
-      font-style: italic;
-      line-height: 1.6;
-      letter-spacing: 0.01em;
+      line-height: 1.55;
       color: var(--cream-main);
-      padding: 6px 2px 4px 14px;
-      border-left: 2px solid rgba(204, 169, 126, 0.45);
     }
 
     .verse-ref {
-      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
-      font-size: 15.5px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      color: var(--accent-gold);
-      text-align: right;
-      margin-top: 2px;
-      padding-right: 2px;
-    }
-
-    .verse-ref::before {
-      content: '— ';
-      opacity: 0.75;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cream-bright);
     }
 
     .advice-text {
@@ -1115,7 +1099,7 @@
 
     (function generateGrainTexture() {
       const canvas = document.createElement('canvas');
-      const size = 0;
+      const size = 80;
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
