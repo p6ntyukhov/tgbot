@@ -15,8 +15,9 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root {
+        :root {
       --bg-chocolate: #18120E;
+      --bg-glow: #291F18;
       --bg-card: #231B15;
       --bg-card-hover: #2D231B;
       --cream-main: #F3EAD8;
@@ -25,6 +26,7 @@
       --accent-gold: #CCA97E;
       --border-subtle: rgba(243, 234, 216, 0.11);
       --sos-fill: #A62821;
+      --streak-grad: linear-gradient(120deg, #E6CFAF 0%, #FFFFFF 50%, #CCA97E 100%);
       --grain-img: none;
     }
 
@@ -36,8 +38,10 @@
       user-select: none;
     }
 
-    body {
+          body {
       background-color: var(--bg-chocolate);
+      background-image: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-chocolate) 65%);
+      background-attachment: fixed;
       color: var(--cream-main);
       font-family: 'Inter', -apple-system, sans-serif;
       min-height: 100vh;
@@ -45,6 +49,15 @@
       display: flex;
       flex-direction: column;
       position: relative;
+    }
+
+    body.theme-100plus .streak-number,
+    body.theme-100plus .streak-words span {
+      background: var(--streak-grad);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: goldShimmer 6s linear infinite;
     }
 
         .bg-grain {
@@ -668,7 +681,7 @@
     }
                    /* Экран Слово на каждый день — Собранная композиция */
     #view-daily {
-      background: radial-gradient(circle at 50% 0%, #261E19 0%, #161210 62%);
+      background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-chocolate) 65%);
       margin: -18px -18px -20px;
       padding: 20px 20px 28px;
       min-height: 100vh;
@@ -1601,38 +1614,54 @@
       }
       return { label: 'минимальный', color: '#6FCF97', advice: 'Фон стабильный — просто продолжай двигаться в своём спокойном ритме.' };
     }
-    function applyStreakTheme(days) {
-      const themes = new Array(
-        { bg: '#18120E', card: '#231B15', hover: '#2D231B', accent: '#CCA97E', bright: '#E6CFAF' },
-        { bg: '#1C140E', card: '#281D14', hover: '#33251A', accent: '#CD7F32', bright: '#E8B88A' },
-        { bg: '#141517', card: '#1E2023', hover: '#272A2E', accent: '#9EA4B0', bright: '#D4D8E0' },
-        { bg: '#0F171E', card: '#16222D', hover: '#1E2E3D', accent: '#64B5F6', bright: '#BBE0FC' },
-        { bg: '#0E1A19', card: '#152625', hover: '#1C3332', accent: '#4DB6AC', bright: '#B2DFDB' },
-        { bg: '#0F1A13', card: '#16261C', hover: '#1E3326', accent: '#66BB6A', bright: '#C8E6C9' },
-        { bg: '#1C190E', card: '#292414', hover: '#36301B', accent: '#E6C245', bright: '#F7E7A8' },
-        { bg: '#1E130C', card: '#2B1C12', hover: '#382518', accent: '#E68A3E', bright: '#F7CBA4' },
-        { bg: '#1E0F12', card: '#2B161B', hover: '#381D23', accent: '#E05265', bright: '#F5B3BC' },
-        { bg: '#1C0F1B', card: '#291627', hover: '#361D34', accent: '#CE63C7', bright: '#F0B9ED' },
-        { bg: '#151021', card: '#1F1830', hover: '#292040', accent: '#9575CD', bright: '#D1C4E9' },
-        { bg: '#1A150B', card: '#261F10', hover: '#332A16', accent: '#FFD700', bright: '#FFF2B2' }
-      );
+       function applyStreakTheme(days) {
+      const themes = [
+        // 0: Старт — Тёплый эспрессо и карамель (0–29 дней)
+        { bg: '#16110D', glow: '#2B2018', card: '#221A14', hover: '#2E231B', accent: '#D4A876', bright: '#F0D9BE', grad: 'linear-gradient(120deg, #D4A876 0%, #FFF2E2 50%, #D4A876 100%)' },
+        // 1: Бронза (30–59 дней)
+        { bg: '#18110C', glow: '#322014', card: '#251A12', hover: '#332419', accent: '#DF8B4E', bright: '#F5C69E', grad: 'linear-gradient(120deg, #DF8B4E 0%, #FFE4CC 50%, #C86D2D 100%)' },
+        // 2: Титан / Сталь (60–89 дней)
+        { bg: '#111317', glow: '#212630', card: '#1B1E24', hover: '#252932', accent: '#A6B1C2', bright: '#E1E6F0', grad: 'linear-gradient(120deg, #A6B1C2 0%, #FFFFFF 50%, #8491A6 100%)' },
+        // 3: Сапфир — 100+ дней попадают сюда (90–119 дней)
+        { bg: '#0C141D', glow: '#162A40', card: '#14202E', hover: '#1C2C3F', accent: '#5CAEFF', bright: '#C4E2FF', grad: 'linear-gradient(120deg, #5CAEFF 0%, #E0F1FF 35%, #82C4FF 65%, #3B8CE6 100%)' },
+        // 4: Бирюза / Аквамарин (120–149 дней)
+        { bg: '#0B1717', glow: '#143030', card: '#122424', hover: '#193232', accent: '#3EC9BE', bright: '#B8F2ED', grad: 'linear-gradient(120deg, #3EC9BE 0%, #D9FFF9 40%, #6CE5DC 70%, #26A69A 100%)' },
+        // 5: Изумруд (150–179 дней)
+        { bg: '#0C1710', glow: '#15301F', card: '#132419', hover: '#1B3223', accent: '#52C97A', bright: '#C2F2D2', grad: 'linear-gradient(120deg, #52C97A 0%, #DCFFE7 40%, #81E6A3 70%, #34A85C 100%)' },
+        // 6: Благородное золото (180–209 дней)
+        { bg: '#18140B', glow: '#332A14', card: '#251F11', hover: '#332B18', accent: '#F0C946', bright: '#FFF0B3', grad: 'linear-gradient(120deg, #F0C946 0%, #FFF9D6 40%, #FFE07D 70%, #D4A726 100%)' },
+        // 7: Огненный янтарь (210–239 дней)
+        { bg: '#1A100A', glow: '#382012', card: '#271810', hover: '#362116', accent: '#F58A38', bright: '#FFD1AB', grad: 'linear-gradient(120deg, #F58A38 0%, #FFE8D4 40%, #FFB06B 70%, #D96518 100%)' },
+        // 8: Рубин (240–269 дней)
+        { bg: '#1A0C10', glow: '#381520', card: '#271218', hover: '#361921', accent: '#F2556D', bright: '#FFC2CC', grad: 'linear-gradient(120deg, #F2556D 0%, #FFE0E5 40%, #FF8598 70%, #CC334B 100%)' },
+        // 9: Пурпурный кварц (270–299 дней)
+        { bg: '#180C18', glow: '#341634', card: '#241224', hover: '#321932', accent: '#DE68D7', bright: '#F8C7F5', grad: 'linear-gradient(120deg, #DE68D7 0%, #FFE3FD 40%, #F296ED 70%, #B842B1 100%)' },
+        // 10: Королевский аметист (300–364 дня)
+        { bg: '#120D1F', glow: '#261B42', card: '#1C1530', hover: '#261D42', accent: '#9E7BFF', bright: '#DDD1FF', grad: 'linear-gradient(120deg, #9E7BFF 0%, #EFE8FF 40%, #BCA3FF 70%, #7852E0 100%)' },
+        // 11: Легендарная тема (365+ дней — не тронута)
+        { bg: '#1A150B', glow: '#332812', card: '#261F10', hover: '#332A16', accent: '#FFD700', bright: '#FFF2B2', grad: 'linear-gradient(120deg, #FFD700 0%, #FFF2B2 25%, #FF8C42 50%, #E05265 70%, #64B5F6 85%, #FFD700 100%)' }
+      ];
 
       let index = Math.floor(days / 30);
       if (days >= 365) {
         index = 11;
         document.body.classList.add('theme-legendary');
+        document.body.classList.remove('theme-100plus');
       } else {
         if (index > 10) index = 10;
         document.body.classList.remove('theme-legendary');
+        document.body.classList.toggle('theme-100plus', days >= 100);
       }
 
       const t = themes.at(index);
       const root = document.documentElement.style;
       root.setProperty('--bg-chocolate', t.bg);
+      root.setProperty('--bg-glow', t.glow);
       root.setProperty('--bg-card', t.card);
       root.setProperty('--bg-card-hover', t.hover);
       root.setProperty('--accent-gold', t.accent);
       root.setProperty('--cream-bright', t.bright);
+      root.setProperty('--streak-grad', t.grad);
 
       if (tg) {
         tg.setHeaderColor(t.bg);
