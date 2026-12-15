@@ -817,27 +817,28 @@
     }
 
     /* Округлый блок Совета дня с толстой верхней полоской */
+        /* Округлый блок Совета дня с внутренней карамельной полоской слева */
     .ql-advice-card {
       position: relative;
-      overflow: hidden;
       margin-top: 8px;
-      padding: 22px 20px 16px;
+      padding: 18px 20px 18px 34px;
       background-color: rgba(243, 236, 225, 0.04);
       border: none;
       border-radius: 22px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       transition: opacity 0.4s ease;
     }
 
     .ql-advice-card::before {
       content: '';
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
+      left: 18px;
+      top: 18px;
+      bottom: 18px;
+      width: 3px;
+      border-radius: 3px;
       background-color: #C8A27A;
     }
 
@@ -930,6 +931,55 @@
       display: none;
       align-items: center;
       justify-content: center;
+    }
+        /* Экран Сохранённое */
+    .saved-empty {
+      text-align: center;
+      color: var(--cream-muted);
+      font-size: 13.5px;
+      padding: 40px 16px;
+    }
+
+    .saved-item-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .saved-item-text {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--cream-main);
+    }
+
+    .saved-item-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      color: var(--cream-muted);
+    }
+
+    .saved-del-btn {
+      background-color: rgba(235, 87, 87, 0.12);
+      border: 1px solid rgba(235, 87, 87, 0.28);
+      border-radius: 8px;
+      padding: 4px 10px;
+      color: #EB5757;
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .saved-del-btn:active {
+      transform: scale(0.95);
     }
 
     /* Полноэкранный круговой таймер молитвы (10 мин) */
@@ -1177,36 +1227,11 @@
     </div>
 
       <!-- Компактный блок: Совет дня -->
+       <!-- Компактный блок: Совет дня -->
     <div class="ql-advice-card">
       <div class="ql-label">Совет дня</div>
       <div class="ql-advice-text" id="daily-advice-text">Загрузка...</div>
-
-      <div class="ql-advice-toolbar">
-        <button class="ql-clean-icon-btn" id="btn-advice-like" onclick="toggleAdviceLike()" aria-label="Нравится">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-          </svg>
-        </button>
-        <button class="ql-clean-icon-btn" onclick="copyDailyAdvice()" aria-label="Копировать">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-        </button>
-        <button class="ql-clean-icon-btn" id="btn-advice-save" onclick="toggleSaveAdvice()" aria-label="Сохранить">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-          </svg>
-        </button>
-                      <button class="ql-clean-icon-btn" onclick="shareDailyAdvice()" aria-label="Поделиться">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-          </svg>
-        </button>
-      </div>
     </div>
-  </div>
 
   <!-- Нижний ряд 5/1: НАЧАТЬ МОЛИТВУ и Сохранённое -->
   <div class="ql-bottom-dock">
@@ -2370,20 +2395,39 @@
       renderSavedList();
     }
 
-    function renderSavedList() {
+       function renderSavedList() {
       const container = document.getElementById('saved-list-container');
       const list = getSavedAdvices();
       container.innerHTML = '';
       if (list.length === 0) {
-        container.innerHTML = '<div class="saved-empty">Пока нет сохранённых записей. Нажми на закладку под стихом или советом, чтобы добавить сюда.</div>';
+        container.innerHTML = '<div class="saved-empty">Пока нет сохранённых стихов. Нажми на закладку под стихом дня, чтобы добавить его сюда.</div>';
         return;
       }
       for (let i = 0; i < list.length; i++) {
         const item = list.at(i);
         const card = document.createElement('div');
         card.className = 'saved-item-card';
-        card.innerHTML = '<div class="saved-item-text">' + item.text + '</div>' +
-          '<div class="saved-item-foot"><span>' + item.date + '</span><button class="saved-del-btn" onclick="deleteSavedItem(' + i + ')">Удалить</button></div>';
+
+        const textEl = document.createElement('div');
+        textEl.className = 'saved-item-text';
+        textEl.textContent = item.text;
+
+        const footEl = document.createElement('div');
+        footEl.className = 'saved-item-foot';
+
+        const dateEl = document.createElement('span');
+        dateEl.textContent = item.date;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'saved-del-btn';
+        delBtn.textContent = 'Удалить';
+        delBtn.addEventListener('click', () => deleteSavedItem(i));
+
+        footEl.appendChild(dateEl);
+        footEl.appendChild(delBtn);
+        card.appendChild(textEl);
+        card.appendChild(footEl);
         container.appendChild(card);
       }
     }
@@ -2396,7 +2440,7 @@
       renderSavedList();
       renderDailyProgress();
     }
-
+    
     const TOTAL_PRAYER_SECONDS = 600;
     const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 110;
     let prayerInterval = null;
