@@ -1457,28 +1457,46 @@
       pushDataToCloud();
       showMessage('Сделай глубокий вдох и смени обстановку — твоя задача сейчас просто переждать 20 минут.');
     }
-       function openSection(name) {
+          function openSection(name) {
       haptic('select');
+      const targetView = document.getElementById('view-' + name);
+      if (!targetView) return;
+
+      const mainView = document.getElementById('main-view');
+      mainView.classList.remove('animate-back');
+      mainView.classList.add('hidden');
+
+      targetView.classList.remove('active');
+      void targetView.offsetWidth;
+      targetView.classList.add('active');
+      window.scrollTo(0, 0);
+
+      if (tg && tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(goHome);
+      }
+
       if (name === 'tracker') {
-        document.getElementById('main-view').classList.add('hidden');
-        document.getElementById('view-tracker').classList.add('active');
-        selectedDateKey = null;
         document.getElementById('day-editor').classList.remove('active');
-        if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goHome); }
         renderCalendar();
-         } else if (name === 'daily') {
-        document.getElementById('main-view').classList.add('hidden');
-        document.getElementById('view-daily').classList.add('active');
-        if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goHome); }
+      } else if (name === 'daily') {
         initDailyView();
+      } else if (name === 'stats' && typeof renderStatsView === 'function') {
+        renderStatsView();
       }
     }
 
     function goHome() {
       haptic('select');
-      document.getElementById('view-tracker').classList.remove('active');
-      document.getElementById('view-daily').classList.remove('active');
-      document.getElementById('main-view').classList.remove('hidden');
+      const subviews = document.querySelectorAll('.subview');
+      for (const sv of subviews) sv.classList.remove('active');
+
+      const mainView = document.getElementById('main-view');
+      mainView.classList.remove('hidden', 'animate-back');
+      void mainView.offsetWidth;
+      mainView.classList.add('animate-back');
+      window.scrollTo(0, 0);
+
       if (tg && tg.BackButton) tg.BackButton.hide();
       updateDashboard();
     }
