@@ -732,109 +732,42 @@
       transition: opacity 0.4s ease;
     }
 
-    .ql-ref {
+       .ql-ref {
       font-family: 'Lora', Georgia, serif;
-      font-size: 15.5px;
-      font-weight: 500;
+      font-size: 17.5px;
+      font-weight: 600;
       letter-spacing: 0.02em;
       color: #C8A27A;
       text-align: right;
     }
 
-    .ql-ref::before {
-      content: '— ';
-      opacity: 0.85;
-    }
-
-    /* Focus Mode при нажатии на стих */
-    #view-daily.focus-mode .ql-header,
-    #view-daily.focus-mode .ql-advice-card,
-    #view-daily.focus-mode .ql-bottom-dock,
-    #view-daily.focus-mode .ql-label,
-    #view-daily.focus-mode .ql-verse-actions {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    #view-daily.focus-mode .ql-verse {
-      font-size: 21.5px;
-      line-height: 1.56;
-    }
-
-    #view-daily.focus-mode .ql-ref {
-      font-size: 17px;
-      margin-top: 10px;
-    }
-
-    .ql-focus-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 11, 9, 0.74);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 15;
-      transition: opacity 0.5s ease;
-    }
-
-    #view-daily.focus-mode .ql-focus-backdrop {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* Безрамочные иконки действий */
-    .ql-icon-row {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .ql-clean-icon-btn {
-      background: none;
-      border: none;
-      padding: 6px;
-      color: #9C8E82;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.12s ease, color 0.18s ease;
-    }
-
-    .ql-clean-icon-btn:active {
-      transform: scale(0.88);
-    }
-
-    .ql-clean-icon-btn.liked {
-      color: #EB5757;
-    }
-
-    .ql-clean-icon-btn.liked svg {
-      fill: #EB5757;
-    }
-
-    .ql-clean-icon-btn.saved {
-      color: #C8A27A;
-    }
-
-    .ql-clean-icon-btn.saved svg {
-      fill: #C8A27A;
-    }
-
-    /* Переоформленное окно Совета дня */
+    /* Лёгкий компактный блок Совета дня без тяжёлой рамки */
     .ql-advice-card {
-      flex: 1;
-      min-height: 185px;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 18px 18px 14px;
+      margin-top: 8px;
+      padding: 16px 16px 14px 18px;
+      background-color: rgba(243, 236, 225, 0.03);
+      border-left: 2px solid rgba(200, 162, 122, 0.45);
+      border-radius: 0 16px 16px 0;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       transition: opacity 0.45s ease;
+    }
+
+    .ql-advice-text {
+      font-family: 'Inter', sans-serif;
+      font-size: 14.5px;
+      font-weight: 400;
+      line-height: 1.52;
+      color: var(--cream-main);
+    }
+
+    .ql-advice-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 18px;
+      padding-top: 4px;
     }
 
     .ql-advice-wrap {
@@ -1253,17 +1186,11 @@
       </div>
     </div>
 
-    <!-- Окно: Совет дня -->
+      <!-- Компактный блок: Совет дня -->
     <div class="ql-advice-card">
       <div class="ql-label">Совет дня</div>
-      <div class="ql-advice-wrap" id="advice-spoiler-box" onclick="revealAdviceSpoiler()">
-        <div class="ql-advice-text" id="daily-advice-text">Загрузка...</div>
-        <div class="ql-spoiler-trigger">
-          <span>Нажми, чтобы открыть совет</span>
-        </div>
-      </div>
+      <div class="ql-advice-text" id="daily-advice-text">Загрузка...</div>
 
-      <!-- 4 безрамочные кнопки: Лайк, Копировать, Сохранить, Поделиться -->
       <div class="ql-advice-toolbar">
         <button class="ql-clean-icon-btn" id="btn-advice-like" onclick="toggleAdviceLike()" aria-label="Нравится">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1289,7 +1216,6 @@
         </button>
       </div>
     </div>
-  </div>
 
   <!-- Нижний ряд 5/1: НАЧАТЬ МОЛИТВУ и Сохранённое -->
   <div class="ql-bottom-dock">
@@ -1384,6 +1310,12 @@
       tg.expand();
       tg.setHeaderColor('#18120E');
       tg.setBackgroundColor('#18120E');
+    }
+        let activeBackHandler = null;
+    if (tg && tg.BackButton) {
+      tg.BackButton.onClick(() => {
+        if (typeof activeBackHandler === 'function') activeBackHandler();
+      });
     }
 
     function showMessage(text) {
@@ -1744,9 +1676,9 @@
       targetView.classList.add('active');
       window.scrollTo(0, 0);
 
-      if (tg && tg.BackButton) {
+            if (tg && tg.BackButton) {
+        activeBackHandler = goHome;
         tg.BackButton.show();
-        tg.BackButton.onClick(goHome);
       }
 
       if (name === 'tracker') {
@@ -2306,7 +2238,7 @@
       return r ? (v + ' (' + r + ')') : v;
     }
 
-    function renderDailyProgress() {
+        function renderDailyProgress() {
       const prog = getDailyProgress();
       const adviceText = document.getElementById('daily-advice-text').textContent;
       const verseFull = getFullVerseText();
@@ -2331,11 +2263,6 @@
       if (badge) {
         badge.textContent = savedList.length;
         badge.style.display = savedList.length > 0 ? 'flex' : 'none';
-      }
-
-      const spoilerBox = document.getElementById('advice-spoiler-box');
-      if (spoilerBox && (prog.advice || prog.liked || isAdviceSaved)) {
-        spoilerBox.classList.add('revealed');
       }
 
       const btnPrayer = document.getElementById('btn-start-prayer');
@@ -2384,18 +2311,7 @@
       shareTextViaTelegram(getFullVerseText());
     }
 
-    function revealAdviceSpoiler() {
-      const box = document.getElementById('advice-spoiler-box');
-      if (!box || box.classList.contains('revealed')) return;
-      haptic('select');
-      box.classList.add('revealed');
-      const prog = getDailyProgress();
-      prog.advice = true;
-      saveDailyProgress(prog);
-    }
-
     function toggleAdviceLike() {
-      revealAdviceSpoiler();
       haptic('select');
       const prog = getDailyProgress();
       prog.liked = !prog.liked;
@@ -2404,7 +2320,6 @@
     }
 
     function copyDailyAdvice() {
-      revealAdviceSpoiler();
       haptic('select');
       const text = document.getElementById('daily-advice-text').textContent;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2414,7 +2329,6 @@
     }
 
     function toggleSaveAdvice() {
-      revealAdviceSpoiler();
       haptic('heavy');
       const text = document.getElementById('daily-advice-text').textContent;
       let list = getSavedAdvices();
@@ -2434,13 +2348,14 @@
       const shareUrl = 'https://t.me' + encodeURIComponent(text);
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(shareUrl);
+      } else if (navigator.share) {
+        navigator.share({ text: text }).catch(() => {});
       } else {
         window.open(shareUrl, '_blank');
       }
     }
 
     function shareDailyAdvice() {
-      revealAdviceSpoiler();
       haptic('select');
       const text = document.getElementById('daily-advice-text').textContent;
       shareTextViaTelegram(text);
@@ -2454,8 +2369,8 @@
       savedView.classList.add('active');
       window.scrollTo(0, 0);
       if (tg && tg.BackButton) {
+        activeBackHandler = () => openSection('daily');
         tg.BackButton.show();
-        tg.BackButton.onClick(() => openSection('daily'));
       }
       renderSavedList();
     }
