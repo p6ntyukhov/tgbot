@@ -70,6 +70,36 @@
       opacity: 1;
       transition: none;
     }
+        .screen-flash.relapse {
+      background: radial-gradient(circle, rgba(235, 87, 87, 0.45) 0%, rgba(166, 40, 33, 0.72) 100%);
+    }
+
+    .streak-number-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .streak-number.zero-pop {
+      animation: zeroPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes zeroPopIn {
+      0% { opacity: 0; transform: scale(0.45); color: #EB5757; }
+      65% { opacity: 1; transform: scale(1.08); color: #EB5757; }
+      100% { opacity: 1; transform: scale(1); color: var(--cream-main); }
+    }
+
+    .shatter-piece {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      background-color: var(--cream-main);
+      border-radius: 2px;
+      will-change: transform, opacity;
+      transition: transform 0.95s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.95s ease-out;
+    }
 
     .main-view, .subview {
       position: relative;
@@ -830,8 +860,10 @@
   </div>
 
   <div class="counter-card">
-    <div class="streak-line" onclick="openSection('tracker')">
-      <span class="streak-number" id="days-number">7</span>
+      <div class="streak-line" onclick="openSection('tracker')">
+      <div class="streak-number-wrap" id="days-number-wrap">
+        <span class="streak-number" id="days-number">7</span>
+      </div>
       <div class="streak-words">
         <span id="days-top-word">ДНЕЙ</span>
         <span>ЧИСТОТЫ</span>
@@ -1507,21 +1539,78 @@
       sosFlipper.classList.remove('flipped');
     }
 
+        function playRelapseShatter(onZeroReady) {
+      const numEl = document.getElementById('days-number');
+      const rect = numEl.getBoundingClientRect();
+      const flash = document.getElementById('screen-flash');
+
+      flash.classList.add('relapse', 'active');
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          flash.classList.remove('active');
+          setTimeout(() => flash.classList.remove('relapse'), 550);
+        }, 60);
+      });
+
+      numEl.style.opacity = '0';
+      const cols = 6;
+      const rows = 6;
+      const pieceW = Math.max(6, rect.width / cols);
+      const pieceH = Math.max(6, rect.height / rows);
+      const pieces = new Array();
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const p = document.createElement('div');
+          p.className = 'shatter-piece';
+          p.style.width = (pieceW * 0.85) + 'px';
+          p.style.height = (pieceH * 0.85) + 'px';
+          p.style.left = (rect.left + c * pieceW) + 'px';
+          p.style.top = (rect.top + r * pieceH) + 'px';
+          p.style.backgroundColor = (r + c) % 3 === 0 ? '#EB5757' : '#F3EAD8';
+          document.body.appendChild(p);
+          pieces.push(p);
+        }
+      }
+
+      requestAnimationFrame(() => {
+        for (const p of pieces) {
+          const dx = (Math.random() - 0.5) * 240;
+          const dy = 70 + Math.random() * 210;
+          const rot = (Math.random() - 0.5) * 540;
+          p.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) rotate(' + rot + 'deg) scale(0.2)';
+          p.style.opacity = '0';
+        }
+      });
+
+      setTimeout(() => {
+        for (const p of pieces) p.remove();
+        if (onZeroReady) onZeroReady();
+        numEl.style.opacity = '1';
+        numEl.classList.remove('zero-pop');
+        void numEl.offsetWidth;
+        numEl.classList.add('zero-pop');
+      }, 650);
+    }
+
     function recordRelapse() {
       haptic('heavy');
       setTimeout(() => haptic('heavy'), 150);
       setTimeout(() => haptic('heavy'), 300);
+
       const key = getTodayKey();
       const relapses = getRelapseDates();
       if (!relapses.includes(key)) { relapses.push(key); localStorage.setItem('relapse_dates', JSON.stringify(relapses)); }
       localStorage.setItem('clean_dates', JSON.stringify(getCleanDates().filter(d => d !== key)));
       localStorage.setItem('cleared_dates', JSON.stringify(getClearedDates().filter(d => d !== key)));
 
-           startTimestamp = Date.now();
+      startTimestamp = Date.now();
       localStorage.setItem('clean_start_ts', startTimestamp);
-      updateDashboard();
       pushDataToCloud();
-      showMessage('Поражение зафиксировано. День отмечен красным в календаре, а счётчик обнулён.');
+
+      playRelapseShatter(() => {
+        updateDashboard();
+      });
     }
     let calAnimDir = 0;
     let calDate = new Date();
