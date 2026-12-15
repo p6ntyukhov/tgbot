@@ -666,15 +666,15 @@
     .reset-cal-btn:active {
       background-color: #47211E;
     }
-                    /* Экран Слово на каждый день */
+                   /* Экран Слово на каждый день — Собранная композиция */
     #view-daily {
       background: radial-gradient(circle at 50% 0%, #261E19 0%, #161210 62%);
       margin: -18px -18px -20px;
-      padding: 20px 20px 26px;
+      padding: 20px 20px 28px;
       min-height: 100vh;
       display: none;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       position: relative;
       overflow-x: hidden;
     }
@@ -686,22 +686,21 @@
     .ql-top-group {
       display: flex;
       flex-direction: column;
-      flex: 1;
     }
 
     .ql-header {
       margin-bottom: 18px;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.4s ease;
     }
 
     .ql-verse-zone {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      padding: 6px 0 18px;
+      padding: 6px 0 20px;
       position: relative;
       z-index: 20;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .ql-label {
@@ -710,7 +709,7 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: #9C8E82;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.35s ease;
     }
 
     .ql-verse {
@@ -720,7 +719,7 @@
       line-height: 1.48;
       color: #F3ECE1;
       cursor: pointer;
-      transition: font-size 0.55s ease, line-height 0.55s ease;
+      transition: font-size 0.45s ease, line-height 0.45s ease;
     }
 
     .ql-verse-foot {
@@ -729,8 +728,9 @@
       justify-content: space-between;
       gap: 12px;
       margin-top: 4px;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.35s ease;
     }
+
     .ql-ref {
       font-family: 'Lora', Georgia, serif;
       font-size: 17.5px;
@@ -738,6 +738,43 @@
       letter-spacing: 0.02em;
       color: #C8A27A;
       text-align: right;
+    }
+
+    /* Focus Mode при нажатии на стих */
+    #view-daily.focus-mode .ql-header,
+    #view-daily.focus-mode .ql-advice-card,
+    #view-daily.focus-mode .ql-bottom-dock,
+    #view-daily.focus-mode .ql-label,
+    #view-daily.focus-mode .ql-verse-actions {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #view-daily.focus-mode .ql-verse {
+      font-size: 22px;
+      line-height: 1.56;
+    }
+
+    #view-daily.focus-mode .ql-ref {
+      font-size: 18px;
+      margin-top: 12px;
+    }
+
+    .ql-focus-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(14, 10, 8, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 0.45s ease;
+    }
+
+    #view-daily.focus-mode .ql-focus-backdrop {
+      opacity: 1;
+      pointer-events: auto;
     }
 
     /* Безрамочные иконки действий */
@@ -779,17 +816,29 @@
       fill: #C8A27A;
     }
 
-    /* Лёгкий округлый блок Совета дня без размытия и тяжёлой рамки */
+    /* Округлый блок Совета дня с толстой верхней полоской */
     .ql-advice-card {
-      margin-top: 18px;
-      padding: 20px 20px 16px 22px;
-      background-color: rgba(243, 236, 225, 0.035);
-      border-left: 2px solid rgba(200, 162, 122, 0.48);
+      position: relative;
+      overflow: hidden;
+      margin-top: 8px;
+      padding: 22px 20px 16px;
+      background-color: rgba(243, 236, 225, 0.04);
+      border: none;
       border-radius: 22px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      transition: opacity 0.45s ease;
+      gap: 12px;
+      transition: opacity 0.4s ease;
+    }
+
+    .ql-advice-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background-color: #C8A27A;
     }
 
     .ql-advice-text {
@@ -805,16 +854,16 @@
       align-items: center;
       justify-content: flex-start;
       gap: 20px;
-      padding-top: 8px;
+      padding-top: 6px;
     }
-      
-    /* Нижний ряд 5 к 1: НАЧАТЬ МОЛИТВУ и Сохранённое */
+
+    /* Нижний ряд 5 к 1: собран ближе к совету */
     .ql-bottom-dock {
       display: flex;
       align-items: stretch;
       gap: 10px;
-      margin-top: 16px;
-      transition: opacity 0.45s ease;
+      margin-top: 22px;
+      transition: opacity 0.4s ease;
     }
 
     .ql-pray-main-btn {
@@ -881,47 +930,6 @@
       display: none;
       align-items: center;
       justify-content: center;
-    }
-
-    /* Экран Сохранённое */
-    .saved-empty {
-      text-align: center;
-      color: var(--cream-muted);
-      font-size: 13.5px;
-      padding: 40px 16px;
-    }
-
-    .saved-item-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .saved-item-text {
-      font-size: 14px;
-      line-height: 1.55;
-      color: var(--cream-main);
-    }
-
-    .saved-item-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--cream-muted);
-    }
-
-    .saved-del-btn {
-      background: none;
-      border: none;
-      color: #EB5757;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
     }
 
     /* Полноэкранный круговой таймер молитвы (10 мин) */
@@ -1611,7 +1619,9 @@
       const risk = calculateDynamicRisk(Date.now(), wholeDays);
       currentRiskAdvice = risk.advice;
 
-      document.getElementById('days-number').textContent = wholeDays;
+           const numEl = document.getElementById('days-number');
+      numEl.classList.remove('zero-pop');
+      numEl.textContent = wholeDays;
       document.getElementById('days-top-word').textContent = pluralizeDayWord(wholeDays);
       document.getElementById('risk-dot').style.backgroundColor = risk.color;
       const valEl = document.getElementById('risk-value');
@@ -2182,7 +2192,7 @@
       renderDailyProgress();
     }
 
-         function toggleVerseFocus(forceState) {
+    function toggleVerseFocus(forceState) {
       const view = document.getElementById('view-daily');
       const zone = document.getElementById('ql-verse-zone');
       if (!view || !zone) return;
@@ -2194,8 +2204,9 @@
       haptic('select');
 
       if (willEnable) {
+        zone.style.transform = 'translateY(0px)';
         const rect = zone.getBoundingClientRect();
-        const centerOffset = (window.innerHeight / 2) - (rect.top + rect.height / 2);
+        const centerOffset = (window.innerHeight * 0.42) - (rect.top + rect.height / 2);
         zone.style.transform = 'translateY(' + Math.round(centerOffset) + 'px)';
         view.classList.add('focus-mode');
       } else {
@@ -2327,7 +2338,7 @@
       renderDailyProgress();
     }
 
-       function shareTextViaTelegram(text) {
+         function shareTextViaTelegram(text) {
       const shareUrl = 'https://t.me' + encodeURIComponent(text);
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(shareUrl);
