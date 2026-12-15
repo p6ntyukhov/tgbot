@@ -789,84 +789,95 @@
     }
 
     /* Центральный акцент: Кремово-золотой слиток (Ежедневная молитва) */
-    .prayer-luxe-btn {
+       .prayer-luxe-btn {
       width: 100%;
-      background: linear-gradient(135deg, #F6EFE2 0%, #E7D2B3 55%, #D9BC94 100%);
-      border: 1px solid #FFF9EE;
-      box-shadow: inset 0 1px 0 #FFFFFF, 0 12px 28px rgba(0, 0, 0, 0.45);
-      border-radius: 20px;
-      padding: 18px 20px;
+      background-color: var(--cream-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 16px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       cursor: pointer;
       text-align: left;
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+      transition: transform 0.1s ease, background-color 0.15s ease;
     }
 
     .prayer-luxe-btn:active {
-      transform: scale(0.975);
-      box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 14px rgba(0, 0, 0, 0.4);
+      transform: scale(0.98);
+      background-color: var(--cream-bright);
+    }
+
+    .prayer-luxe-main {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .prayer-luxe-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background-color: rgba(24, 18, 14, 0.08);
+      color: #18120E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .prayer-luxe-left {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     .prayer-luxe-tag {
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.16em;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #7A5C40;
+      color: #6E5641;
     }
 
     .prayer-luxe-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 19px;
-      font-weight: 600;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 17px;
+      font-weight: 800;
       color: #18120E;
-      line-height: 1.15;
-    }
-
-    .prayer-luxe-sub {
-      font-size: 12px;
-      font-weight: 500;
-      color: rgba(24, 18, 14, 0.68);
+      line-height: 1.2;
     }
 
     .prayer-luxe-pill {
-      padding: 10px 14px;
-      border-radius: 14px;
+      padding: 8px 12px;
+      border-radius: 11px;
       background-color: #18120E;
-      border: 1px solid rgba(204, 169, 126, 0.35);
-      color: #E6CFAF;
+      color: var(--cream-main);
+      font-family: 'Inter', -apple-system, sans-serif;
       font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.03em;
       font-variant-numeric: tabular-nums;
-      box-shadow: 0 4px 12px rgba(24, 18, 14, 0.25);
       flex-shrink: 0;
     }
 
     .prayer-luxe-btn.completed {
-      background: linear-gradient(135deg, #213B2B 0%, #192E21 100%);
-      border-color: rgba(111, 207, 151, 0.45);
-      box-shadow: inset 0 1px 0 rgba(111, 207, 151, 0.15), 0 8px 20px rgba(0, 0, 0, 0.35);
+      background-color: #213B2B;
+      border-color: #468C62;
+    }
+
+    .prayer-luxe-btn.completed .prayer-luxe-icon {
+      background-color: rgba(111, 207, 151, 0.16);
+      color: #6FCF97;
     }
 
     .prayer-luxe-btn.completed .prayer-luxe-tag,
-    .prayer-luxe-btn.completed .prayer-luxe-title,
-    .prayer-luxe-btn.completed .prayer-luxe-sub {
+    .prayer-luxe-btn.completed .prayer-luxe-title {
       color: #6FCF97;
     }
 
     .prayer-luxe-btn.completed .prayer-luxe-pill {
-      background-color: rgba(111, 207, 151, 0.14);
-      border-color: rgba(111, 207, 151, 0.35);
+      background-color: rgba(111, 207, 151, 0.16);
       color: #6FCF97;
     }
 
@@ -1170,12 +1181,18 @@
     <button class="daily-action-btn" id="btn-mark-word" onclick="completeDailyStep('word')">Прочитано</button>
   </div>
 
-  <!-- Блок 2: Ежедневная молитва (кремово-золотой акцент) -->
+   <!-- Блок 2: Ежедневная молитва -->
   <button class="prayer-luxe-btn" id="btn-start-prayer" onclick="startPrayerTimer()">
-    <div class="prayer-luxe-left">
-      <span class="prayer-luxe-tag">Ежедневная молитва</span>
-      <span class="prayer-luxe-title" id="prayer-luxe-title">Уединиться в тишине</span>
-      <span class="prayer-luxe-sub">10 минут покоя и обновления</span>
+    <div class="prayer-luxe-main">
+      <div class="prayer-luxe-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <div class="prayer-luxe-left">
+        <span class="prayer-luxe-tag">Ежедневная молитва</span>
+        <span class="prayer-luxe-title" id="prayer-luxe-title">Уединиться в тишине</span>
+      </div>
     </div>
     <div class="prayer-luxe-pill" id="prayer-luxe-pill">10:00</div>
   </button>
