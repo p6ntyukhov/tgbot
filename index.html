@@ -731,8 +731,7 @@
       margin-top: 4px;
       transition: opacity 0.4s ease;
     }
-
-       .ql-ref {
+    .ql-ref {
       font-family: 'Lora', Georgia, serif;
       font-size: 17.5px;
       font-weight: 600;
@@ -741,80 +740,64 @@
       text-align: right;
     }
 
-    /* Лёгкий компактный блок Совета дня без тяжёлой рамки */
+    /* Безрамочные иконки действий */
+    .ql-icon-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .ql-clean-icon-btn {
+      background: none;
+      border: none;
+      padding: 6px;
+      color: #9C8E82;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, color 0.18s ease;
+    }
+
+    .ql-clean-icon-btn:active {
+      transform: scale(0.88);
+    }
+
+    .ql-clean-icon-btn.liked {
+      color: #EB5757;
+    }
+
+    .ql-clean-icon-btn.liked svg {
+      fill: #EB5757;
+    }
+
+    .ql-clean-icon-btn.saved {
+      color: #C8A27A;
+    }
+
+    .ql-clean-icon-btn.saved svg {
+      fill: #C8A27A;
+    }
+
+    /* Лёгкий округлый блок Совета дня без размытия и тяжёлой рамки */
     .ql-advice-card {
-      margin-top: 8px;
-      padding: 16px 16px 14px 18px;
-      background-color: rgba(243, 236, 225, 0.03);
-      border-left: 2px solid rgba(200, 162, 122, 0.45);
-      border-radius: 0 16px 16px 0;
+      margin-top: 18px;
+      padding: 20px 20px 16px 22px;
+      background-color: rgba(243, 236, 225, 0.035);
+      border-left: 2px solid rgba(200, 162, 122, 0.48);
+      border-radius: 22px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       transition: opacity 0.45s ease;
-    }
-
-    .ql-advice-text {
-      font-family: 'Inter', sans-serif;
-      font-size: 14.5px;
-      font-weight: 400;
-      line-height: 1.52;
-      color: var(--cream-main);
-    }
-
-    .ql-advice-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 18px;
-      padding-top: 4px;
-    }
-
-    .ql-advice-wrap {
-      position: relative;
-      flex: 1;
-      display: flex;
-      align-items: center;
     }
 
     .ql-advice-text {
       font-family: 'Inter', sans-serif;
       font-size: 15px;
       font-weight: 400;
-      line-height: 1.6;
+      line-height: 1.56;
       color: var(--cream-main);
-      filter: blur(8px);
-      opacity: 0.16;
-      transition: filter 0.55s ease, opacity 0.55s ease;
-    }
-
-    .ql-advice-wrap.revealed .ql-advice-text {
-      filter: blur(0px);
-      opacity: 1;
-    }
-
-    .ql-spoiler-trigger {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: opacity 0.35s ease;
-    }
-
-    .ql-spoiler-trigger span {
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--accent-gold);
-      border-bottom: 1px solid rgba(204, 169, 126, 0.4);
-      padding-bottom: 2px;
-    }
-
-    .ql-advice-wrap.revealed .ql-spoiler-trigger {
-      opacity: 0;
-      pointer-events: none;
     }
 
     .ql-advice-toolbar {
@@ -822,10 +805,9 @@
       align-items: center;
       justify-content: flex-start;
       gap: 20px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-subtle);
+      padding-top: 8px;
     }
-
+      
     /* Нижний ряд 5 к 1: НАЧАТЬ МОЛИТВУ и Сохранённое */
     .ql-bottom-dock {
       display: flex;
@@ -1208,7 +1190,7 @@
             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
           </svg>
         </button>
-        <button class="ql-clean-icon-btn" onclick="shareDailyAdvice()" aria-label="Поделиться">
+                      <button class="ql-clean-icon-btn" onclick="shareDailyAdvice()" aria-label="Поделиться">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
             <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
@@ -1216,6 +1198,7 @@
         </button>
       </div>
     </div>
+  </div>
 
   <!-- Нижний ряд 5/1: НАЧАТЬ МОЛИТВУ и Сохранённое -->
   <div class="ql-bottom-dock">
@@ -2344,7 +2327,7 @@
       renderDailyProgress();
     }
 
-    function shareTextViaTelegram(text) {
+       function shareTextViaTelegram(text) {
       const shareUrl = 'https://t.me' + encodeURIComponent(text);
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(shareUrl);
@@ -2354,6 +2337,7 @@
         window.open(shareUrl, '_blank');
       }
     }
+
 
     function shareDailyAdvice() {
       haptic('select');
