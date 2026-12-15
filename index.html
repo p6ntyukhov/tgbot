@@ -11,7 +11,7 @@
   </script>
   <script src="./daily_data.js"></script>
   </script>
-  <link rel="preconnect" href="https://googleapis.com">
+   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
@@ -666,45 +666,69 @@
     .reset-cal-btn:active {
       background-color: #47211E;
     }
-             /* Экран Слово на каждый день — Quiet Luxury */
+               /* Экран Слово на каждый день — Editorial Quiet Luxury & Focus Mode */
     #view-daily {
-      background-color: #161210;
+      background: radial-gradient(circle at 50% 0%, #261E19 0%, #161210 62%);
       margin: -18px -18px -20px;
-      padding: 22px 24px 36px;
+      padding: 20px 22px 28px;
       min-height: 100vh;
-      gap: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #view-daily.active {
+      display: flex;
+    }
+
+    .ql-top-group {
+      display: flex;
+      flex-direction: column;
     }
 
     .ql-header {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      margin-bottom: 34px;
+      gap: 16px;
+      margin-bottom: 24px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
     }
 
     .ql-title-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ql-back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: rgba(243, 236, 225, 0.04);
+      border: 1px solid rgba(243, 236, 225, 0.1);
+      color: #F3ECE1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .ql-back-btn:active {
+      transform: scale(0.95);
+      background-color: rgba(243, 236, 225, 0.09);
     }
 
     .ql-title {
-      font-family: 'Inter', -apple-system, sans-serif;
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: #F3ECE1;
-    }
-
-    .ql-back-link {
-      background: none;
-      border: none;
-      font-family: 'Inter', sans-serif;
-      font-size: 12px;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 24px;
       font-weight: 500;
-      color: #9C8E82;
-      cursor: pointer;
-      padding: 4px 0;
+      letter-spacing: 0.01em;
+      color: #F3ECE1;
+      line-height: 1.15;
     }
 
     .ql-progress-bars {
@@ -714,26 +738,26 @@
     }
 
     .ql-bar {
-      height: 2px;
-      border-radius: 2px;
-      background-color: rgba(156, 142, 130, 0.2);
+      height: 3px;
+      border-radius: 3px;
+      background-color: rgba(200, 162, 122, 0.18);
       transition: background-color 0.35s ease;
     }
 
     .ql-bar.done {
-      background-color: #D4B483;
+      background-color: #C8A27A;
     }
 
-    .ql-section {
+    /* Блок стиха и Focus Mode */
+    .ql-verse-zone {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      padding: 28px 0;
-      border-bottom: 1px solid rgba(156, 142, 130, 0.14);
-    }
-
-    .ql-section:first-of-type {
-      padding-top: 4px;
+      gap: 14px;
+      padding: 18px 0 24px;
+      cursor: pointer;
+      position: relative;
+      z-index: 20;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .ql-label {
@@ -742,41 +766,91 @@
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: #9C8E82;
+      transition: opacity 0.4s ease;
     }
 
     .ql-verse {
-      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      font-family: 'Lora', Georgia, 'Times New Roman', serif;
       font-size: 18.5px;
-      font-weight: 500;
-      font-style: italic;
-      line-height: 1.68;
+      font-weight: 400;
+      font-style: normal;
+      line-height: 1.48;
       color: #F3ECE1;
-      padding-left: 16px;
-      border-left: 1.5px solid #C8A27A;
-    }
-
-    .ql-verse-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 4px;
+      transition: font-size 0.55s cubic-bezier(0.22, 1, 0.36, 1), line-height 0.55s ease;
     }
 
     .ql-ref {
-      font-family: 'Inter', sans-serif;
-      font-size: 12.5px;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 15.5px;
       font-weight: 500;
-      letter-spacing: 0.04em;
-      color: #9C8E82;
+      letter-spacing: 0.02em;
+      color: #C8A27A;
+      margin-top: 2px;
+      transition: font-size 0.55s ease, margin-top 0.55s ease;
     }
 
+    .ql-ref::before {
+      content: '— ';
+      opacity: 0.85;
+    }
+
+    .ql-verse-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      transition: opacity 0.4s ease;
+    }
+
+    .ql-focus-hint {
+      font-size: 11px;
+      color: rgba(156, 142, 130, 0.65);
+    }
+
+    /* Активный режим чтения (Focus Mode) */
+    #view-daily.focus-mode .ql-header,
+    #view-daily.focus-mode .ql-advice-card,
+    #view-daily.focus-mode .ql-prayer-row,
+    #view-daily.focus-mode .ql-verse-actions,
+    #view-daily.focus-mode .ql-label {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #view-daily.focus-mode .ql-verse {
+      font-size: 21.5px;
+      line-height: 1.56;
+    }
+
+    #view-daily.focus-mode .ql-ref {
+      font-size: 17px;
+      margin-top: 10px;
+    }
+
+    .ql-focus-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 11, 9, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 0.5s ease;
+    }
+
+    #view-daily.focus-mode .ql-focus-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Тактильные пилюли действий */
     .ql-pill-btn {
       align-self: flex-start;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 7px 15px;
+      gap: 8px;
+      padding: 8px 15px;
       border-radius: 100px;
       background-color: rgba(200, 162, 122, 0.12);
       border: 1px solid rgba(200, 162, 122, 0.28);
@@ -790,27 +864,57 @@
     }
 
     .ql-pill-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
+    }
+
+    .ql-pill-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid #C8A27A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: transparent;
+      transition: all 0.2s ease;
     }
 
     .ql-pill-btn.completed {
-      background-color: transparent;
-      border-color: rgba(156, 142, 130, 0.22);
-      color: #D4B483;
+      background-color: rgba(200, 162, 122, 0.06);
+      border-color: rgba(200, 162, 122, 0.2);
+      color: #C8A27A;
+    }
+
+    .ql-pill-btn.completed .ql-pill-dot {
+      background-color: #C8A27A;
+      color: #161210;
+    }
+
+    /* Полезный совет */
+    .ql-advice-card {
+      background-color: rgba(243, 236, 225, 0.03);
+      border: 1px solid rgba(156, 142, 130, 0.14);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: opacity 0.45s ease;
     }
 
     .ql-advice-wrap {
       position: relative;
-      min-height: 54px;
+      min-height: 52px;
       display: flex;
       align-items: center;
     }
 
     .ql-advice-text {
       font-family: 'Inter', sans-serif;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 400;
-      line-height: 1.65;
+      line-height: 1.62;
       color: #F3ECE1;
       filter: blur(7px);
       opacity: 0.18;
@@ -837,7 +941,7 @@
       font-weight: 500;
       letter-spacing: 0.04em;
       color: #C8A27A;
-      border-bottom: 1px solid rgba(200, 162, 122, 0.35);
+      border-bottom: 1px solid rgba(200, 162, 122, 0.38);
       padding-bottom: 2px;
     }
 
@@ -846,28 +950,31 @@
       pointer-events: none;
     }
 
+    /* Ежедневная молитва */
     .ql-prayer-row {
       width: 100%;
-      background: none;
-      border: none;
-      padding: 28px 0 8px;
+      margin-top: 24px;
+      background: linear-gradient(135deg, #2A211A 0%, #211914 100%);
+      border: 1px solid rgba(200, 162, 122, 0.28);
+      border-radius: 18px;
+      padding: 18px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       cursor: pointer;
       text-align: left;
-      transition: opacity 0.2s ease;
+      transition: transform 0.12s ease, opacity 0.45s ease, border-color 0.2s ease;
     }
 
     .ql-prayer-row:active {
-      opacity: 0.7;
+      transform: scale(0.98);
     }
 
     .ql-prayer-info {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
     .ql-prayer-title {
@@ -879,17 +986,21 @@
 
     .ql-prayer-time {
       font-family: 'Inter', sans-serif;
-      font-size: 15px;
-      font-weight: 500;
+      font-size: 14px;
+      font-weight: 600;
       letter-spacing: 0.04em;
-      color: #F3ECE1;
+      color: #C8A27A;
+      padding: 7px 12px;
+      border-radius: 11px;
+      background-color: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(200, 162, 122, 0.2);
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
 
-    .ql-prayer-row.completed .ql-prayer-title,
-    .ql-prayer-row.completed .ql-prayer-time {
-      color: #D4B483;
+    .ql-prayer-row.completed {
+      border-color: rgba(200, 162, 122, 0.42);
+      background: linear-gradient(135deg, rgba(200, 162, 122, 0.1) 0%, #1E1813 100%);
     }
 
     /* Полноэкранный круговой таймер молитвы (10 мин) */
@@ -1096,38 +1207,53 @@
 </div>
 <!-- Экран: Слово на каждый день -->
 <div class="subview" id="view-daily">
-  <div class="ql-header">
-    <div class="ql-title-row">
-      <div class="ql-title">Слово на каждый день</div>
-      <button class="ql-back-link" onclick="goHome()">Назад</button>
-    </div>
-    <div class="ql-progress-bars">
-      <div class="ql-bar" id="step-pill-word"></div>
-      <div class="ql-bar" id="step-pill-advice"></div>
-      <div class="ql-bar" id="step-pill-prayer"></div>
-    </div>
-  </div>
+  <div class="ql-focus-backdrop" onclick="toggleVerseFocus(false)"></div>
 
-  <!-- Стих дня -->
-  <div class="ql-section">
-    <div class="ql-label" id="daily-day-tag">Стих дня</div>
-    <div class="ql-verse" id="daily-verse-text">Загрузка...</div>
-    <div class="ql-verse-footer">
-      <button class="ql-pill-btn" id="btn-mark-word" onclick="completeDailyStep('word')">Прочитано</button>
-      <div class="ql-ref" id="daily-verse-ref"></div>
-    </div>
-  </div>
-
-  <!-- Полезный совет -->
-  <div class="ql-section">
-    <div class="ql-label">Полезный совет</div>
-    <div class="ql-advice-wrap" id="advice-spoiler-box" onclick="revealAdviceSpoiler()">
-      <div class="ql-advice-text" id="daily-advice-text">Загрузка...</div>
-      <div class="ql-spoiler-trigger">
-        <span>Открыть совет дня</span>
+  <div class="ql-top-group">
+    <div class="ql-header">
+      <div class="ql-title-row">
+        <button class="ql-back-btn" onclick="goHome()" aria-label="Назад">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <div class="ql-title">Слово на каждый день</div>
+      </div>
+      <div class="ql-progress-bars">
+        <div class="ql-bar" id="step-pill-word"></div>
+        <div class="ql-bar" id="step-pill-advice"></div>
+        <div class="ql-bar" id="step-pill-prayer"></div>
       </div>
     </div>
-    <button class="ql-pill-btn" id="btn-mark-advice" style="display: none;" onclick="completeDailyStep('advice')">Принять совет</button>
+
+    <!-- Стих дня (тап открывает Focus Mode) -->
+    <div class="ql-verse-zone" id="ql-verse-zone" onclick="toggleVerseFocus()">
+      <div class="ql-label" id="daily-day-tag">Стих дня</div>
+      <div class="ql-verse" id="daily-verse-text">Загрузка...</div>
+      <div class="ql-ref" id="daily-verse-ref"></div>
+      <div class="ql-verse-actions" onclick="event.stopPropagation()">
+        <button class="ql-pill-btn" id="btn-mark-word" onclick="completeDailyStep('word')">
+          <span class="ql-pill-dot">✓</span>
+          <span id="btn-word-label">Прочитано</span>
+        </button>
+        <span class="ql-focus-hint" onclick="toggleVerseFocus(true)">Нажми на стих для чтения</span>
+      </div>
+    </div>
+
+    <!-- Полезный совет -->
+    <div class="ql-advice-card">
+      <div class="ql-label">Полезный совет</div>
+      <div class="ql-advice-wrap" id="advice-spoiler-box" onclick="revealAdviceSpoiler()">
+        <div class="ql-advice-text" id="daily-advice-text">Загрузка...</div>
+        <div class="ql-spoiler-trigger">
+          <span>Открыть совет дня</span>
+        </div>
+      </div>
+      <button class="ql-pill-btn" id="btn-mark-advice" style="display: none;" onclick="completeDailyStep('advice')">
+        <span class="ql-pill-dot">✓</span>
+        <span id="btn-advice-label">Принять совет</span>
+      </button>
+    </div>
   </div>
 
   <!-- Ежедневная молитва -->
@@ -1588,8 +1714,9 @@
       }
     }
 
-    function goHome() {
+       function goHome() {
       haptic('select');
+      toggleVerseFocus(false);
       const subviews = document.querySelectorAll('.subview');
       for (const sv of subviews) sv.classList.remove('active');
 
@@ -2085,7 +2212,7 @@
       if (typeof getTodayDailyContent === 'function') {
         const content = getTodayDailyContent();
         document.getElementById('daily-day-tag').textContent = 'Стих дня';
-                document.getElementById('daily-verse-text').textContent = content.verse.text;
+        document.getElementById('daily-verse-text').textContent = content.verse.text;
         document.getElementById('daily-verse-ref').textContent = content.verse.ref;
         document.getElementById('daily-advice-text').textContent = content.advice;
       } else {
@@ -2095,7 +2222,29 @@
       renderDailyProgress();
     }
 
-       function renderDailyProgress() {
+         function toggleVerseFocus(forceState) {
+      const view = document.getElementById('view-daily');
+      const zone = document.getElementById('ql-verse-zone');
+      if (!view || !zone) return;
+
+      const willEnable = typeof forceState === 'boolean'
+        ? forceState
+        : !view.classList.contains('focus-mode');
+
+      haptic('select');
+
+      if (willEnable) {
+        const rect = zone.getBoundingClientRect();
+        const centerOffset = (window.innerHeight / 2) - (rect.top + rect.height / 2);
+        zone.style.transform = 'translateY(' + Math.round(centerOffset) + 'px)';
+        view.classList.add('focus-mode');
+      } else {
+        zone.style.transform = 'translateY(0px)';
+        view.classList.remove('focus-mode');
+      }
+    }
+
+    function renderDailyProgress() {
       const prog = getDailyProgress();
       const steps = new Array('word', 'advice', 'prayer');
 
@@ -2105,21 +2254,23 @@
       }
 
       const btnWord = document.getElementById('btn-mark-word');
+      const wordLabel = document.getElementById('btn-word-label');
       if (btnWord) {
-        btnWord.textContent = prog.word ? 'Прочитано' : 'Прочитано';
         btnWord.classList.toggle('completed', Boolean(prog.word));
+        if (wordLabel) wordLabel.textContent = 'Прочитано';
       }
 
       const spoilerBox = document.getElementById('advice-spoiler-box');
       const btnAdvice = document.getElementById('btn-mark-advice');
+      const adviceLabel = document.getElementById('btn-advice-label');
       if (prog.advice && spoilerBox) {
         spoilerBox.classList.add('revealed');
         if (btnAdvice) btnAdvice.style.display = 'inline-flex';
       }
 
       if (btnAdvice) {
-        btnAdvice.textContent = prog.advice ? 'Принято' : 'Принять совет';
         btnAdvice.classList.toggle('completed', Boolean(prog.advice));
+        if (adviceLabel) adviceLabel.textContent = prog.advice ? 'Принято' : 'Принять совет';
       }
 
       const btnPrayer = document.getElementById('btn-start-prayer');
@@ -2131,14 +2282,14 @@
         if (prayerPill) prayerPill.textContent = prog.prayer ? '10:00 ✓' : '10:00';
       }
     }
-      
-        function revealAdviceSpoiler() {
+
+    function revealAdviceSpoiler() {
       const box = document.getElementById('advice-spoiler-box');
       const btn = document.getElementById('btn-mark-advice');
       if (!box || box.classList.contains('revealed')) return;
       haptic('select');
       box.classList.add('revealed');
-      if (btn) btn.style.display = 'block';
+      if (btn) btn.style.display = 'inline-flex';
     }
 
     function completeDailyStep(stepName) {
