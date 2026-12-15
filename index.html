@@ -666,7 +666,7 @@
     .reset-cal-btn:active {
       background-color: #47211E;
     }
-          /* Экран Слово на каждый день — Премиум композиция */
+             /* Экран Слово на каждый день — Чистый минимализм */
     .steps-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -676,22 +676,21 @@
     .step-pill {
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 100px;
-      padding: 7px 8px;
+      border-radius: 12px;
+      padding: 8px 6px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.02em;
       color: var(--cream-muted);
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
     }
 
     .step-pill.done {
-      background-color: rgba(33, 59, 43, 0.85);
-      border-color: rgba(111, 207, 151, 0.45);
+      background-color: #213B2B;
+      border-color: #468C62;
       color: #6FCF97;
     }
 
@@ -715,49 +714,45 @@
     }
 
     .daily-card {
-      background: linear-gradient(180deg, rgba(42, 33, 26, 0.96) 0%, var(--bg-card) 100%);
-      border: 1px solid rgba(204, 169, 126, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 245, 228, 0.06), 0 10px 24px rgba(0, 0, 0, 0.28);
-      border-radius: 20px;
-      padding: 20px 18px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .daily-tag {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.16em;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--accent-gold);
-      opacity: 0.9;
     }
 
     .verse-text {
       font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
-      font-size: 17.5px;
+      font-size: 17px;
       font-weight: 500;
       font-style: italic;
-      line-height: 1.62;
-      letter-spacing: 0.01em;
+      line-height: 1.58;
       color: var(--cream-main);
-      padding: 2px 2px 2px 14px;
-      border-left: 2px solid rgba(204, 169, 126, 0.55);
+      padding: 2px 2px 2px 13px;
+      border-left: 2px solid rgba(204, 169, 126, 0.45);
     }
 
     .verse-ref {
       font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
       font-size: 14.5px;
       font-weight: 600;
-      letter-spacing: 0.03em;
       color: var(--accent-gold);
       text-align: right;
     }
 
     .advice-text {
       font-size: 13.5px;
-      line-height: 1.55;
+      line-height: 1.5;
       color: var(--cream-main);
     }
 
@@ -765,34 +760,26 @@
       width: 100%;
       padding: 12px;
       border-radius: 12px;
-      background-color: rgba(204, 169, 126, 0.08);
+      background-color: #362A21;
       border: 1px solid rgba(204, 169, 126, 0.28);
       color: var(--cream-bright);
       font-family: 'Inter', sans-serif;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
       cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .daily-action-btn:active {
-      transform: scale(0.98);
-      background-color: rgba(204, 169, 126, 0.16);
+      transition: background 0.15s ease;
     }
 
     .daily-action-btn.completed {
-      background-color: rgba(33, 59, 43, 0.75);
-      border-color: rgba(111, 207, 151, 0.45);
+      background-color: #213B2B;
+      border-color: #468C62;
       color: #6FCF97;
     }
 
-    /* Центральный акцент: Кремово-золотой слиток (Ежедневная молитва) */
-       .prayer-luxe-btn {
+    .prayer-luxe-btn {
       width: 100%;
-      background-color: var(--cream-main);
-      border: 1px solid var(--border-subtle);
+      background-color: #2E231B;
+      border: 1px solid rgba(204, 169, 126, 0.32);
       border-radius: 18px;
       padding: 16px 18px;
       display: flex;
@@ -806,25 +793,7 @@
 
     .prayer-luxe-btn:active {
       transform: scale(0.98);
-      background-color: var(--cream-bright);
-    }
-
-    .prayer-luxe-main {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-    }
-
-    .prayer-luxe-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background-color: rgba(24, 18, 14, 0.08);
-      color: #18120E;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      background-color: #382B21;
     }
 
     .prayer-luxe-left {
@@ -838,22 +807,23 @@
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #6E5641;
+      color: var(--accent-gold);
     }
 
     .prayer-luxe-title {
       font-family: 'Inter', -apple-system, sans-serif;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 800;
-      color: #18120E;
+      color: var(--cream-main);
       line-height: 1.2;
     }
 
     .prayer-luxe-pill {
       padding: 8px 12px;
       border-radius: 11px;
-      background-color: #18120E;
-      color: var(--cream-main);
+      background-color: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(204, 169, 126, 0.22);
+      color: var(--cream-bright);
       font-family: 'Inter', -apple-system, sans-serif;
       font-size: 14px;
       font-weight: 800;
@@ -866,11 +836,6 @@
       border-color: #468C62;
     }
 
-    .prayer-luxe-btn.completed .prayer-luxe-icon {
-      background-color: rgba(111, 207, 151, 0.16);
-      color: #6FCF97;
-    }
-
     .prayer-luxe-btn.completed .prayer-luxe-tag,
     .prayer-luxe-btn.completed .prayer-luxe-title {
       color: #6FCF97;
@@ -878,24 +843,23 @@
 
     .prayer-luxe-btn.completed .prayer-luxe-pill {
       background-color: rgba(111, 207, 151, 0.16);
+      border-color: transparent;
       color: #6FCF97;
     }
 
-    /* Нижний ярус: Назидание с золотистой печатью-спойлером */
     .spoiler-box {
       position: relative;
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
-      min-height: 70px;
+      min-height: 58px;
       display: flex;
       align-items: center;
-      padding: 4px 2px;
     }
 
     .spoiler-box .advice-text {
-      filter: blur(8px);
+      filter: blur(7px);
       opacity: 0.2;
-      transition: filter 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+      transition: filter 0.45s ease, opacity 0.45s ease;
     }
 
     .spoiler-box.revealed .advice-text {
@@ -906,41 +870,25 @@
     .spoiler-seal {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(56, 43, 33, 0.94) 0%, rgba(30, 23, 18, 0.98) 100%);
-      border: 1px solid rgba(204, 169, 126, 0.32);
-      border-radius: 14px;
+      background-color: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
       cursor: pointer;
-      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .spoiler-seal-emblem {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 1px solid rgba(204, 169, 126, 0.55);
-      background: radial-gradient(circle, rgba(204, 169, 126, 0.22) 0%, transparent 75%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent-gold);
-      flex-shrink: 0;
+      transition: opacity 0.35s ease;
     }
 
     .spoiler-seal-text {
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--cream-bright);
     }
 
     .spoiler-box.revealed .spoiler-seal {
       opacity: 0;
-      transform: scale(1.05);
       pointer-events: none;
     }
 
@@ -1163,17 +1111,17 @@
       <span class="step-check" id="step-check-word"></span>
       <span>Слово</span>
     </div>
+    <div class="step-pill" id="step-pill-advice">
+      <span class="step-check" id="step-check-advice"></span>
+      <span>Совет</span>
+    </div>
     <div class="step-pill" id="step-pill-prayer">
       <span class="step-check" id="step-check-prayer"></span>
       <span>Молитва</span>
     </div>
-    <div class="step-pill" id="step-pill-advice">
-      <span class="step-check" id="step-check-advice"></span>
-      <span>Назидание</span>
-    </div>
   </div>
 
-  <!-- Блок 1: Стих дня (Синодальный перевод) -->
+  <!-- Блок 1: Стих дня -->
   <div class="daily-card">
     <div class="daily-tag" id="daily-day-tag">Стих дня</div>
     <div class="verse-text" id="daily-verse-text">Загрузка...</div>
@@ -1181,21 +1129,27 @@
     <button class="daily-action-btn" id="btn-mark-word" onclick="completeDailyStep('word')">Прочитано</button>
   </div>
 
-   <!-- Блок 2: Ежедневная молитва -->
+  <!-- Блок 2: Полезный совет со спойлером -->
+  <div class="daily-card">
+    <div class="daily-tag">Полезный совет</div>
+    <div class="spoiler-box" id="advice-spoiler-box" onclick="revealAdviceSpoiler()">
+      <div class="advice-text" id="daily-advice-text">Загрузка...</div>
+      <div class="spoiler-seal">
+        <span class="spoiler-seal-text">Нажми, чтобы открыть</span>
+      </div>
+    </div>
+    <button class="daily-action-btn" id="btn-mark-advice" style="display: none;" onclick="completeDailyStep('advice')">Принять совет</button>
+  </div>
+
+  <!-- Блок 3: Ежедневная молитва -->
   <button class="prayer-luxe-btn" id="btn-start-prayer" onclick="startPrayerTimer()">
-    <div class="prayer-luxe-main">
-      <div class="prayer-luxe-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-        </svg>
-      </div>
-      <div class="prayer-luxe-left">
-        <span class="prayer-luxe-tag">Ежедневная молитва</span>
-        <span class="prayer-luxe-title" id="prayer-luxe-title">Уединиться в тишине</span>
-      </div>
+    <div class="prayer-luxe-left">
+      <span class="prayer-luxe-tag">Ежедневная молитва</span>
+      <span class="prayer-luxe-title" id="prayer-luxe-title">Уединиться в тишине</span>
     </div>
     <div class="prayer-luxe-pill" id="prayer-luxe-pill">10:00</div>
   </button>
+</div>
 
   <!-- Блок 3: Назидание с печатью-спойлером -->
   <div class="daily-card">
