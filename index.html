@@ -1226,12 +1226,12 @@
       </div>
     </div>
 
-      <!-- Компактный блок: Совет дня -->
-       <!-- Компактный блок: Совет дня -->
+        <!-- Компактный блок: Совет дня -->
     <div class="ql-advice-card">
       <div class="ql-label">Совет дня</div>
       <div class="ql-advice-text" id="daily-advice-text">Загрузка...</div>
     </div>
+  </div>
 
   <!-- Нижний ряд 5/1: НАЧАТЬ МОЛИТВУ и Сохранённое -->
   <div class="ql-bottom-dock">
@@ -1379,7 +1379,7 @@
       startTimestamp = Date.now() - 7 * 24 * 60 * 60 * 1000;
       localStorage.setItem('clean_start_ts', startTimestamp);
     }
-        const SYNC_KEYS = new Array('clean_start_ts', 'clean_dates', 'relapse_dates', 'cleared_dates', 'sos_press_history');
+    const SYNC_KEYS = new Array('clean_start_ts', 'clean_dates', 'relapse_dates', 'cleared_dates', 'sos_press_history', 'saved_advices');
     let cloudSyncTimer = null;
 
     function getAllSyncKeys() {
@@ -1423,10 +1423,11 @@
                 hasUpdates = true;
               }
             }
-            if (hasUpdates) {
+              if (hasUpdates) {
               updateDashboard();
               if (document.getElementById('view-tracker').classList.contains('active')) renderCalendar();
               if (document.getElementById('view-daily').classList.contains('active')) renderDailyProgress();
+              if (document.getElementById('view-saved').classList.contains('active')) renderSavedList();
             }
           }
           if (onComplete) onComplete();
@@ -2240,15 +2241,20 @@
       }
     }
 
-          function getSavedAdvices() {
-      try { return JSON.parse(localStorage.getItem('saved_advices') || '[]'); } catch (e) { return new Array(); }
+            function getSavedAdvices() {
+      try {
+        const raw = localStorage.getItem('saved_advices');
+        if (!raw) return new Array();
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : new Array();
+      } catch (e) {
+        return new Array();
+      }
     }
 
     function saveAdvicesList(list) {
       localStorage.setItem('saved_advices', JSON.stringify(list));
-      if (tg && tg.CloudStorage) {
-        try { tg.CloudStorage.setItem('saved_advices', JSON.stringify(list)); } catch (e) {}
-      }
+      pushDataToCloud();
     }
 
     function getFullVerseText() {
@@ -2257,26 +2263,17 @@
       return r ? (v + ' (' + r + ')') : v;
     }
 
-        function renderDailyProgress() {
+    function renderDailyProgress() {
       const prog = getDailyProgress();
-      const adviceText = document.getElementById('daily-advice-text').textContent;
       const verseFull = getFullVerseText();
       const savedList = getSavedAdvices();
-
-      const isAdviceSaved = savedList.some(item => item.text === adviceText);
-      const isVerseSaved = savedList.some(item => item.text === verseFull);
+      const isVerseSaved = savedList.some(item => item && item.text === verseFull);
 
       const verseLikeBtn = document.getElementById('btn-verse-like');
       if (verseLikeBtn) verseLikeBtn.classList.toggle('liked', Boolean(prog.verseLiked));
 
       const verseSaveBtn = document.getElementById('btn-verse-save');
       if (verseSaveBtn) verseSaveBtn.classList.toggle('saved', isVerseSaved);
-
-      const likeBtn = document.getElementById('btn-advice-like');
-      if (likeBtn) likeBtn.classList.toggle('liked', Boolean(prog.liked));
-
-      const saveBtn = document.getElementById('btn-advice-save');
-      if (saveBtn) saveBtn.classList.toggle('saved', isAdviceSaved);
 
       const badge = document.getElementById('ql-saved-badge');
       if (badge) {
@@ -2312,10 +2309,11 @@
     function toggleSaveVerse() {
       haptic('heavy');
       const text = getFullVerseText();
+      if (!text || text.startsWith('Загрузка')) return;
       let list = getSavedAdvices();
-      const exists = list.some(item => item.text === text);
+      const exists = list.some(item => item && item.text === text);
       if (exists) {
-        list = list.filter(item => item.text !== text);
+        list = list.filter(item => item && item.text !== text);
         showMessage('Удалено из сохранённого.');
       } else {
         list.unshift({ text: text, date: getTodayKey() });
@@ -2325,45 +2323,7 @@
       renderDailyProgress();
     }
 
-    function shareDailyVerse() {
-      haptic('select');
-      shareTextViaTelegram(getFullVerseText());
-    }
-
-    function toggleAdviceLike() {
-      haptic('select');
-      const prog = getDailyProgress();
-      prog.liked = !prog.liked;
-      saveDailyProgress(prog);
-      renderDailyProgress();
-    }
-
-    function copyDailyAdvice() {
-      haptic('select');
-      const text = document.getElementById('daily-advice-text').textContent;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      }
-      showMessage('Совет скопирован в буфер обмена.');
-    }
-
-    function toggleSaveAdvice() {
-      haptic('heavy');
-      const text = document.getElementById('daily-advice-text').textContent;
-      let list = getSavedAdvices();
-      const exists = list.some(item => item.text === text);
-      if (exists) {
-        list = list.filter(item => item.text !== text);
-        showMessage('Удалено из сохранённого.');
-      } else {
-        list.unshift({ text: text, date: getTodayKey() });
-        showMessage('Сохранено в закладки.');
-      }
-      saveAdvicesList(list);
-      renderDailyProgress();
-    }
-
-         function shareTextViaTelegram(text) {
+    function shareTextViaTelegram(text) {
       const shareUrl = 'https://t.me' + encodeURIComponent(text);
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(shareUrl);
@@ -2374,11 +2334,9 @@
       }
     }
 
-
-    function shareDailyAdvice() {
+    function shareDailyVerse() {
       haptic('select');
-      const text = document.getElementById('daily-advice-text').textContent;
-      shareTextViaTelegram(text);
+      shareTextViaTelegram(getFullVerseText());
     }
 
     function openSavedScreen() {
@@ -2395,8 +2353,9 @@
       renderSavedList();
     }
 
-       function renderSavedList() {
+    function renderSavedList() {
       const container = document.getElementById('saved-list-container');
+      if (!container) return;
       const list = getSavedAdvices();
       container.innerHTML = '';
       if (list.length === 0) {
@@ -2405,6 +2364,8 @@
       }
       for (let i = 0; i < list.length; i++) {
         const item = list.at(i);
+        if (!item || !item.text) continue;
+
         const card = document.createElement('div');
         card.className = 'saved-item-card';
 
@@ -2416,13 +2377,13 @@
         footEl.className = 'saved-item-foot';
 
         const dateEl = document.createElement('span');
-        dateEl.textContent = item.date;
+        dateEl.textContent = item.date || '';
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'saved-del-btn';
         delBtn.textContent = 'Удалить';
-        delBtn.addEventListener('click', () => deleteSavedItem(i));
+        delBtn.onclick = function() { deleteSavedItem(i); };
 
         footEl.appendChild(dateEl);
         footEl.appendChild(delBtn);
@@ -2484,6 +2445,65 @@
       haptic('select');
       clearInterval(prayerInterval);
       document.getElementById('prayer-overlay').classList.remove('active');
+    }
+        function finishPrayerCleanup() {
+      clearInterval(prayerInterval);
+      document.getElementById('prayer-overlay').classList.remove('active');
+      if (tg) {
+        if (tg.disableClosingConfirmation) tg.disableClosingConfirmation();
+        if (tg.BackButton) {
+          activeBackHandler = goHome;
+          tg.BackButton.show();
+        }
+      }
+    }
+
+    function startPrayerTimer() {
+      haptic('heavy');
+      clearInterval(prayerInterval);
+      prayerSecondsLeft = TOTAL_PRAYER_SECONDS;
+      updatePrayerRing();
+      document.getElementById('prayer-overlay').classList.add('active');
+
+      if (tg) {
+        if (tg.enableClosingConfirmation) tg.enableClosingConfirmation();
+        if (tg.BackButton) {
+          activeBackHandler = null;
+          tg.BackButton.hide();
+        }
+      }
+
+      prayerInterval = setInterval(() => {
+        prayerSecondsLeft--;
+        updatePrayerRing();
+
+        if (prayerSecondsLeft <= 0) {
+          finishPrayerCleanup();
+          haptic('heavy');
+          setTimeout(() => haptic('heavy'), 200);
+
+          const prog = getDailyProgress();
+          prog.prayer = true;
+          saveDailyProgress(prog);
+          renderDailyProgress();
+          showMessage('Ежедневная молитва завершена. Пусть мир и стойкость будут с тобой сегодня.');
+        }
+      }, 1000);
+    }
+
+    function cancelPrayerTimer() {
+      haptic('select');
+      const doCancel = () => {
+        finishPrayerCleanup();
+      };
+
+      if (tg && tg.showConfirm) {
+        tg.showConfirm('Прервать ежедневную молитву?', (ok) => {
+          if (ok) doCancel();
+        });
+      } else if (confirm('Прервать ежедневную молитву?')) {
+        doCancel();
+      }
     }
   </script>   
 </body>
