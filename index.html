@@ -279,20 +279,20 @@
     }
 
            .sos-section {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-    }
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 18px; /* Компенсирует визуальный вес нижней подписи */
+}
 
-    .sos-btn-wrap {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      perspective: 1000px;
-    }
+.sos-btn-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1000px;
+}
 
     .sos-flipper {
       width: 204px;
@@ -308,21 +308,23 @@
       transform: rotateY(180deg);
     }
 
-    .sos-face {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      overflow: hidden;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
-      transition: transform 0.09s ease, background-color 0.09s ease;
-    }
+   .sos-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 0 20px; /* Защита от прилипания текста к краям круга */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  transition: transform 0.09s ease, background-color 0.09s ease;
+}
 
     .sos-front {
       background-color: var(--sos-fill);
@@ -356,26 +358,29 @@
     }
 
     .success-text {
-      font-size: 36px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      padding-left: 0.08em;
-      line-height: 1;
-      color: #FFFFFF;
-      position: relative;
-      z-index: 2;
-    }
+  font-size: 32px; /* Чуть компактнее, чтобы не упиралось в края */
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding-left: 0.06em;
+  line-height: 1;
+  color: #FFFFFF;
+  position: relative;
+  z-index: 2;
+}
 
     .success-sub {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.85);
-      margin-top: 8px;
-      position: relative;
-      z-index: 2;
-    }
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  text-align: center;
+  max-width: 155px; /* Аккуратный перенос в две ровные строки */
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 8px;
+  position: relative;
+  z-index: 2;
+}
 
     .hold-ring-fill {
       position: absolute;
@@ -389,14 +394,18 @@
     }
 
      .sos-hint {
-      font-size: 12.5px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      color: var(--accent-gold);
-      opacity: 0.88;
-      padding-bottom: 6px;
-      text-align: center;
-    }
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--accent-gold);
+  opacity: 0.88;
+  text-align: center;
+  pointer-events: none;
+}
 
       @keyframes viewSlideIn {
       0% { opacity: 0; transform: translateX(22px); }
