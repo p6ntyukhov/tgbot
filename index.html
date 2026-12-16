@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Free & Forever</title>
-      <script src="https://telegram.org"></script>
+     <script src="https://telegram.org"></script>
   <script src="./daily_data.js"></script>
-   <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
@@ -1340,7 +1340,23 @@
   <button class="reset-cal-btn" onclick="resetEntireCalendar()">Сбросить весь календарь</button>
 </div>
   <script>
-        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+          const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    function syncSafeAreas() {
+      if (!tg) return;
+      const safeTop = tg.safeAreaInset?.top || 0;
+      const contentTop = tg.contentSafeAreaInset?.top || 0;
+      const safeBottom = tg.safeAreaInset?.bottom || 0;
+      const totalTop = safeTop + contentTop;
+
+      // Если полный экран активен, но Telegram еще не отдал высоту шапки, ставим запас 88px
+      const fallbackTop = (tg.isFullscreen && totalTop === 0) ? 88 : totalTop;
+
+      document.documentElement.style.setProperty('--tg-safe-area-inset-top', '0px');
+      document.documentElement.style.setProperty('--tg-content-safe-area-inset-top', fallbackTop + 'px');
+      document.documentElement.style.setProperty('--tg-safe-area-inset-bottom', safeBottom + 'px');
+    }
+
     if (tg) {
       tg.ready();
       tg.expand();
@@ -1350,6 +1366,17 @@
       }
       if (tg.disableVerticalSwipes) {
         try { tg.disableVerticalSwipes(); } catch (e) {}
+      }
+
+      syncSafeAreas();
+      setTimeout(syncSafeAreas, 150);
+      setTimeout(syncSafeAreas, 500);
+
+      if (tg.onEvent) {
+        tg.onEvent('fullscreenChanged', syncSafeAreas);
+        tg.onEvent('safeAreaChanged', syncSafeAreas);
+        tg.onEvent('contentSafeAreaChanged', syncSafeAreas);
+        tg.onEvent('viewportChanged', syncSafeAreas);
       }
 
       tg.setHeaderColor('#18120E');
