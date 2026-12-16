@@ -41,7 +41,7 @@
       color: var(--cream-main);
       font-family: 'Inter', -apple-system, sans-serif;
       min-height: 100vh;
-                 padding-top: max(96px, var(--app-top-offset, 96px));
+                padding-top: var(--app-top-offset, 86px);
       padding-bottom: calc(20px + var(--tg-safe-area-inset-bottom, 0px));
       padding-left: calc(18px + var(--tg-safe-area-inset-left, 0px));
       padding-right: calc(18px + var(--tg-safe-area-inset-right, 0px));
@@ -681,11 +681,11 @@
                 /* Экран Слово на каждый день — Собранная композиция */
     #view-daily {
       background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-chocolate) 65%);
-                 margin-top: calc(-1 * max(96px, var(--app-top-offset, 96px)));
+                margin-top: calc(-1 * var(--app-top-offset, 86px));
       margin-bottom: calc(-20px - var(--tg-safe-area-inset-bottom, 0px));
       margin-left: calc(-18px - var(--tg-safe-area-inset-left, 0px));
       margin-right: calc(-18px - var(--tg-safe-area-inset-right, 0px));
-                 padding-top: max(98px, var(--app-top-offset, 98px));
+                padding-top: calc(var(--app-top-offset, 86px) + 2px);
       padding-bottom: calc(28px + var(--tg-safe-area-inset-bottom, 0px));
       padding-left: 20px;
       padding-right: 20px;
@@ -1350,7 +1350,7 @@
       const safeBottom = tg.safeAreaInset?.bottom || 0;
       const totalTop = safeTop + contentTop + 12;
 
-      document.documentElement.style.setProperty('--app-top-offset', Math.max(96, totalTop) + 'px');
+     document.documentElement.style.setProperty('--app-top-offset', '86px');
       document.documentElement.style.setProperty('--tg-safe-area-inset-bottom', safeBottom + 'px');
     }
 
