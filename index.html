@@ -1343,18 +1343,18 @@
   <script>
           const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
-    function syncSafeAreas() {
+        function syncSafeAreas() {
       if (!tg) return;
       const safeTop = tg.safeAreaInset?.top || 0;
       const contentTop = tg.contentSafeAreaInset?.top || 0;
       const safeBottom = tg.safeAreaInset?.bottom || 0;
       const totalTop = safeTop + contentTop;
 
-      // Если полный экран активен, но Telegram еще не отдал высоту шапки, ставим запас 88px
-      const fallbackTop = (tg.isFullscreen && totalTop === 0) ? 88 : totalTop;
+      // Всегда держим минимум 84px сверху, чтобы кнопки Telegram гарантированно не перекрывали текст
+      const appliedTop = Math.max(84, totalTop);
 
       document.documentElement.style.setProperty('--tg-safe-area-inset-top', '0px');
-      document.documentElement.style.setProperty('--tg-content-safe-area-inset-top', fallbackTop + 'px');
+      document.documentElement.style.setProperty('--tg-content-safe-area-inset-top', appliedTop + 'px');
       document.documentElement.style.setProperty('--tg-safe-area-inset-bottom', safeBottom + 'px');
     }
 
