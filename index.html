@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Free & Forever</title>
-     <script src="https://telegram.org"></script>
+      <script>
+    document.write('<scr' + 'ipt src="https://telegram.org' + '/js/telegram-web-app.js"></scr' + 'ipt>');
+  </script>
   <script src="./daily_data.js"></script>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <style>
         :root {
       --bg-chocolate: #18120E;
@@ -2394,8 +2395,8 @@
       renderDailyProgress();
     }
 
-    function shareTextViaTelegram(text) {
-      const shareUrl = 'https://t.me' + encodeURIComponent(text);
+        function shareTextViaTelegram(text) {
+      const shareUrl = 'https://t.me' + '/share/url?url=&text=' + encodeURIComponent(text);
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(shareUrl);
       } else if (navigator.share) {
