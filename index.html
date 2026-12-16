@@ -278,18 +278,19 @@
       color: var(--cream-muted);
     }
 
-           .sos-section {
+         .sos-section {
   flex: 1;
-  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding-bottom: 18px; /* Компенсирует визуальный вес нижней подписи */
+  /* Убираем justify-content: space-between, пусть работает flex: 1 у обёртки */
 }
 
 .sos-btn-wrap {
+  flex: 1; /* Занимает 100% высоты от меню до нижней подсказки */
+  width: 100%;
   display: flex;
-  align-items: center;
+  align-items: center; /* Центрирует круг ровно посередине этого пространства */
   justify-content: center;
   perspective: 1000px;
 }
@@ -394,17 +395,15 @@
     }
 
      .sos-hint {
-  position: absolute;
-  bottom: 4px;
-  left: 0;
-  right: 0;
+  /* Обычный блок в самом низу без absolute */
+  flex-shrink: 0;
   font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--accent-gold);
   opacity: 0.88;
   text-align: center;
-  pointer-events: none;
+  padding-bottom: 4px;
 }
 
       @keyframes viewSlideIn {
