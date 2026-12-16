@@ -150,8 +150,8 @@
       color: var(--accent-gold);
     }
 
-          .counter-card {
-      margin-top: 15px;
+             .counter-card {
+      margin-top: 18px;
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
@@ -278,11 +278,13 @@
       color: var(--cream-muted);
     }
 
-    .sos-section {
+     .sos-section {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
     }
 
     .sos-btn-wrap {
@@ -290,7 +292,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 0;
       perspective: 1000px;
     }
 
@@ -388,13 +389,13 @@
       z-index: 1;
     }
 
-    .sos-hint {
+     .sos-hint {
       font-size: 12.5px;
       font-weight: 500;
       letter-spacing: 0.02em;
       color: var(--accent-gold);
       opacity: 0.88;
-      padding-bottom: 2px;
+      padding-bottom: 6px;
       text-align: center;
     }
 
@@ -1350,14 +1351,14 @@
   <script>
           const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
-                     function syncSafeAreas() {
+                      function syncSafeAreas() {
       if (!tg) return;
       const safeTop = tg.safeAreaInset?.top || 0;
       const contentTop = tg.contentSafeAreaInset?.top || 0;
       const safeBottom = tg.safeAreaInset?.bottom || 0;
       const rawTop = safeTop + contentTop;
 
-      const optimalTop = rawTop > 30 ? (rawTop + 13) : 81;
+      const optimalTop = rawTop > 30 ? (rawTop + 7) : 75;
 
       document.documentElement.style.setProperty('--app-top-offset', optimalTop + 'px');
       document.documentElement.style.setProperty('--tg-safe-area-inset-bottom', safeBottom + 'px');
