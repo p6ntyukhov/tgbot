@@ -231,11 +231,11 @@
       overflow: hidden;
     }
 
-    .menu-item {
+        .menu-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10.5px 15px;
+      padding: clamp(8.5px, 1.3vh, 11px) 15px;
       border-bottom: 1px solid var(--border-subtle);
       cursor: pointer;
     }
@@ -1350,14 +1350,15 @@
   <script>
           const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
-              function syncSafeAreas() {
+                 function syncSafeAreas() {
       if (!tg) return;
       const safeTop = tg.safeAreaInset?.top || 0;
       const contentTop = tg.contentSafeAreaInset?.top || 0;
       const safeBottom = tg.safeAreaInset?.bottom || 0;
       const rawTop = safeTop + contentTop;
 
-      const optimalTop = rawTop > 45 ? Math.min(94, Math.max(76, rawTop + 12)) : 84;
+      // Берём точную высоту шапки текущего телефона + 18px воздуха (если ещё не загрузилась — 86px)
+      const optimalTop = rawTop > 30 ? (rawTop + 18) : 86;
 
       document.documentElement.style.setProperty('--app-top-offset', optimalTop + 'px');
       document.documentElement.style.setProperty('--tg-safe-area-inset-bottom', safeBottom + 'px');
