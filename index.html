@@ -33,9 +33,9 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
-                 html, body {
-      height: 100%;
-      height: 100dvh;
+                    html, body {
+      height: var(--tg-viewport-stable-height, 100vh);
+      max-height: var(--tg-viewport-stable-height, 100vh);
       overflow: hidden;
       overscroll-behavior: none;
     }
@@ -278,13 +278,12 @@
       color: var(--cream-muted);
     }
 
-        .sos-section {
+           .sos-section {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding-top: 16px;
     }
 
     .sos-btn-wrap {
@@ -292,12 +291,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: auto 0;
       perspective: 1000px;
     }
-             .sos-flipper {
-      width: 192px;
-      height: 192px;
+
+    .sos-flipper {
+      width: 204px;
+      height: 204px;
       position: relative;
       transform-style: preserve-3d;
       transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
@@ -334,8 +333,8 @@
       transform: scale(0.95);
       background-color: #8C1E18;
     }
-         .sos-text {
-      font-size: 56px;
+             .sos-text {
+      font-size: 60px;
       font-weight: 900;
       letter-spacing: 0.06em;
       padding-left: 0.06em;
@@ -1351,7 +1350,7 @@
   <script>
           const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
-                      function syncSafeAreas() {
+                        function syncSafeAreas() {
       if (!tg) return;
       const safeTop = tg.safeAreaInset?.top || 0;
       const contentTop = tg.contentSafeAreaInset?.top || 0;
@@ -1359,9 +1358,11 @@
       const rawTop = safeTop + contentTop;
 
       const optimalTop = rawTop > 30 ? (rawTop + 7) : 75;
+      const realHeight = tg.viewportStableHeight || window.innerHeight;
 
       document.documentElement.style.setProperty('--app-top-offset', optimalTop + 'px');
       document.documentElement.style.setProperty('--tg-safe-area-inset-bottom', safeBottom + 'px');
+      document.documentElement.style.setProperty('--tg-viewport-stable-height', realHeight + 'px');
     }
 
         if (tg) {
@@ -1383,12 +1384,14 @@
         try { tg.disableVerticalSwipes(); } catch (e) {}
       }
 
-      syncSafeAreas();
+         syncSafeAreas();
+      setTimeout(syncSafeAreas, 200);
 
       if (tg.onEvent) {
         tg.onEvent('fullscreenChanged', syncSafeAreas);
         tg.onEvent('safeAreaChanged', syncSafeAreas);
         tg.onEvent('contentSafeAreaChanged', syncSafeAreas);
+        tg.onEvent('viewportChanged', syncSafeAreas);
       }
     }
         let activeBackHandler = null;
