@@ -33,15 +33,19 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
+                 html, body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
 
-              body {
+    body {
       background-color: var(--bg-chocolate);
       background-image: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-chocolate) 65%);
-      background-attachment: fixed;
       color: var(--cream-main);
       font-family: 'Inter', -apple-system, sans-serif;
-      min-height: 100vh;
-                padding-top: var(--app-top-offset, 86px);
+      padding-top: var(--app-top-offset, 86px);
       padding-bottom: calc(20px + var(--tg-safe-area-inset-bottom, 0px));
       padding-left: calc(18px + var(--tg-safe-area-inset-left, 0px));
       padding-right: calc(18px + var(--tg-safe-area-inset-right, 0px));
@@ -407,11 +411,13 @@
       animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .subview {
+      .subview {
       display: none;
       flex-direction: column;
       gap: 14px;
-      min-height: calc(100vh - 38px);
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .subview.active {
@@ -1428,11 +1434,12 @@
       return 'ДНЕЙ';
     }
 
-    let startTimestamp = localStorage.getItem('clean_start_ts');
+        let startTimestamp = localStorage.getItem('clean_start_ts');
     if (!startTimestamp) {
-      startTimestamp = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      startTimestamp = Date.now();
       localStorage.setItem('clean_start_ts', startTimestamp);
     }
+
     const SYNC_KEYS = new Array('clean_start_ts', 'clean_dates', 'relapse_dates', 'cleared_dates', 'sos_press_history', 'saved_advices');
     let cloudSyncTimer = null;
 
@@ -1531,8 +1538,10 @@
       const todayObj = new Date();
       todayObj.setHours(0, 0, 0, 0);
 
-      if (relapses.includes(key) || cleared.includes(key)) return false;
-      return cleanList.includes(key) || (dateObj >= startDayObj && dateObj <= todayObj);
+           if (relapses.includes(key) || cleared.includes(key)) return false;
+      if (cleanList.includes(key)) return true;
+      // Прошедшие дни после старта считаются чистыми, а сегодняшний — только после нажатия SUCCESS
+      return dateObj >= startDayObj && dateObj < todayObj;
     }
 
     // Автоматический подсчёт непрерывной серии чистых дней с учётом правок в календаре
