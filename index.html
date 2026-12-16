@@ -2,10 +2,15 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Free & Forever</title>
-       <script src="https://telegram.org"></script>
+      <script>
+    const tgScript = document.createElement('script');
+    tgScript.src = 'https://telegram.org' + '/js/telegram-web-app.js';
+    document.head.appendChild(tgScript);
+  </script>
   <script src="./daily_data.js"></script>
+  </script>
    <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -39,8 +44,8 @@
       background-attachment: fixed;
       color: var(--cream-main);
       font-family: 'Inter', -apple-system, sans-serif;
-           min-height: 100vh;
-      padding: calc(18px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 18px calc(20px + var(--tg-safe-area-inset-bottom, 0px));
+      min-height: 100vh;
+      padding: 18px 18px 20px;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -675,10 +680,10 @@
       background-color: #47211E;
     }
                    /* Экран Слово на каждый день — Собранная композиция */
-     #view-daily {
+    #view-daily {
       background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-chocolate) 65%);
-      margin: calc(-18px - var(--tg-safe-area-inset-top, 0px) - var(--tg-content-safe-area-inset-top, 0px)) -18px calc(-20px - var(--tg-safe-area-inset-bottom, 0px));
-      padding: calc(20px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 20px calc(28px + var(--tg-safe-area-inset-bottom, 0px));
+      margin: -18px -18px -20px;
+      padding: 20px 20px 28px;
       min-height: 100vh;
       display: none;
       flex-direction: column;
@@ -1000,7 +1005,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-            padding: calc(36px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 20px calc(32px + var(--tg-safe-area-inset-bottom, 0px));
+      padding: 36px 20px 32px;
     }
 
     .prayer-overlay.active {
@@ -1328,16 +1333,10 @@
   <button class="reset-cal-btn" onclick="resetEntireCalendar()">Сбросить весь календарь</button>
 </div>
   <script>
-          const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.requestFullscreen) {
-        try { tg.requestFullscreen(); } catch (e) {}
-      }
-      if (tg.disableVerticalSwipes) {
-        try { tg.disableVerticalSwipes(); } catch (e) {}
-      }
       tg.setHeaderColor('#18120E');
       tg.setBackgroundColor('#18120E');
     }
