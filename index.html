@@ -502,7 +502,35 @@
       letter-spacing: 0.02em;
       color: var(--cream-main);
     }
+    /* Фон экрана Трекер чистоты в стиле разделов Чтения и Статистики */
+    #view-tracker {
+      background-color: #140F0C;
+      margin-top: calc(-1 * var(--app-top-offset, 86px));
+      margin-bottom: calc(-20px - var(--tg-safe-area-inset-bottom, 0px));
+      margin-left: calc(-18px - var(--tg-safe-area-inset-left, 0px));
+      margin-right: calc(-18px - var(--tg-safe-area-inset-right, 0px));
+      padding-top: calc(var(--app-top-offset, 86px) + 2px);
+      padding-bottom: calc(28px + var(--tg-safe-area-inset-bottom, 0px));
+      padding-left: 20px;
+      padding-right: 20px;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
 
+    .tracker-bg-photo {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20, 15, 12, 0.72) 0%, rgba(20, 15, 12, 0.42) 55%, rgba(20, 15, 12, 0.65) 100%), url('./tracker_bg.jpg') center/cover no-repeat;
+      transform: scale(1.03);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #view-tracker > *:not(.tracker-bg-photo) {
+      position: relative;
+      z-index: 3;
+    }
        .cal-card {
       background-color: var(--bg-card);
                backdrop-filter: blur(12px);
@@ -1533,6 +1561,7 @@
 
 <!-- Экран: Трекер чистоты -->
 <div class="subview" id="view-tracker">
+  <div class="tracker-bg-photo"></div>
   <div class="sub-header">
     <div class="sub-title">Трекер чистоты</div>
   </div>
