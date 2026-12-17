@@ -1174,7 +1174,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-        /* Экран: Статистика */
+           /* Экран: Статистика */
     .stats-hero-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1217,115 +1217,81 @@
       color: var(--cream-muted);
     }
 
-    /* Плашка рейтинга среди участников */
-    .rank-card {
+    /* Карточка минут молитвы в стиле главного счетчика с кривой по дням */
+    .prayer-hero-card {
       background-color: var(--bg-card);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
-      padding: 16px 18px;
+      padding: 20px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prayer-streak-line {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 12px;
     }
 
-    .rank-info {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .rank-badge-pill {
-      padding: 8px 14px;
-      border-radius: 12px;
-      background-color: rgba(204, 169, 126, 0.14);
-      border: 1px solid rgba(204, 169, 126, 0.35);
-      font-size: 16px;
+    .prayer-big-num {
+      font-size: 68px;
       font-weight: 900;
-      color: var(--accent-gold);
-      white-space: nowrap;
+      line-height: 0.82;
+      letter-spacing: -0.04em;
+      color: var(--cream-main);
     }
 
-    /* График минут молитвы за 7 дней */
-    .chart-card {
-      background-color: var(--bg-card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 18px;
+    .prayer-words {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-    }
-
-    .chart-head {
-      display: flex;
-      align-items: baseline;
       justify-content: space-between;
+      height: 54px;
+      text-align: left;
     }
 
-    .chart-total {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent-gold);
-    }
-
-    .prayer-bars {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      align-items: flex-end;
-      gap: 8px;
-      height: 110px;
-      padding-top: 12px;
-    }
-
-    .bar-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      height: 100%;
-      justify-content: flex-end;
-    }
-
-    .bar-min {
-      font-size: 10px;
-      font-weight: 700;
+    .prayer-words span {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
       color: var(--cream-bright);
     }
 
-    .bar-track {
+    .prayer-curve-wrap {
       width: 100%;
-      max-width: 24px;
-      height: 70px;
-      background-color: rgba(0, 0, 0, 0.28);
-      border-radius: 8px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
       display: flex;
-      align-items: flex-end;
-      overflow: hidden;
-      border: 1px solid rgba(243, 234, 216, 0.06);
+      flex-direction: column;
+      gap: 6px;
     }
 
-    .bar-fill {
+    .prayer-curve-svg {
       width: 100%;
-      background: linear-gradient(180deg, var(--cream-bright) 0%, var(--accent-gold) 100%);
-      border-radius: 6px;
-      min-height: 3px;
-      transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      height: 68px;
+      overflow: visible;
     }
 
-    .bar-day {
-      font-size: 10.5px;
+    .prayer-days-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 10px;
       font-weight: 600;
       color: var(--cream-muted);
       text-transform: uppercase;
     }
 
-    .bar-col.today .bar-day {
+    .prayer-days-row span.today {
       color: var(--accent-gold);
+      font-weight: 800;
     }
   </style>
 </head>
@@ -1581,7 +1547,7 @@
   <div class="cal-hint">Нажми на день или удержи палец, чтобы выделить несколько</div>
   <button class="reset-cal-btn" onclick="resetEntireCalendar()">Сбросить весь календарь</button>
 </div>
-  <!-- Экран: Статистика -->
+<!-- Экран: Статистика -->
 <div class="subview" id="view-stats">
   <div class="sub-header">
     <div class="sub-title">Статистика</div>
@@ -1601,16 +1567,7 @@
     </div>
   </div>
 
-  <!-- 2. Место среди всех участников -->
-  <div class="rank-card">
-    <div class="rank-info">
-      <div class="stat-label">Место среди участников</div>
-      <div class="stat-sub" id="stat-rank-desc">Расчёт по текущей серии</div>
-    </div>
-    <div class="rank-badge-pill" id="stat-rank-place">—</div>
-  </div>
-
-  <!-- 3. Нажатия на кнопку SOS (сегодня и всего) -->
+  <!-- 2. Нажатия на кнопку SOS (сегодня и всего) -->
   <div class="stats-hero-grid">
     <div class="stat-box">
       <div class="stat-label">SOS сегодня</div>
@@ -1624,13 +1581,20 @@
     </div>
   </div>
 
-  <!-- 4. График минут молитвы за неделю -->
-  <div class="chart-card">
-    <div class="chart-head">
-      <div class="stat-label">Минут молитвы (7 дней)</div>
-      <div class="chart-total" id="stat-prayer-total">Всего: 0 мин</div>
+  <!-- 3. Минут молитвы с кривой по дням -->
+  <div class="prayer-hero-card">
+    <div class="prayer-streak-line">
+      <span class="prayer-big-num" id="stat-prayer-num">0</span>
+      <div class="prayer-words">
+        <span id="stat-prayer-top-word">МИНУТ</span>
+        <span>МОЛИТВЫ</span>
+      </div>
     </div>
-    <div class="prayer-bars" id="stat-prayer-chart"></div>
+
+    <div class="prayer-curve-wrap">
+      <svg class="prayer-curve-svg" id="stat-prayer-svg" viewBox="0 0 280 68" preserveAspectRatio="none"></svg>
+      <div class="prayer-days-row" id="stat-prayer-days"></div>
+    </div>
   </div>
 </div>
   <script>
@@ -1733,7 +1697,7 @@
       localStorage.setItem('clean_start_ts', startTimestamp);
     }
 
-    const SYNC_KEYS = new Array('clean_start_ts', 'clean_dates', 'relapse_dates', 'cleared_dates', 'sos_press_history', 'saved_advices');
+    const SYNC_KEYS = new Array('clean_start_ts', 'clean_dates', 'relapse_dates', 'cleared_dates', 'sos_press_history', 'saved_advices', 'sos_total_count', 'prayer_minutes_log');
     let cloudSyncTimer = null;
 
     function getAllSyncKeys() {
@@ -2787,41 +2751,6 @@
       document.getElementById('timer-progress-circle').style.strokeDashoffset = CIRCLE_CIRCUMFERENCE * (1 - elapsedRatio);
     }
 
-    function startPrayerTimer() {
-      haptic('heavy');
-      clearInterval(prayerInterval);
-      prayerSecondsLeft = TOTAL_PRAYER_SECONDS;
-      updatePrayerRing();
-      document.getElementById('prayer-overlay').classList.add('active');
-
-      prayerInterval = setInterval(() => {
-        prayerSecondsLeft--;
-        updatePrayerRing();
-
-        if (prayerSecondsLeft <= 0) {
-          clearInterval(prayerInterval);
-          document.getElementById('prayer-overlay').classList.remove('active');
-          haptic('heavy');
-          setTimeout(() => haptic('heavy'), 200);
-
-          const prog = getDailyProgress();
-          prog.prayer = true;
-              const pLog = JSON.parse(localStorage.getItem('prayer_minutes_log') || '{}');
-    const tKey = getTodayKey();
-    pLog[tKey] = (Number(pLog[tKey]) || 0) + 10;
-    localStorage.setItem('prayer_minutes_log', JSON.stringify(pLog));
-          saveDailyProgress(prog);
-          renderDailyProgress();
-          showMessage('Ежедневная молитва завершена. Пусть мир и стойкость будут с тобой сегодня.');
-        }
-      }, 1000);
-    }
-
-    function cancelPrayerTimer() {
-      haptic('select');
-      clearInterval(prayerInterval);
-      document.getElementById('prayer-overlay').classList.remove('active');
-    }
         function finishPrayerCleanup() {
       clearInterval(prayerInterval);
       document.getElementById('prayer-overlay').classList.remove('active');
@@ -2832,6 +2761,16 @@
           tg.BackButton.show();
         }
       }
+    }
+
+    function addPrayerMinutes(minsToAdd) {
+      if (minsToAdd <= 0) return;
+      let pLog = {};
+      try { pLog = JSON.parse(localStorage.getItem('prayer_minutes_log') || '{}'); } catch (e) {}
+      const tKey = getTodayKey();
+      pLog[tKey] = (Number(pLog[tKey]) || 0) + minsToAdd;
+      localStorage.setItem('prayer_minutes_log', JSON.stringify(pLog));
+      pushDataToCloud();
     }
 
     function startPrayerTimer() {
@@ -2860,6 +2799,7 @@
 
           const prog = getDailyProgress();
           prog.prayer = true;
+          addPrayerMinutes(10);
           saveDailyProgress(prog);
           renderDailyProgress();
           showMessage('Ежедневная молитва завершена. Пусть мир и стойкость будут с тобой сегодня.');
@@ -2870,6 +2810,8 @@
     function cancelPrayerTimer() {
       haptic('select');
       const doCancel = () => {
+        const elapsedMins = Math.floor((TOTAL_PRAYER_SECONDS - prayerSecondsLeft) / 60);
+        if (elapsedMins >= 1) addPrayerMinutes(elapsedMins);
         finishPrayerCleanup();
       };
 
@@ -2881,60 +2823,46 @@
         doCancel();
       }
     }
-        function calculateBestStreak() {
+
+    function calculateRealBestStreak() {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const startDay = new Date(Number(startTimestamp));
-      startDay.setHours(0, 0, 0, 0);
 
-      let maxStreak = calculateStreakDays();
-      let current = 0;
-      const cursor = new Date(startDay);
+      let earliestTime = new Date(Number(startTimestamp)).setHours(0, 0, 0, 0);
+      const allMarked = [...getCleanDates(), ...getRelapseDates()];
+      for (const key of allMarked) {
+        const parts = key.split('-').map(Number);
+        if (parts.length === 3) {
+          const dt = new Date(parts[0], parts[1] - 1, parts[2]).getTime();
+          if (dt < earliestTime) earliestTime = dt;
+        }
+      }
+
+      let bestStreak = calculateStreakDays();
+      let currentRun = 0;
+      const cursor = new Date(earliestTime);
 
       while (cursor <= today) {
         if (isDateClean(cursor)) {
-          current++;
-          if (current > maxStreak) maxStreak = current;
+          currentRun++;
+          if (currentRun > bestStreak) bestStreak = currentRun;
         } else {
-          current = 0;
+          currentRun = 0;
         }
         cursor.setDate(cursor.getDate() + 1);
       }
-      return maxStreak;
-    }
 
-    function calculateParticipantRank(days) {
-      // Реалистичная кривая распределения участников (если нет внешнего бэкенда)
-      const totalUsers = 1420;
-      let percentile;
-      if (days === 0) percentile = 0.88;
-      else if (days < 3) percentile = 0.65;
-      else if (days < 7) percentile = 0.45;
-      else if (days < 14) percentile = 0.28;
-      else if (days < 30) percentile = 0.15;
-      else if (days < 60) percentile = 0.07;
-      else if (days < 90) percentile = 0.03;
-      else percentile = 0.01;
-
-      const place = Math.max(1, Math.round(totalUsers * percentile));
-      const topPercent = Math.max(1, Math.round(percentile * 100));
-      return { place: place, total: totalUsers, topPercent: topPercent };
+      return bestStreak;
     }
 
     function renderStatsView() {
       const currentDays = calculateStreakDays();
-      const bestDays = calculateBestStreak();
+      const bestDays = calculateRealBestStreak();
 
       document.getElementById('stat-current-days').textContent = currentDays;
       document.getElementById('stat-current-word').textContent = pluralizeDayWord(currentDays).toLowerCase() + ' подряд';
       document.getElementById('stat-best-days').textContent = bestDays;
 
-      // Место среди участников
-      const rank = calculateParticipantRank(currentDays);
-      document.getElementById('stat-rank-place').textContent = '#' + rank.place;
-      document.getElementById('stat-rank-desc').textContent = 'Топ-' + rank.topPercent + '% из ' + rank.total + ' участников';
-
-      // Нажатия SOS за сегодня и всего
       const todayStart = new Date();
       todayStart.setHours(0, 0, 0, 0);
       const sosToday = getSosHistory().filter(ts => ts >= todayStart.getTime()).length;
@@ -2943,16 +2871,11 @@
       document.getElementById('stat-sos-today').textContent = sosToday;
       document.getElementById('stat-sos-total').textContent = sosTotal;
 
-      // График минут молитвы за последние 7 дней
       let pLog = {};
       try { pLog = JSON.parse(localStorage.getItem('prayer_minutes_log') || '{}'); } catch (e) {}
-      // Учитываем, если молитва сегодня уже завершена, но лог ещё не создавался
       if (getDailyProgress().prayer && !pLog[getTodayKey()]) {
         pLog[getTodayKey()] = 10;
       }
-
-      const chartEl = document.getElementById('stat-prayer-chart');
-      chartEl.innerHTML = '';
 
       const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
       const daysData = [];
@@ -2969,21 +2892,64 @@
 
       let totalMins = 0;
       for (const k in pLog) totalMins += Number(pLog[k]) || 0;
-      document.getElementById('stat-prayer-total').textContent = 'Всего: ' + totalMins + ' мин';
+      document.getElementById('stat-prayer-num').textContent = totalMins;
 
-      for (const item of daysData) {
-        const col = document.createElement('div');
-        col.className = 'bar-col' + (item.isToday ? ' today' : '');
+      const svgEl = document.getElementById('stat-prayer-svg');
+      const daysRowEl = document.getElementById('stat-prayer-days');
+      svgEl.innerHTML = '';
+      daysRowEl.innerHTML = '';
 
-        const heightPct = item.mins > 0 ? Math.max(12, Math.round((item.mins / maxMins) * 100)) : 4;
+      const W = 280;
+      const H = 68;
+      const padTop = 16;
+      const padBottom = 8;
+      const usableH = H - padTop - padBottom;
+      const colW = W / 7;
 
-        col.innerHTML =
-          '<div class="bar-min">' + (item.mins > 0 ? item.mins : '') + '</div>' +
-          '<div class="bar-track"><div class="bar-fill" style="height: ' + heightPct + '%;"></div></div>' +
-          '<div class="bar-day">' + item.label + '</div>';
+      const pts = daysData.map((item, idx) => {
+        const x = colW * idx + colW / 2;
+        const ratio = maxMins > 0 ? (item.mins / maxMins) : 0;
+        const y = padTop + usableH * (1 - ratio);
+        return { x: x, y: y, mins: item.mins, label: item.label, isToday: item.isToday };
+      });
 
-        chartEl.appendChild(col);
+      let lineD = 'M ' + pts[0].x + ' ' + pts[0].y;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const midX = (p0.x + p1.x) / 2;
+        lineD += ' C ' + midX + ' ' + p0.y + ', ' + midX + ' ' + p1.y + ', ' + p1.x + ' ' + p1.y;
       }
+
+      const areaD = lineD + ' L ' + pts[pts.length - 1].x + ' ' + H + ' L ' + pts[0].x + ' ' + H + ' Z';
+
+      let svgContent =
+        '<defs>' +
+          '<linearGradient id="prayerGrad" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="var(--accent-gold)" stop-opacity="0.32"/>' +
+            '<stop offset="100%" stop-color="var(--accent-gold)" stop-opacity="0.0"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        '<path d="' + areaD + '" fill="url(#prayerGrad)"/>' +
+        '<path d="' + lineD + '" fill="none" stroke="var(--accent-gold)" stroke-width="2.2" stroke-linecap="round"/>';
+
+      for (const p of pts) {
+        if (p.mins > 0) {
+          svgContent +=
+            '<circle cx="' + p.x + '" cy="' + p.y + '" r="3.2" fill="var(--cream-main)" stroke="var(--accent-gold)" stroke-width="1.5"/>' +
+            '<text x="' + p.x + '" y="' + (p.y - 7) + '" text-anchor="middle" fill="var(--cream-bright)" font-size="9" font-weight="700" font-family="Inter, sans-serif">' + p.mins + '</text>';
+        } else {
+          svgContent +=
+            '<circle cx="' + p.x + '" cy="' + p.y + '" r="2" fill="rgba(243, 234, 216, 0.25)"/>';
+        }
+
+        const span = document.createElement('span');
+        span.textContent = p.label;
+        if (p.isToday) span.className = 'today';
+        daysRowEl.appendChild(span);
+      }
+
+      svgEl.innerHTML = svgContent;
     }
   </script>   
 </body>
