@@ -62,12 +62,12 @@
       animation: goldShimmer 6s linear infinite;
     }
 
-           .bg-photo {
+               .bg-photo {
       position: fixed;
       inset: 0;
       background: url('./fon.jpg') center/cover no-repeat;
-      filter: blur(2px) contrast(1.06); /* сглаживает пиксели */
-      transform: scale(1.04); /* убирает белые края от размытия */
+      filter: contrast(1.12) brightness(1.05); /* убрали blur, добавили четкости текстуре */
+      transform: scale(1.01);
       z-index: -3;
       pointer-events: none;
     }
@@ -75,8 +75,8 @@
     .bg-tint {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-chocolate) 85%);
-      opacity: 0.72; /* регулируйте от 0.5 до 0.85 для яркости фото */
+      background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-chocolate) 90%);
+      opacity: 0.35; /* уменьшили затемнение с 0.72 до 0.35, чтобы проявился рисунок */
       z-index: -2;
       pointer-events: none;
     }
