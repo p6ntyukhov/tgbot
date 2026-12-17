@@ -735,7 +735,7 @@
     }
                          /* Экран Слово на каждый день — Собранная композиция */
     #view-daily {
-      background: transparent;
+      background-color: #140F0C; /* убирает светлую подсветку по бокам */
       margin-top: calc(-1 * var(--app-top-offset, 86px));
       margin-bottom: calc(-20px - var(--tg-safe-area-inset-bottom, 0px));
       margin-left: calc(-18px - var(--tg-safe-area-inset-left, 0px));
@@ -756,24 +756,22 @@
       position: absolute;
       inset: 0;
       background: linear-gradient(180deg, rgba(20, 15, 12, 0.72) 0%, rgba(20, 15, 12, 0.42) 55%, rgba(20, 15, 12, 0.65) 100%), url('./daily_bg.jpg') center/cover no-repeat;
+      transform: scale(1.03); /* запас по краям, чтобы при размытии не было светлых рамок */
+      filter: blur(0px) brightness(1);
+      will-change: filter, transform;
       z-index: 1;
       pointer-events: none;
-      transition: filter 0.45s ease, transform 0.45s ease;
+      transition: filter 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #view-daily.focus-mode .daily-bg-photo {
-      filter: blur(14px) brightness(0.75);
+      filter: blur(7px) brightness(0.85); /* мягкое размытие, силуэты хорошо видны */
       transform: scale(1.06);
     }
 
+    /* Убрали зернистость на экране чтения, чтобы картинка была чистой */
     #view-daily::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: var(--grain-img);
-      opacity: 0.42;
-      pointer-events: none;
-      z-index: 2;
+      display: none;
     }
 
     #view-daily > *:not(.daily-bg-photo):not(.ql-focus-backdrop) {
@@ -784,7 +782,7 @@
     #view-daily.active {
       display: flex;
     }
-
+    
     .ql-top-group {
       display: flex;
       flex-direction: column;
