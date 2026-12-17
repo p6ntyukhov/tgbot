@@ -1175,6 +1175,36 @@
       cursor: pointer;
     }
            /* Экран: Статистика */
+        /* Фон экрана Статистика в стиле раздела "Слово на каждый день" */
+    #view-stats {
+      background-color: #140F0C;
+      margin-top: calc(-1 * var(--app-top-offset, 86px));
+      margin-bottom: calc(-20px - var(--tg-safe-area-inset-bottom, 0px));
+      margin-left: calc(-18px - var(--tg-safe-area-inset-left, 0px));
+      margin-right: calc(-18px - var(--tg-safe-area-inset-right, 0px));
+      padding-top: calc(var(--app-top-offset, 86px) + 2px);
+      padding-bottom: calc(28px + var(--tg-safe-area-inset-bottom, 0px));
+      padding-left: 20px;
+      padding-right: 20px;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stats-bg-photo {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20, 15, 12, 0.72) 0%, rgba(20, 15, 12, 0.42) 55%, rgba(20, 15, 12, 0.65) 100%), url('./stats_bg.jpg') center/cover no-repeat;
+      transform: scale(1.03);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #view-stats > *:not(.stats-bg-photo) {
+      position: relative;
+      z-index: 3;
+    }
+    
     .stats-hero-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1549,6 +1579,7 @@
 </div>
 <!-- Экран: Статистика -->
 <div class="subview" id="view-stats">
+  <div class="stats-bg-photo"></div>
   <div class="sub-header">
     <div class="sub-title">Статистика</div>
   </div>
