@@ -14,8 +14,8 @@
         :root {
       --bg-chocolate: #18120E;
       --bg-glow: #291F18;
-      --bg-card: #231B15;
-      --bg-card-hover: #2D231B;
+           --bg-card: rgba(35, 27, 21, 0.45);
+      --bg-card-hover: rgba(45, 35, 27, 0.65);
       --cream-main: #F3EAD8;
       --cream-bright: #E6CFAF;
       --cream-muted: rgba(243, 234, 216, 0.58);
@@ -42,7 +42,6 @@
 
            body {
       background-color: var(--bg-chocolate);
-      background-image: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-chocolate) 65%);
       color: var(--cream-main);
       font-family: 'Inter', -apple-system, sans-serif;
       padding-top: var(--app-top-offset, 86px);
@@ -63,8 +62,32 @@
       animation: goldShimmer 6s linear infinite;
     }
 
-        .bg-grain {
-      display: none;
+           .bg-photo {
+      position: fixed;
+      inset: 0;
+      background: url('./fon.jpg') center/cover no-repeat;
+      filter: blur(2px) contrast(1.06); /* сглаживает пиксели */
+      transform: scale(1.04); /* убирает белые края от размытия */
+      z-index: -3;
+      pointer-events: none;
+    }
+
+    .bg-tint {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-chocolate) 85%);
+      opacity: 0.72; /* регулируйте от 0.5 до 0.85 для яркости фото */
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .bg-grain {
+      position: fixed;
+      inset: 0;
+      background-image: var(--grain-img);
+      opacity: 0.45; /* пленочное зерно маскирует сжатие */
+      pointer-events: none;
+      z-index: -1;
     }
 
     .screen-flash {
@@ -153,6 +176,8 @@
              .counter-card {
       margin-top: 18px;
       background-color: var(--bg-card);
+                     backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
       padding: clamp(18px, 2.8vh, 24px) 16px clamp(16px, 2.4vh, 20px);
@@ -226,6 +251,8 @@
         .menu-group {
       margin-top: clamp(10px, 1.8vh, 16px);
       background-color: var(--bg-card);
+                backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
       overflow: hidden;
@@ -478,6 +505,8 @@
 
        .cal-card {
       background-color: var(--bg-card);
+               backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
       padding: 18px;
@@ -1119,6 +1148,8 @@
 </head>
 <body>
 
+<div class="bg-photo"></div>
+<div class="bg-tint"></div>
 <div class="bg-grain"></div>
 <div class="screen-flash" id="screen-flash"></div>
 
@@ -1733,8 +1764,6 @@
       const root = document.documentElement.style;
       root.setProperty('--bg-chocolate', t.bg);
       root.setProperty('--bg-glow', t.glow);
-      root.setProperty('--bg-card', t.card);
-      root.setProperty('--bg-card-hover', t.hover);
       root.setProperty('--accent-gold', t.accent);
       root.setProperty('--cream-bright', t.bright);
       root.setProperty('--streak-grad', t.grad);
