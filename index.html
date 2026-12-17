@@ -733,14 +733,14 @@
     .reset-cal-btn:active {
       background-color: #47211E;
     }
-                /* Экран Слово на каждый день — Собранная композиция */
-       #view-daily {
-      background: linear-gradient(180deg, rgba(20, 15, 12, 0.72) 0%, rgba(20, 15, 12, 0.42) 55%, rgba(20, 15, 12, 0.65) 100%), url('./daily_bg.jpg') center/cover no-repeat;
-                margin-top: calc(-1 * var(--app-top-offset, 86px));
+                        /* Экран Слово на каждый день — Собранная композиция */
+    #view-daily {
+      background: transparent;
+      margin-top: calc(-1 * var(--app-top-offset, 86px));
       margin-bottom: calc(-20px - var(--tg-safe-area-inset-bottom, 0px));
       margin-left: calc(-18px - var(--tg-safe-area-inset-left, 0px));
       margin-right: calc(-18px - var(--tg-safe-area-inset-right, 0px));
-                padding-top: calc(var(--app-top-offset, 86px) + 2px);
+      padding-top: calc(var(--app-top-offset, 86px) + 2px);
       padding-bottom: calc(28px + var(--tg-safe-area-inset-bottom, 0px));
       padding-left: 20px;
       padding-right: 20px;
@@ -750,6 +750,20 @@
       justify-content: flex-start;
       position: relative;
       overflow-x: hidden;
+    }
+
+    .daily-bg-photo {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20, 15, 12, 0.72) 0%, rgba(20, 15, 12, 0.42) 55%, rgba(20, 15, 12, 0.65) 100%), url('./daily_bg.jpg') center/cover no-repeat;
+      z-index: -1;
+      pointer-events: none;
+      transition: filter 0.45s ease, transform 0.45s ease;
+    }
+
+    #view-daily.focus-mode .daily-bg-photo {
+      filter: blur(14px) brightness(0.75);
+      transform: scale(1.06);
     }
         #view-daily::after {
       content: "";
@@ -848,12 +862,12 @@
       margin-top: 12px;
     }
 
-    .ql-focus-backdrop {
+       .ql-focus-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(14, 10, 8, 0.55);
+      background-color: rgba(14, 10, 8, 0.35);
       backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(16px);
       opacity: 0;
       pointer-events: none;
       z-index: 15;
@@ -1283,6 +1297,7 @@
 </div>
 <!-- Экран: Слово на каждый день -->
 <div class="subview" id="view-daily">
+  <div class="daily-bg-photo"></div>
   <div class="ql-focus-backdrop" onclick="toggleVerseFocus(false)"></div>
 
   <div class="ql-top-group">
