@@ -733,7 +733,7 @@
     .reset-cal-btn:active {
       background-color: #47211E;
     }
-                        /* Экран Слово на каждый день — Собранная композиция */
+                         /* Экран Слово на каждый день — Собранная композиция */
     #view-daily {
       background: transparent;
       margin-top: calc(-1 * var(--app-top-offset, 86px));
@@ -749,14 +749,14 @@
       flex-direction: column;
       justify-content: flex-start;
       position: relative;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
     .daily-bg-photo {
-      position: fixed;
+      position: absolute;
       inset: 0;
       background: linear-gradient(180deg, rgba(20, 15, 12, 0.72) 0%, rgba(20, 15, 12, 0.42) 55%, rgba(20, 15, 12, 0.65) 100%), url('./daily_bg.jpg') center/cover no-repeat;
-      z-index: 0;
+      z-index: 1;
       pointer-events: none;
       transition: filter 0.45s ease, transform 0.45s ease;
     }
@@ -765,19 +765,20 @@
       filter: blur(14px) brightness(0.75);
       transform: scale(1.06);
     }
-        #view-daily::after {
+
+    #view-daily::after {
       content: "";
-      position: fixed;
+      position: absolute;
       inset: 0;
       background-image: var(--grain-img);
       opacity: 0.42;
       pointer-events: none;
-      z-index: 0;
+      z-index: 2;
     }
 
-    #view-daily > * {
+    #view-daily > *:not(.daily-bg-photo):not(.ql-focus-backdrop) {
       position: relative;
-      z-index: 1;
+      z-index: 3;
     }
 
     #view-daily.active {
@@ -862,12 +863,10 @@
       margin-top: 12px;
     }
 
-       .ql-focus-backdrop {
-      position: fixed;
+          .ql-focus-backdrop {
+      position: absolute;
       inset: 0;
-      background-color: rgba(14, 10, 8, 0.35);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background-color: rgba(14, 10, 8, 0.25);
       opacity: 0;
       pointer-events: none;
       z-index: 15;
