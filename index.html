@@ -1363,16 +1363,16 @@
       color: var(--cream-muted);
     }
 
-    /* Плашка с 3 колонками */
+       /* Плашка с 3 колонками */
     .stats-triple-card {
       display: grid;
-      grid-template-columns: 1fr 1.15fr 1fr;
+      grid-template-columns: 0.85fr 1.35fr 0.85fr;
       background-color: var(--bg-card);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
-      padding: 16px 8px;
+      padding: 16px 4px;
     }
 
     .triple-cell {
@@ -1382,7 +1382,7 @@
       justify-content: center;
       text-align: center;
       gap: 4px;
-      padding: 0 6px;
+      padding: 0 4px;
       border-right: 1px solid var(--border-subtle);
     }
 
@@ -1402,9 +1402,10 @@
     }
 
     .triple-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 500;
       color: var(--cream-muted);
+      white-space: nowrap;
     }
 
     /* Карточка минут молитвы */
