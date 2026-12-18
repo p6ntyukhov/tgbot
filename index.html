@@ -531,48 +531,38 @@
       position: relative;
       z-index: 3;
     }
-         /* Заголовок трекера в стиле макета */
-    .tracker-header {
+            /* Заголовок трекера в едином стиле со всеми разделами */
+    .tracker-top-bar {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
-      padding: 4px 2px 6px;
+      margin-bottom: 4px;
     }
 
-    .tracker-header-left {
+    .tracker-month-bar {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .tracker-kicker {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent-gold);
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 2px;
     }
 
     .tracker-month-title {
-      font-size: 27px;
-      font-weight: 900;
-      line-height: 1.05;
-      letter-spacing: 0.01em;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
       color: var(--cream-main);
     }
 
     .tracker-month-title span {
-      font-weight: 500;
-      color: var(--cream-bright);
-      opacity: 0.85;
+      font-weight: 600;
+      color: var(--cream-muted);
     }
 
     .cal-nav {
       display: flex;
       align-items: center;
       gap: 4px;
-      padding-bottom: 2px;
     }
 
     .cal-nav button {
@@ -654,18 +644,20 @@
       cursor: default;
     }
 
-    /* Чистый день — тёплый золотисто-песочный круг */
+    /* Чистый день — более плотный золотисто-песочный круг */
     .cal-day.clean {
-      background-color: rgba(204, 169, 126, 0.16);
-      border-color: rgba(204, 169, 126, 0.28);
+      background-color: rgba(204, 169, 126, 0.30);
+      border-color: rgba(204, 169, 126, 0.48);
       color: var(--cream-main);
+      font-weight: 700;
     }
 
-    /* Срыв — приглушённый бордово-красный круг */
+    /* Срыв — более насыщенный красный круг */
     .cal-day.relapse {
-      background-color: rgba(166, 58, 51, 0.28);
-      border-color: rgba(235, 87, 87, 0.42);
-      color: #F2B8B5;
+      background-color: rgba(185, 52, 46, 0.48);
+      border-color: rgba(235, 87, 87, 0.68);
+      color: #FFD6D4;
+      font-weight: 700;
     }
 
     /* Сегодняшний день — чёткое золотое кольцо */
@@ -1630,11 +1622,12 @@
 <div class="subview" id="view-tracker">
   <div class="tracker-bg-photo"></div>
 
-  <div class="tracker-header">
-    <div class="tracker-header-left">
-      <div class="tracker-kicker">ТРЕКЕР ЧИСТОТЫ</div>
-      <div class="tracker-month-title" id="cal-month-label">ДЕКАБРЬ <span>2026</span></div>
-    </div>
+    <div class="sub-header">
+    <div class="sub-title">Трекер чистоты</div>
+  </div>
+
+  <div class="tracker-month-bar">
+    <div class="tracker-month-title" id="cal-month-label">ДЕКАБРЬ <span>2026</span></div>
     <div class="cal-nav">
       <button onclick="changeMonth(-1)" aria-label="Предыдущий месяц">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
