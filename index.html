@@ -710,17 +710,17 @@
       background-color: #C94A4A;
     }
 
-    /* Компактная панель выбора статуса */
+      /* Компактная панель выбора статуса в едином стиле с карточкой календаря */
     .day-editor {
       display: none;
-      background-color: rgba(24, 18, 14, 0.78);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(243, 234, 216, 0.12);
-      border-radius: 16px;
-      padding: 12px 14px;
+      background-color: rgba(24, 18, 14, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(243, 234, 216, 0.1);
+      border-radius: 22px;
+      padding: 16px;
       flex-direction: column;
-      gap: 9px;
+      gap: 11px;
     }
 
     .day-editor.active {
@@ -728,9 +728,11 @@
     }
 
     .editor-title {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
+      letter-spacing: 0.02em;
       color: var(--cream-bright);
+      padding-left: 2px;
     }
 
     .editor-actions {
@@ -740,21 +742,38 @@
     }
 
     .ed-btn {
-      padding: 8px 6px;
-      border-radius: 10px;
+      height: 40px;
+      padding: 0 8px;
+      border-radius: 14px;
       font-family: 'Inter', sans-serif;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid transparent;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .ed-btn:active {
+      transform: scale(0.95);
     }
 
     .ed-clean {
-      background-color: rgba(204, 169, 126, 0.2);
-      border-color: rgba(204, 169, 126, 0.45);
-      color: var(--cream-bright);
+      background-color: rgba(204, 169, 126, 0.30);
+      border-color: rgba(204, 169, 126, 0.48);
+      color: var(--cream-main);
     }
 
+    .ed-relapse {
+      background-color: rgba(185, 52, 46, 0.48);
+      border-color: rgba(235, 87, 87, 0.68);
+      color: #FFD6D4;
+    }
+
+    .ed-clear {
+      background-color: rgba(243, 234, 216, 0.06);
+      border-color: rgba(243, 234, 216, 0.12);
+      color: var(--cream-muted);
+    }
     .ed-relapse {
       background-color: rgba(166, 58, 51, 0.28);
       border-color: rgba(235, 87, 87, 0.45);
