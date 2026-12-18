@@ -546,16 +546,22 @@
       padding: 0 2px 2px;
     }
 
-    .tracker-month-title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
+        .tracker-month-title {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.01em;
       text-transform: uppercase;
-      color: var(--cream-main);
+      color: var(--accent-gold);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
     }
 
     .tracker-month-title span {
-      font-weight: 600;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
       color: var(--cream-muted);
     }
 
@@ -2593,7 +2599,7 @@
       const month = calDate.getMonth();
       const monthNames = new Array('Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь');
       const monthGenitive = new Array('января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря');
-      label.textContent = monthNames.at(month) + ' ' + year;
+      label.innerHTML = monthNames.at(month).toUpperCase() + ' <span>' + year + '</span>';
 
       const firstDay = new Date(year, month, 1).getDay();
       const offset = firstDay === 0 ? 6 : firstDay - 1;
