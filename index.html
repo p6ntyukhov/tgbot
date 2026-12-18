@@ -1351,6 +1351,45 @@
       color: var(--accent-gold);
       font-weight: 800;
     }
+        .stats-minimal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .stat-cell {
+      padding: 16px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .stat-cell:nth-child(odd) {
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .stat-cell:nth-last-child(-n+2) {
+      border-bottom: none;
+    }
+
+    .stat-cell .stat-label {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    .stat-cell .stat-val {
+      font-size: 26px;
+    }
+
+    .stat-val.danger {
+      color: #EB5757;
+    }
   </style>
 </head>
 <body>
@@ -1613,35 +1652,46 @@
     <div class="sub-title">Статистика</div>
   </div>
 
-  <!-- 1. Рекорд и текущий результат -->
-  <div class="stats-hero-grid">
-    <div class="stat-box">
-      <div class="stat-label">Текущий результат</div>
+  <!-- Минималистичная сетка показателей -->
+  <div class="stats-minimal-grid">
+    <div class="stat-cell">
+      <div class="stat-label">Текущая серия</div>
       <div class="stat-val" id="stat-current-days">0</div>
       <div class="stat-sub" id="stat-current-word">дней подряд</div>
     </div>
-    <div class="stat-box">
+
+    <div class="stat-cell">
       <div class="stat-label">Рекорд дней</div>
       <div class="stat-val accent" id="stat-best-days">0</div>
       <div class="stat-sub">лучшая серия</div>
     </div>
-  </div>
 
-  <!-- 2. Нажатия на кнопку SOS (сегодня и всего) -->
-  <div class="stats-hero-grid">
-    <div class="stat-box">
+    <div class="stat-cell">
+      <div class="stat-label">В приложении</div>
+      <div class="stat-val" id="stat-visit-streak">1</div>
+      <div class="stat-sub" id="stat-visit-word">день подряд</div>
+    </div>
+
+    <div class="stat-cell">
+      <div class="stat-label">Срывов всего</div>
+      <div class="stat-val danger" id="stat-relapse-total">0</div>
+      <div class="stat-sub">за всё время</div>
+    </div>
+
+    <div class="stat-cell">
       <div class="stat-label">SOS сегодня</div>
       <div class="stat-val" id="stat-sos-today">0</div>
-      <div class="stat-sub">запросов помощи</div>
+      <div class="stat-sub">запросов</div>
     </div>
-    <div class="stat-box">
-      <div class="stat-label">SOS за всё время</div>
+
+    <div class="stat-cell">
+      <div class="stat-label">SOS всего</div>
       <div class="stat-val" id="stat-sos-total">0</div>
-      <div class="stat-sub">всего нажатий</div>
+      <div class="stat-sub">за всё время</div>
     </div>
   </div>
 
-  <!-- 3. Минут молитвы с кривой по дням -->
+  <!-- 3. Минут молитвы с кривой по дням (НЕ ТРОГАЕМ) -->
   <div class="prayer-hero-card">
     <div class="prayer-streak-line">
       <span class="prayer-big-num" id="stat-prayer-num">0</span>
@@ -1757,7 +1807,7 @@
       localStorage.setItem('clean_start_ts', startTimestamp);
     }
 
-    const SYNC_KEYS = new Array('clean_start_ts', 'clean_dates', 'relapse_dates', 'cleared_dates', 'sos_press_history', 'saved_advices', 'sos_total_count', 'prayer_minutes_log');
+       const SYNC_KEYS = new Array('clean_start_ts', 'clean_dates', 'relapse_dates', 'cleared_dates', 'sos_press_history', 'saved_advices', 'sos_total_count', 'prayer_minutes_log', 'app_visit_data');
     let cloudSyncTimer = null;
 
     function getAllSyncKeys() {
@@ -1801,11 +1851,12 @@
                 hasUpdates = true;
               }
             }
-              if (hasUpdates) {
+                            if (hasUpdates) {
               updateDashboard();
               if (document.getElementById('view-tracker').classList.contains('active')) renderCalendar();
               if (document.getElementById('view-daily').classList.contains('active')) renderDailyProgress();
               if (document.getElementById('view-saved').classList.contains('active')) renderSavedList();
+              if (document.getElementById('view-stats').classList.contains('active')) renderStatsView();
             }
           }
           if (onComplete) onComplete();
@@ -2051,6 +2102,35 @@
 
     updateDashboard();
     setInterval(updateDashboard, 60000);
+        function trackDailyVisit() {
+      const todayKey = getTodayKey();
+      const yest = new Date();
+      yest.setDate(yest.getDate() - 1);
+      const yestKey = formatDateKey(yest);
+
+      let data = { lastDate: '', streak: 0 };
+      try {
+        const saved = JSON.parse(localStorage.getItem('app_visit_data'));
+        if (saved && typeof saved === 'object') data = saved;
+      } catch (e) {}
+
+      if (data.lastDate === todayKey) {
+        return data.streak || 1;
+      }
+
+      if (data.lastDate === yestKey) {
+        data.streak = (Number(data.streak) || 0) + 1;
+      } else {
+        data.streak = 1;
+      }
+
+      data.lastDate = todayKey;
+      localStorage.setItem('app_visit_data', JSON.stringify(data));
+      pushDataToCloud();
+      return data.streak;
+    }
+
+    trackDailyVisit();
 
     function showRiskAdvice() {
       haptic('select');
@@ -2914,7 +2994,6 @@
 
       return bestStreak;
     }
-
     function renderStatsView() {
       const currentDays = calculateStreakDays();
       const bestDays = calculateRealBestStreak();
@@ -2922,6 +3001,13 @@
       document.getElementById('stat-current-days').textContent = currentDays;
       document.getElementById('stat-current-word').textContent = pluralizeDayWord(currentDays).toLowerCase() + ' подряд';
       document.getElementById('stat-best-days').textContent = bestDays;
+
+      const visitStreak = trackDailyVisit();
+      document.getElementById('stat-visit-streak').textContent = visitStreak;
+      document.getElementById('stat-visit-word').textContent = pluralizeDayWord(visitStreak).toLowerCase() + ' подряд';
+
+      const totalRelapses = getRelapseDates().length;
+      document.getElementById('stat-relapse-total').textContent = totalRelapses;
 
       const todayStart = new Date();
       todayStart.setHours(0, 0, 0, 0);
