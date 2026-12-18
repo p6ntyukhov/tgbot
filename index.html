@@ -1247,8 +1247,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-           /* Экран: Статистика */
-        /* Фон экрана Статистика в стиле раздела "Слово на каждый день" */
+               /* Фон экрана Статистика */
     #view-stats {
       background-color: #140F0C;
       margin-top: calc(-1 * var(--app-top-offset, 86px));
@@ -1277,57 +1276,145 @@
       position: relative;
       z-index: 3;
     }
-    
-    .stats-hero-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+
+    /* Крупный блок "Рекорд дней" (без рамки, как на макете) */
+    .stats-record-hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 8px 4px 4px;
     }
 
-    .stat-box {
+    .stats-record-num {
+      font-size: 96px;
+      font-weight: 900;
+      line-height: 0.85;
+      letter-spacing: -0.04em;
+      color: var(--accent-gold);
+    }
+
+    .stats-record-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stats-record-words {
+      display: flex;
+      flex-direction: column;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--cream-bright);
+    }
+
+    .stats-record-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--cream-muted);
+    }
+
+    /* Строка "Текущая серия" с огоньком */
+    .stats-streak-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 4px 6px 8px;
+    }
+
+    .stats-flame-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-flame-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .stats-streak-num {
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--accent-gold);
+    }
+
+    .stats-streak-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stats-streak-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--cream-main);
+    }
+
+    .stats-streak-sub {
+      font-size: 12.5px;
+      color: var(--cream-muted);
+    }
+
+    /* Плашка с 3 колонками */
+    .stats-triple-card {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
       background-color: var(--bg-card);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
-      padding: 16px 14px;
+      padding: 16px 8px;
+    }
+
+    .triple-cell {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      padding: 0 6px;
+      border-right: 1px solid var(--border-subtle);
     }
 
-    .stat-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--cream-muted);
+    .triple-cell:last-child {
+      border-right: none;
     }
 
-    .stat-val {
-      font-size: 30px;
-      font-weight: 900;
-      line-height: 1.05;
+    .triple-val {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.15;
       color: var(--cream-main);
     }
 
-    .stat-val.accent {
-      color: var(--accent-gold);
+    .triple-val.danger {
+      color: #D9534F;
     }
 
-    .stat-sub {
+    .triple-sub {
       font-size: 11px;
+      font-weight: 500;
       color: var(--cream-muted);
     }
 
-    /* Карточка минут молитвы в стиле главного счетчика с кривой по дням */
+    /* Карточка минут молитвы */
     .prayer-hero-card {
       background-color: var(--bg-card);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
-      padding: 20px 16px 16px;
+      padding: 22px 16px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1338,7 +1425,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 14px;
     }
 
     .prayer-big-num {
@@ -1368,9 +1455,8 @@
 
     .prayer-curve-wrap {
       width: 100%;
-      margin-top: 18px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-subtle);
+      margin-top: 20px;
+      padding-top: 10px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -1386,7 +1472,7 @@
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       text-align: center;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 600;
       color: var(--cream-muted);
       text-transform: uppercase;
@@ -1699,46 +1785,62 @@
     <div class="sub-title">Статистика</div>
   </div>
 
-  <!-- Минималистичная сетка показателей -->
-  <div class="stats-minimal-grid">
-    <div class="stat-cell">
-      <div class="stat-label">Текущая серия</div>
-      <div class="stat-val" id="stat-current-days">0</div>
-      <div class="stat-sub" id="stat-current-word">дней подряд</div>
-    </div>
-
-    <div class="stat-cell">
-      <div class="stat-label">Рекорд дней</div>
-      <div class="stat-val accent" id="stat-best-days">0</div>
-      <div class="stat-sub">лучшая серия</div>
-    </div>
-
-    <div class="stat-cell">
-      <div class="stat-label">В приложении</div>
-      <div class="stat-val" id="stat-visit-streak">1</div>
-      <div class="stat-sub" id="stat-visit-word">день подряд</div>
-    </div>
-
-    <div class="stat-cell">
-      <div class="stat-label">Срывов всего</div>
-      <div class="stat-val danger" id="stat-relapse-total">0</div>
-      <div class="stat-sub">за всё время</div>
-    </div>
-
-    <div class="stat-cell">
-      <div class="stat-label">SOS сегодня</div>
-      <div class="stat-val" id="stat-sos-today">0</div>
-      <div class="stat-sub">запросов</div>
-    </div>
-
-    <div class="stat-cell">
-      <div class="stat-label">SOS всего</div>
-      <div class="stat-val" id="stat-sos-total">0</div>
-      <div class="stat-sub">за всё время</div>
+  <!-- 1. Рекорд дней -->
+  <div class="stats-record-hero">
+    <div class="stats-record-num" id="stat-best-days">0</div>
+    <div class="stats-record-info">
+      <div class="stats-record-words">
+        <span>РЕКОРД</span>
+        <span id="stat-best-word">ДНЕЙ</span>
+      </div>
+      <div class="stats-record-sub">лучшая серия</div>
     </div>
   </div>
 
-  <!-- 3. Минут молитвы с кривой по дням (НЕ ТРОГАЕМ) -->
+  <!-- 2. Текущая серия с огнём -->
+  <div class="stats-streak-row">
+    <div class="stats-flame-wrap">
+      <svg class="stats-flame-icon" viewBox="0 0 36 36" fill="none">
+        <defs>
+          <linearGradient id="flameOuter" x1="18" y1="2" x2="18" y2="34" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FF9E44"/>
+            <stop offset="100%" stop-color="#E85A2A"/>
+          </linearGradient>
+          <linearGradient id="flameInner" x1="18" y1="14" x2="18" y2="32" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFE082"/>
+            <stop offset="100%" stop-color="#FF9E44"/>
+          </linearGradient>
+        </defs>
+        <path d="M18.5 3C18.5 3 29 11.2 29 21.5C29 27.85 24.08 33 18 33C11.92 33 7 27.85 7 21.5C7 17.6 8.9 14.1 11.4 11.8C11.2 14.2 12.6 15.8 14 16.2C13.3 11.4 15.8 6.4 18.5 3Z" fill="url(#flameOuter)"/>
+        <path d="M18 15.5C18 15.5 23.5 19.8 23.5 24.8C23.5 28.2 21.04 31 18 31C14.96 31 12.5 28.2 12.5 24.8C12.5 22.6 13.7 20.6 15.2 19.4C15.1 20.8 15.9 21.6 16.7 21.9C16.3 19.3 17.1 17.2 18 15.5Z" fill="url(#flameInner)"/>
+      </svg>
+      <span class="stats-streak-num" id="stat-current-days">0</span>
+    </div>
+    <div class="stats-streak-text">
+      <div class="stats-streak-title">ТЕКУЩАЯ СЕРИЯ</div>
+      <div class="stats-streak-sub">текущая серия</div>
+    </div>
+  </div>
+
+  <!-- 3. Плашка с тремя показателями -->
+  <div class="stats-triple-card">
+    <div class="triple-cell">
+      <div class="triple-val" id="stat-visit-streak">1 дн.</div>
+      <div class="triple-sub">в приложении</div>
+    </div>
+
+    <div class="triple-cell">
+      <div class="triple-val" id="stat-sos-combined">0 / 0</div>
+      <div class="triple-sub">SOS (сегодня / всего)</div>
+    </div>
+
+    <div class="triple-cell">
+      <div class="triple-val danger" id="stat-relapse-total">0</div>
+      <div class="triple-sub">срывов всего</div>
+    </div>
+  </div>
+
+  <!-- 4. Минут молитвы с кривой по дням -->
   <div class="prayer-hero-card">
     <div class="prayer-streak-line">
       <span class="prayer-big-num" id="stat-prayer-num">0</span>
@@ -3041,17 +3143,16 @@
 
       return bestStreak;
     }
-    function renderStatsView() {
+        function renderStatsView() {
       const currentDays = calculateStreakDays();
       const bestDays = calculateRealBestStreak();
 
-      document.getElementById('stat-current-days').textContent = currentDays;
-      document.getElementById('stat-current-word').textContent = pluralizeDayWord(currentDays).toLowerCase() + ' подряд';
       document.getElementById('stat-best-days').textContent = bestDays;
+      document.getElementById('stat-best-word').textContent = pluralizeDayWord(bestDays);
+      document.getElementById('stat-current-days').textContent = currentDays;
 
       const visitStreak = trackDailyVisit();
-      document.getElementById('stat-visit-streak').textContent = visitStreak;
-      document.getElementById('stat-visit-word').textContent = pluralizeDayWord(visitStreak).toLowerCase() + ' подряд';
+      document.getElementById('stat-visit-streak').textContent = visitStreak + ' дн.';
 
       const totalRelapses = getRelapseDates().length;
       document.getElementById('stat-relapse-total').textContent = totalRelapses;
@@ -3061,8 +3162,7 @@
       const sosToday = getSosHistory().filter(ts => ts >= todayStart.getTime()).length;
       const sosTotal = Math.max(sosToday, Number(localStorage.getItem('sos_total_count') || 0));
 
-      document.getElementById('stat-sos-today').textContent = sosToday;
-      document.getElementById('stat-sos-total').textContent = sosTotal;
+      document.getElementById('stat-sos-combined').textContent = sosToday + ' / ' + sosTotal;
 
       let pLog = {};
       try { pLog = JSON.parse(localStorage.getItem('prayer_minutes_log') || '{}'); } catch (e) {}
