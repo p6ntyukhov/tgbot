@@ -2078,6 +2078,12 @@
     </div>
   </div>
 </div>
+    <!-- Экран: Секретная комната -->
+  <div class="subview" id="view-secret">
+    <div class="secret-message">ПРИВЕТ</div>
+  </div>
+
+  <script>
   <script>
           const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
@@ -3804,10 +3810,37 @@
       svgEl.addEventListener('pointerup', releaseString);
       svgEl.addEventListener('pointercancel', releaseString);
     })();
-    <!-- Экран: Секретная комната -->
-<div class="subview" id="view-secret">
-  <div class="secret-message">ПРИВЕТ</div>
-</div>
+    // Пасхалка: 40 нажатий на FREE & FOREVER
+(function setupSecretEasterEgg() {
+  const titleEl = document.getElementById('app-title');
+  if (!titleEl) return;
+
+  let tapCount = 0;
+  let resetTimer = null;
+
+  titleEl.style.cursor = 'pointer';
+  titleEl.addEventListener('click', () => {
+    tapCount++;
+    clearTimeout(resetTimer);
+
+    // Лёгкая вибрация ближе к цели (с 30-го нажатия)
+    if (tapCount >= 30 && tapCount < 40) {
+      haptic('select');
+    }
+
+    if (tapCount >= 40) {
+      tapCount = 0;
+      haptic('heavy');
+      openSection('secret');
+      return;
+    }
+
+    // Сброс счётчика через 1.5 секунды бездействия
+    resetTimer = setTimeout(() => {
+      tapCount = 0;
+    }, 1500);
+  });
+})();
   </script>   
 </body>
 </html>
