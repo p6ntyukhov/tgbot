@@ -259,17 +259,16 @@
       font-weight: 700;
     }
 
-        .menu-group {
+           .menu-group {
       margin-top: clamp(10px, 1.8vh, 16px);
       background-color: var(--bg-card);
-                backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
-      overflow: hidden;
     }
 
-        .menu-item {
+    .menu-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -278,8 +277,15 @@
       cursor: pointer;
     }
 
+    .menu-item:first-child {
+      border-top-left-radius: 15px;
+      border-top-right-radius: 15px;
+    }
+
     .menu-item:last-child {
       border-bottom: none;
+      border-bottom-left-radius: 15px;
+      border-bottom-right-radius: 15px;
     }
 
     .menu-item:active {
