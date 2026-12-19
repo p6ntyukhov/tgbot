@@ -21,7 +21,7 @@
       --cream-muted: rgba(243, 234, 216, 0.58);
       --accent-gold: #CCA97E;
           --border-subtle: rgba(243, 234, 216, 0.11);
-      --sos-fill: #7D2927;
+           --sos-fill: #8E2326;
       --streak-grad: linear-gradient(120deg, #E6CFAF 0%, #FFFFFF 50%, #CCA97E 100%);
       --grain-img: none;
     }
@@ -365,14 +365,15 @@
   transition: transform 0.09s ease, background-color 0.09s ease;
 }
 
-        .sos-front {
-      background-color: var(--sos-fill);
-      border: 1px solid rgba(243, 234, 216, 0.18);
+           .sos-front {
+      background: radial-gradient(circle at 35% 28%, #A62B2B 0%, #821C21 62%, #631216 100%);
+      border: 1.5px solid rgba(235, 130, 120, 0.35);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 2px 10px rgba(255, 180, 160, 0.18);
     }
 
     .sos-front:active {
       transform: scale(0.95);
-      background-color: #631E1C;
+      background: #6B1519;
     }
 
     .sos-text {
@@ -381,20 +382,22 @@
       letter-spacing: 0.06em;
       padding-left: 0.06em;
       line-height: 1;
-      color: #F3EAD8;
+      color: #FFF6E9;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
       position: relative;
       z-index: 2;
     }
 
     .sos-back {
-      background-color: #3B5233;
-      border: 1.5px solid #8FA876;
+      background: radial-gradient(circle at 35% 28%, #587A38 0%, #415E27 65%, #2E451A 100%);
+      border: 1.5px solid #9EC472;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 2px 10px rgba(200, 235, 150, 0.2);
       transform: rotateY(180deg);
     }
 
     .sos-back:active {
       transform: rotateY(180deg) scale(0.95);
-      background-color: #2D4027;
+      background: #324A1D;
     }
              .success-text {
       font-size: 32px;
