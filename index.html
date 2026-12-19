@@ -841,17 +841,18 @@
       pointer-events: none;
     }
 
-       .daily-bg-blur,
+          .daily-bg-blur,
     .saved-bg-blur {
       position: fixed;
       inset: -16px;
       background: linear-gradient(180deg, rgba(20, 15, 12, 0.42) 0%, rgba(20, 15, 12, 0.34) 100%), url('./daily_bg.jpg') center/cover no-repeat;
-      filter: blur(11px);
+      filter: blur(10px);
+      transform: translateZ(0);
       opacity: 0;
       will-change: opacity;
       z-index: 2;
       pointer-events: none;
-      transition: opacity 0.36s ease;
+      transition: opacity 0.28s ease;
     }
 
     #view-daily.focus-mode .daily-bg-blur,
@@ -880,27 +881,25 @@
 
     .ql-header {
       margin-bottom: 18px;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.25s ease;
     }
 
-  .ql-verse-zone {
+    .ql-verse-zone {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      padding: 6px 0 20px;
+      padding: 6px 8px 20px;
       position: relative;
       z-index: 20;
+      transform-origin: center center;
+      will-change: transform;
     }
 
     .ql-verse-zone.is-floating {
       position: fixed;
       z-index: 30;
       margin: 0;
-      transition:
-        top 0.32s cubic-bezier(0.25, 0.1, 0.25, 1),
-        left 0.32s cubic-bezier(0.25, 0.1, 0.25, 1),
-        width 0.32s cubic-bezier(0.25, 0.1, 0.25, 1),
-        padding 0.32s cubic-bezier(0.25, 0.1, 0.25, 1);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .ql-label {
@@ -909,7 +908,7 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: #9C8E82;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.22s ease;
     }
 
     .ql-verse {
@@ -920,10 +919,7 @@
       color: #F3ECE1;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
       cursor: pointer;
-      transition:
-        font-size 0.32s cubic-bezier(0.25, 0.1, 0.25, 1),
-        line-height 0.32s cubic-bezier(0.25, 0.1, 0.25, 1),
-        color 0.35s ease;
+      transition: color 0.25s ease;
     }
 
     .ql-verse-foot {
@@ -941,7 +937,7 @@
       letter-spacing: 0.02em;
       color: #C8A27A;
       text-align: right;
-      transition: font-size 0.32s cubic-bezier(0.25, 0.1, 0.25, 1), color 0.35s ease;
+      transition: color 0.25s ease;
     }
 
     #view-daily.focus-mode .ql-header,
@@ -954,14 +950,11 @@
     }
 
     #view-daily.focus-mode .ql-verse {
-      font-size: 21px;
-      line-height: 1.56;
       color: #FFFFFF;
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
     }
 
     #view-daily.focus-mode .ql-ref {
-      font-size: 18px;
       color: #F0D9BE;
     }
 
@@ -973,7 +966,7 @@
       opacity: 0;
       pointer-events: none;
       z-index: 15;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.28s ease;
     }
 
     #view-daily.focus-mode .ql-focus-backdrop,
@@ -981,7 +974,6 @@
       opacity: 1;
       pointer-events: auto;
     }
-
     /* Безрамочные иконки действий */
     .ql-icon-row {
       display: flex;
@@ -1191,30 +1183,26 @@
       padding: 40px 16px;
     }
 
-      .saved-item-card {
+          .saved-item-card {
       background-color: rgba(24, 18, 14, 0.56);
-      backdrop-filter: blur(22px) saturate(135%);
-      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(243, 234, 216, 0.14);
       border-radius: 22px;
       padding: 18px 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      transition: opacity 0.28s ease;
+      transform-origin: center center;
+      will-change: transform;
+      transition: opacity 0.25s ease;
     }
 
     .saved-item-card.is-floating {
       position: fixed;
       z-index: 30;
       margin: 0;
-      transition:
-        top 0.32s cubic-bezier(0.25, 0.1, 0.25, 1),
-        left 0.32s cubic-bezier(0.25, 0.1, 0.25, 1),
-        width 0.32s cubic-bezier(0.25, 0.1, 0.25, 1),
-        padding 0.32s cubic-bezier(0.25, 0.1, 0.25, 1),
-        background-color 0.38s ease,
-        border-color 0.38s ease;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease, border-color 0.28s ease;
     }
 
     .saved-item-card.is-focused {
@@ -1223,7 +1211,6 @@
       -webkit-backdrop-filter: none;
       border-color: rgba(243, 234, 216, 0);
       box-shadow: none;
-      padding: 6px 12px;
     }
 
     .saved-item-card.is-focused .saved-item-foot {
@@ -1233,19 +1220,14 @@
 
     .saved-item-text {
       font-family: 'Lora', Georgia, 'Times New Roman', serif;
-      font-size: 16px;
+      font-size: 16.5px;
       line-height: 1.56;
       color: #F3ECE1;
       cursor: pointer;
-      transition:
-        font-size 0.32s cubic-bezier(0.25, 0.1, 0.25, 1),
-        line-height 0.32s cubic-bezier(0.25, 0.1, 0.25, 1),
-        color 0.35s ease;
+      transition: color 0.25s ease;
     }
 
     .saved-item-card.is-focused .saved-item-text {
-      font-size: 21px;
-      line-height: 1.56;
       color: #FFFFFF;
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
     }
@@ -3048,11 +3030,28 @@
       renderDailyProgress();
     }
 
-                     let activePlaceholder = null;
+       let activePlaceholder = null;
+    let activeFloatingEl = null;
     let floatingReturnTimer = null;
 
-    function openFloatingFocus(viewEl, el, focusClass) {
+    function cleanupFloatingState() {
       clearTimeout(floatingReturnTimer);
+      if (activeFloatingEl) {
+        activeFloatingEl.classList.remove('is-floating', 'is-focused');
+        activeFloatingEl.style.top = '';
+        activeFloatingEl.style.left = '';
+        activeFloatingEl.style.width = '';
+        activeFloatingEl.style.transform = '';
+        activeFloatingEl = null;
+      }
+      if (activePlaceholder) {
+        if (activePlaceholder.parentNode) activePlaceholder.remove();
+        activePlaceholder = null;
+      }
+    }
+
+    function openFloatingFocus(viewEl, el, focusClass) {
+      cleanupFloatingState();
 
       const rect = el.getBoundingClientRect();
       const ph = document.createElement('div');
@@ -3061,26 +3060,25 @@
       ph.style.flexShrink = '0';
       ph.style.pointerEvents = 'none';
       el.parentNode.insertBefore(ph, el);
+
       activePlaceholder = ph;
+      activeFloatingEl = el;
 
       el.style.top = rect.top + 'px';
       el.style.left = rect.left + 'px';
       el.style.width = rect.width + 'px';
+      el.style.transform = 'translate3d(0, 0, 0) scale(1)';
       el.classList.add('is-floating');
       void el.offsetWidth;
+
+      const targetCenterY = window.innerHeight * 0.44;
+      const currentCenterY = rect.top + rect.height / 2;
+      const dy = Math.round(targetCenterY - currentCenterY);
 
       requestAnimationFrame(() => {
         viewEl.classList.add('focus-mode');
         if (focusClass) el.classList.add(focusClass);
-
-        const sideMargin = 32;
-        const targetWidth = window.innerWidth - sideMargin * 2;
-        el.style.left = sideMargin + 'px';
-        el.style.width = targetWidth + 'px';
-
-        const estimatedH = rect.height * 1.18;
-        const targetTop = Math.max(84, Math.round((window.innerHeight * 0.45) - (estimatedH / 2)));
-        el.style.top = targetTop + 'px';
+        el.style.transform = 'translate3d(0, ' + dy + 'px, 0) scale(1.04)';
       });
     }
 
@@ -3089,38 +3087,32 @@
       viewEl.classList.remove('focus-mode');
       if (focusClass) el.classList.remove(focusClass);
 
-      if (!activePlaceholder) {
-        el.classList.remove('is-floating');
-        el.style.top = '';
-        el.style.left = '';
-        el.style.width = '';
+      if (instant || !activePlaceholder) {
+        cleanupFloatingState();
         return;
       }
 
-      const ph = activePlaceholder;
-      if (instant) {
-        el.classList.remove('is-floating');
-        el.style.top = '';
-        el.style.left = '';
-        el.style.width = '';
-        ph.remove();
-        activePlaceholder = null;
-        return;
-      }
-
-      const rect = ph.getBoundingClientRect();
-      el.style.top = rect.top + 'px';
-      el.style.left = rect.left + 'px';
-      el.style.width = rect.width + 'px';
-
+      el.style.transform = 'translate3d(0, 0, 0) scale(1)';
       floatingReturnTimer = setTimeout(() => {
-        el.classList.remove('is-floating');
-        el.style.top = '';
-        el.style.left = '';
-        el.style.width = '';
-        if (ph.parentNode) ph.remove();
-        if (activePlaceholder === ph) activePlaceholder = null;
-      }, 330);
+        cleanupFloatingState();
+      }, 350);
+    }
+
+    function toggleVerseFocus(forceState) {
+      const view = document.getElementById('view-daily');
+      const zone = document.getElementById('ql-verse-zone');
+      if (!view || !zone) return;
+
+      const isFocused = view.classList.contains('focus-mode');
+      const willEnable = typeof forceState === 'boolean' ? forceState : !isFocused;
+      if (willEnable === isFocused) return;
+
+      haptic('select');
+      if (willEnable) {
+        openFloatingFocus(view, zone, null);
+      } else {
+        closeFloatingFocus(view, zone, null, forceState === false && !view.classList.contains('active'));
+      }
     }
 
     function toggleVerseFocus(forceState) {
