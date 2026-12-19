@@ -1711,6 +1711,34 @@
     .prayer-curve-svg:active {
       cursor: grabbing;
     }
+    /* Секретная комната */
+#view-secret {
+  position: fixed;
+  inset: 0;
+  background-color: #000000;
+  /* Когда появится фон, раскомментируйте строку ниже: */
+  /* background: #000000 url('./secret_bg.jpg') center/cover no-repeat; */
+  z-index: 9000;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+#view-secret.active {
+  display: flex;
+  animation: viewSlideBack 0.3s ease forwards;
+}
+
+.secret-message {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #FFFFFF;
+  text-transform: uppercase;
+}
   </style>
 </head>
 <body>
@@ -1721,10 +1749,10 @@
 <div class="screen-flash" id="screen-flash"></div>
 
 <div class="main-view" id="main-view">
-  <div class="header">
-    <h1>FREE & FOREVER</h1>
-    <p>ПУТЬ К СВОБОДЕ И ЧИСТОТЕ</p>
-  </div>
+ <div class="header">
+  <h1 id="app-title">FREE & FOREVER</h1>
+  <p>ПУТЬ К СВОБОДЕ И ЧИСТОТЕ</p>
+</div>
 
   <div class="counter-card">
       <div class="streak-line" onclick="openSection('tracker')">
@@ -3776,6 +3804,10 @@
       svgEl.addEventListener('pointerup', releaseString);
       svgEl.addEventListener('pointercancel', releaseString);
     })();
+    <!-- Экран: Секретная комната -->
+<div class="subview" id="view-secret">
+  <div class="secret-message">ПРИВЕТ</div>
+</div>
   </script>   
 </body>
 </html>
