@@ -831,29 +831,41 @@
       overflow: hidden;
     }
 
-    .daily-bg-photo {
+    .daily-bg-photo,
+    .saved-bg-photo {
       position: absolute;
       inset: 0;
       background: linear-gradient(180deg, rgba(20, 15, 12, 0.72) 0%, rgba(20, 15, 12, 0.42) 55%, rgba(20, 15, 12, 0.65) 100%), url('./daily_bg.jpg') center/cover no-repeat;
-      transform: scale(1.03); /* запас по краям, чтобы при размытии не было светлых рамок */
-      filter: blur(0px) brightness(1);
-      will-change: filter, transform;
+      transform: scale(1.03);
       z-index: 1;
       pointer-events: none;
-      transition: filter 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #view-daily.focus-mode .daily-bg-photo {
-      filter: blur(7px) brightness(0.85); /* мягкое размытие, силуэты хорошо видны */
-      transform: scale(1.06);
+    /* Предзагруженный размытый слой — убирает тормоза на всех устройствах */
+    .daily-bg-blur,
+    .saved-bg-blur {
+      position: absolute;
+      inset: -16px;
+      background: linear-gradient(180deg, rgba(16, 12, 10, 0.78) 0%, rgba(16, 12, 10, 0.65) 100%), url('./daily_bg.jpg') center/cover no-repeat;
+      filter: blur(12px);
+      opacity: 0;
+      will-change: opacity;
+      z-index: 2;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
     }
 
-    /* Убрали зернистость на экране чтения, чтобы картинка была чистой */
+    #view-daily.focus-mode .daily-bg-blur,
+    #view-saved.focus-mode .saved-bg-blur {
+      opacity: 1;
+    }
+
     #view-daily::after {
       display: none;
     }
 
-    #view-daily > *:not(.daily-bg-photo):not(.ql-focus-backdrop) {
+    #view-daily > *:not(.daily-bg-photo):not(.daily-bg-blur):not(.ql-focus-backdrop),
+    #view-saved > *:not(.saved-bg-photo):not(.saved-bg-blur):not(.saved-focus-backdrop) {
       position: relative;
       z-index: 3;
     }
@@ -869,7 +881,7 @@
 
     .ql-header {
       margin-bottom: 18px;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.3s ease;
     }
 
     .ql-verse-zone {
@@ -879,7 +891,9 @@
       padding: 6px 0 20px;
       position: relative;
       z-index: 20;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+      will-change: transform;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .ql-label {
@@ -888,10 +902,10 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: #9C8E82;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.25s ease;
     }
 
-       .ql-verse {
+    .ql-verse {
       font-family: 'Lora', Georgia, 'Times New Roman', serif;
       font-size: 18.5px;
       font-weight: 400;
@@ -899,7 +913,6 @@
       color: #F3ECE1;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
       cursor: pointer;
-      transition: font-size 0.45s ease, line-height 0.45s ease;
     }
 
     .ql-verse-foot {
@@ -908,7 +921,7 @@
       justify-content: space-between;
       gap: 12px;
       margin-top: 4px;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.25s ease;
     }
 
     .ql-ref {
@@ -920,7 +933,7 @@
       text-align: right;
     }
 
-    /* Focus Mode при нажатии на стих */
+    /* Focus Mode без перерисовки размера шрифта */
     #view-daily.focus-mode .ql-header,
     #view-daily.focus-mode .ql-advice-card,
     #view-daily.focus-mode .ql-bottom-dock,
@@ -930,14 +943,21 @@
       pointer-events: none;
     }
 
-    #view-daily.focus-mode .ql-verse {
-      font-size: 22px;
-      line-height: 1.56;
+    .ql-focus-backdrop,
+    .saved-focus-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(14, 10, 8, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 0.35s ease;
     }
 
-    #view-daily.focus-mode .ql-ref {
-      font-size: 18px;
-      margin-top: 12px;
+    #view-daily.focus-mode .ql-focus-backdrop,
+    #view-saved.focus-mode .saved-focus-backdrop {
+      opacity: 1;
+      pointer-events: auto;
     }
 
           .ql-focus-backdrop {
@@ -1114,7 +1134,33 @@
       align-items: center;
       justify-content: center;
     }
-        /* Экран Сохранённое */
+         /* Экран Сохранённое */
+    #view-saved {
+      background-color: #140F0C;
+      margin-top: calc(-1 * var(--app-top-offset, 86px));
+      margin-bottom: calc(-20px - var(--tg-safe-area-inset-bottom, 0px));
+      margin-left: calc(-18px - var(--tg-safe-area-inset-left, 0px));
+      margin-right: calc(-18px - var(--tg-safe-area-inset-right, 0px));
+      padding-top: calc(var(--app-top-offset, 86px) + 2px);
+      padding-bottom: calc(28px + var(--tg-safe-area-inset-bottom, 0px));
+      padding-left: 20px;
+      padding-right: 20px;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #view-saved .sub-header,
+    #view-saved .saved-item-card {
+      transition: opacity 0.3s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #view-saved.focus-mode .sub-header,
+    #view-saved.focus-mode .saved-item-card:not(.is-focused) {
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .saved-empty {
       text-align: center;
       color: var(--cream-muted);
@@ -1123,45 +1169,94 @@
     }
 
     .saved-item-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 16px 18px;
+      background-color: rgba(24, 18, 14, 0.56);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid rgba(243, 234, 216, 0.14);
+      border-radius: 22px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+      will-change: transform;
+    }
+
+    .saved-item-card.is-focused {
+      position: relative;
+      z-index: 25;
+      background-color: rgba(24, 18, 14, 0.78);
+      border-color: rgba(212, 168, 118, 0.35);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+    }
+
+    .saved-item-card.is-focused .saved-item-foot {
+      opacity: 0;
+      pointer-events: none;
     }
 
     .saved-item-text {
-      font-size: 14.5px;
-      line-height: 1.55;
+      font-family: 'Lora', Georgia, 'Times New Roman', serif;
+      font-size: 15.5px;
+      line-height: 1.56;
       color: var(--cream-main);
+      cursor: pointer;
     }
 
     .saved-item-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-subtle);
-      font-size: 11.5px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(243, 234, 216, 0.1);
+      font-size: 12px;
       color: var(--cream-muted);
+      transition: opacity 0.25s ease;
+    }
+
+    .saved-date-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .saved-copy-btn {
+      background: rgba(243, 234, 216, 0.06);
+      border: 1px solid rgba(243, 234, 216, 0.12);
+      border-radius: 100px;
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cream-bright);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .saved-copy-btn:active {
+      transform: scale(0.9);
+      background-color: rgba(212, 168, 118, 0.2);
     }
 
     .saved-del-btn {
-      background-color: rgba(235, 87, 87, 0.12);
-      border: 1px solid rgba(235, 87, 87, 0.28);
-      border-radius: 8px;
-      padding: 4px 10px;
-      color: #EB5757;
+      background-color: rgba(212, 168, 118, 0.12);
+      border: 1px solid rgba(212, 168, 118, 0.28);
+      border-radius: 100px;
+      padding: 5px 14px;
+      color: var(--cream-bright);
       font-family: 'Inter', sans-serif;
       font-size: 11.5px;
       font-weight: 600;
+      letter-spacing: 0.02em;
       cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
     }
 
     .saved-del-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
+      background-color: rgba(235, 87, 87, 0.22);
+      border-color: rgba(235, 87, 87, 0.45);
+      color: #F2B8B5;
     }
 
      /* Полноэкранный круговой таймер молитвы (10 мин) */
@@ -1683,6 +1778,7 @@
 <!-- Экран: Слово на каждый день -->
 <div class="subview" id="view-daily">
   <div class="daily-bg-photo"></div>
+  <div class="daily-bg-blur"></div>
   <div class="ql-focus-backdrop" onclick="toggleVerseFocus(false)"></div>
 
   <div class="ql-top-group">
@@ -1746,6 +1842,9 @@
 
 <!-- Экран: Сохранённое -->
 <div class="subview" id="view-saved">
+  <div class="saved-bg-photo"></div>
+  <div class="saved-bg-blur"></div>
+  <div class="saved-focus-backdrop" onclick="toggleSavedCardFocus(null)"></div>
   <div class="sub-header">
     <div class="sub-title">Сохранённое</div>
   </div>
@@ -2376,9 +2475,10 @@
       }
     }
 
-       function goHome() {
+          function goHome() {
       haptic('select');
       toggleVerseFocus(false);
+      toggleSavedCardFocus(null);
       const subviews = document.querySelectorAll('.subview');
       for (const sv of subviews) sv.classList.remove('active');
 
@@ -2885,7 +2985,7 @@
       renderDailyProgress();
     }
 
-    function toggleVerseFocus(forceState) {
+       function toggleVerseFocus(forceState) {
       const view = document.getElementById('view-daily');
       const zone = document.getElementById('ql-verse-zone');
       if (!view || !zone) return;
@@ -2897,17 +2997,16 @@
       haptic('select');
 
       if (willEnable) {
-        zone.style.transform = 'translateY(0px)';
+        zone.style.transform = 'translate3d(0, 0, 0) scale(1)';
         const rect = zone.getBoundingClientRect();
         const centerOffset = (window.innerHeight * 0.42) - (rect.top + rect.height / 2);
-        zone.style.transform = 'translateY(' + Math.round(centerOffset) + 'px)';
+        zone.style.transform = 'translate3d(0, ' + Math.round(centerOffset) + 'px, 0) scale(1.08)';
         view.classList.add('focus-mode');
       } else {
-        zone.style.transform = 'translateY(0px)';
+        zone.style.transform = 'translate3d(0, 0, 0) scale(1)';
         view.classList.remove('focus-mode');
       }
     }
-
             function getSavedAdvices() {
       try {
         const raw = localStorage.getItem('saved_advices');
@@ -3006,15 +3105,47 @@
       shareTextViaTelegram(getFullVerseText());
     }
 
+       function toggleSavedCardFocus(cardEl) {
+      const view = document.getElementById('view-saved');
+      if (!view) return;
+
+      const prevFocused = view.querySelector('.saved-item-card.is-focused');
+      if (prevFocused) {
+        prevFocused.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        prevFocused.classList.remove('is-focused');
+      }
+
+      if (!cardEl || prevFocused === cardEl) {
+        view.classList.remove('focus-mode');
+        if (cardEl) haptic('select');
+        return;
+      }
+
+      haptic('select');
+      cardEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      const rect = cardEl.getBoundingClientRect();
+      const centerOffset = (window.innerHeight * 0.44) - (rect.top + rect.height / 2);
+      cardEl.classList.add('is-focused');
+      cardEl.style.transform = 'translate3d(0, ' + Math.round(centerOffset) + 'px, 0) scale(1.05)';
+      view.classList.add('focus-mode');
+    }
+
     function openSavedScreen() {
       haptic('select');
+      toggleSavedCardFocus(null);
       const subviews = document.querySelectorAll('.subview');
       for (const sv of subviews) sv.classList.remove('active');
       const savedView = document.getElementById('view-saved');
       savedView.classList.add('active');
       window.scrollTo(0, 0);
       if (tg && tg.BackButton) {
-        activeBackHandler = () => openSection('daily');
+        activeBackHandler = () => {
+          if (savedView.classList.contains('focus-mode')) {
+            toggleSavedCardFocus(null);
+          } else {
+            openSection('daily');
+          }
+        };
         tg.BackButton.show();
       }
       renderSavedList();
@@ -3039,20 +3170,44 @@
         const textEl = document.createElement('div');
         textEl.className = 'saved-item-text';
         textEl.textContent = item.text;
+        textEl.onclick = function() { toggleSavedCardFocus(card); };
 
         const footEl = document.createElement('div');
         footEl.className = 'saved-item-foot';
 
+        const dateGroup = document.createElement('div');
+        dateGroup.className = 'saved-date-group';
+
         const dateEl = document.createElement('span');
         dateEl.textContent = item.date || '';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'saved-copy-btn';
+        copyBtn.setAttribute('aria-label', 'Копировать');
+        copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        copyBtn.onclick = function(e) {
+          e.stopPropagation();
+          haptic('select');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(item.text).catch(() => {});
+          }
+          showMessage('Стих скопирован в буфер обмена.');
+        };
+
+        dateGroup.appendChild(dateEl);
+        dateGroup.appendChild(copyBtn);
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'saved-del-btn';
         delBtn.textContent = 'Удалить';
-        delBtn.onclick = function() { deleteSavedItem(i); };
+        delBtn.onclick = function(e) {
+          e.stopPropagation();
+          deleteSavedItem(i);
+        };
 
-        footEl.appendChild(dateEl);
+        footEl.appendChild(dateGroup);
         footEl.appendChild(delBtn);
         card.appendChild(textEl);
         card.appendChild(footEl);
