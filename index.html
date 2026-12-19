@@ -20,8 +20,8 @@
       --cream-bright: #E6CFAF;
       --cream-muted: rgba(243, 234, 216, 0.58);
       --accent-gold: #CCA97E;
-      --border-subtle: rgba(243, 234, 216, 0.11);
-      --sos-fill: #A62821;
+          --border-subtle: rgba(243, 234, 216, 0.11);
+      --sos-fill: #7D2927;
       --streak-grad: linear-gradient(120deg, #E6CFAF 0%, #FFFFFF 50%, #CCA97E 100%);
       --grain-img: none;
     }
@@ -90,12 +90,12 @@
       z-index: -1;
     }
 
-    .screen-flash {
+       .screen-flash {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 9999;
-      background: radial-gradient(circle, rgba(111, 207, 151, 0.42) 0%, rgba(31, 110, 67, 0.65) 100%);
+      background: radial-gradient(circle, rgba(143, 168, 118, 0.38) 0%, rgba(59, 82, 51, 0.65) 100%);
       opacity: 0;
       transition: opacity 0.55s ease-out;
     }
@@ -104,8 +104,9 @@
       opacity: 1;
       transition: none;
     }
-        .screen-flash.relapse {
-      background: radial-gradient(circle, rgba(235, 87, 87, 0.45) 0%, rgba(166, 40, 33, 0.72) 100%);
+
+    .screen-flash.relapse {
+      background: radial-gradient(circle, rgba(168, 68, 64, 0.45) 0%, rgba(125, 41, 39, 0.72) 100%);
     }
 
     .streak-number-wrap {
@@ -364,37 +365,37 @@
   transition: transform 0.09s ease, background-color 0.09s ease;
 }
 
-    .sos-front {
+        .sos-front {
       background-color: var(--sos-fill);
-      border: 1px solid rgba(243, 234, 216, 0.16);
+      border: 1px solid rgba(243, 234, 216, 0.18);
     }
 
     .sos-front:active {
       transform: scale(0.95);
-      background-color: #8C1E18;
+      background-color: #631E1C;
     }
-             .sos-text {
+
+    .sos-text {
       font-size: 60px;
       font-weight: 900;
       letter-spacing: 0.06em;
       padding-left: 0.06em;
       line-height: 1;
-      color: #FFFFFF;
+      color: #F3EAD8;
       position: relative;
       z-index: 2;
     }
 
     .sos-back {
-      background-color: #1F6E43;
-      border: 1.5px solid #6FCF97;
+      background-color: #3B5233;
+      border: 1.5px solid #8FA876;
       transform: rotateY(180deg);
     }
 
     .sos-back:active {
       transform: rotateY(180deg) scale(0.95);
-      background-color: #185735;
+      background-color: #2D4027;
     }
-
              .success-text {
       font-size: 32px;
       font-weight: 900;
