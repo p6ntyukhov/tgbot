@@ -883,15 +883,24 @@
       transition: opacity 0.28s ease;
     }
 
-    .ql-verse-zone {
+  .ql-verse-zone {
       display: flex;
       flex-direction: column;
       gap: 10px;
       padding: 6px 0 20px;
       position: relative;
       z-index: 20;
-      transform-origin: center center;
-      will-change: transform;
+    }
+
+    .ql-verse-zone.is-floating {
+      position: fixed;
+      z-index: 30;
+      margin: 0;
+      transition:
+        top 0.52s cubic-bezier(0.25, 0.1, 0.25, 1),
+        left 0.52s cubic-bezier(0.25, 0.1, 0.25, 1),
+        width 0.52s cubic-bezier(0.25, 0.1, 0.25, 1),
+        padding 0.52s cubic-bezier(0.25, 0.1, 0.25, 1);
     }
 
     .ql-label {
@@ -900,7 +909,7 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: #9C8E82;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.25s ease;
     }
 
     .ql-verse {
@@ -911,6 +920,10 @@
       color: #F3ECE1;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
       cursor: pointer;
+      transition:
+        font-size 0.52s cubic-bezier(0.25, 0.1, 0.25, 1),
+        line-height 0.52s cubic-bezier(0.25, 0.1, 0.25, 1),
+        color 0.35s ease;
     }
 
     .ql-verse-foot {
@@ -928,6 +941,7 @@
       letter-spacing: 0.02em;
       color: #C8A27A;
       text-align: right;
+      transition: font-size 0.52s cubic-bezier(0.25, 0.1, 0.25, 1), color 0.35s ease;
     }
 
     #view-daily.focus-mode .ql-header,
@@ -939,24 +953,8 @@
       pointer-events: none;
     }
 
-        #view-daily.focus-mode .ql-verse-zone {
-      padding-left: 12px;
-      padding-right: 12px;
-    }
-
-    .ql-verse {
-      font-family: 'Lora', Georgia, 'Times New Roman', serif;
-      font-size: 18.5px;
-      font-weight: 400;
-      line-height: 1.48;
-      color: #F3ECE1;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
-      cursor: pointer;
-      transition: font-size 0.38s cubic-bezier(0.22, 1, 0.36, 1), line-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
-    }
-
     #view-daily.focus-mode .ql-verse {
-      font-size: 21.5px;
+      font-size: 21px;
       line-height: 1.56;
       color: #FFFFFF;
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
@@ -965,7 +963,6 @@
     #view-daily.focus-mode .ql-ref {
       font-size: 18px;
       color: #F0D9BE;
-      margin-top: 10px;
     }
 
     .ql-focus-backdrop,
@@ -1194,7 +1191,7 @@
       padding: 40px 16px;
     }
 
-    .saved-item-card {
+      .saved-item-card {
       background-color: rgba(24, 18, 14, 0.56);
       backdrop-filter: blur(22px) saturate(135%);
       -webkit-backdrop-filter: blur(22px) saturate(135%);
@@ -1204,18 +1201,29 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      will-change: transform;
+      transition: opacity 0.28s ease;
+    }
+
+    .saved-item-card.is-floating {
+      position: fixed;
+      z-index: 30;
+      margin: 0;
+      transition:
+        top 0.52s cubic-bezier(0.25, 0.1, 0.25, 1),
+        left 0.52s cubic-bezier(0.25, 0.1, 0.25, 1),
+        width 0.52s cubic-bezier(0.25, 0.1, 0.25, 1),
+        padding 0.52s cubic-bezier(0.25, 0.1, 0.25, 1),
+        background-color 0.38s ease,
+        border-color 0.38s ease;
     }
 
     .saved-item-card.is-focused {
-      position: relative;
-      z-index: 25;
-      background: transparent;
+      background-color: rgba(24, 18, 14, 0);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
-      border-color: transparent;
+      border-color: rgba(243, 234, 216, 0);
       box-shadow: none;
-      padding: 6px 10px;
+      padding: 6px 12px;
     }
 
     .saved-item-card.is-focused .saved-item-foot {
@@ -1223,17 +1231,20 @@
       pointer-events: none;
     }
 
-        .saved-item-text {
+    .saved-item-text {
       font-family: 'Lora', Georgia, 'Times New Roman', serif;
-      font-size: 15.5px;
+      font-size: 16px;
       line-height: 1.56;
       color: #F3ECE1;
       cursor: pointer;
-      transition: font-size 0.38s cubic-bezier(0.22, 1, 0.36, 1), line-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+      transition:
+        font-size 0.52s cubic-bezier(0.25, 0.1, 0.25, 1),
+        line-height 0.52s cubic-bezier(0.25, 0.1, 0.25, 1),
+        color 0.35s ease;
     }
 
     .saved-item-card.is-focused .saved-item-text {
-      font-size: 21.5px;
+      font-size: 21px;
       line-height: 1.56;
       color: #FFFFFF;
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
@@ -3037,25 +3048,79 @@
       renderDailyProgress();
     }
 
-          function animateFlipFocus(el, applyStateFn) {
-      el.style.transition = 'none';
-      el.style.transform = 'translate3d(0, 0, 0) scale(1)';
-      const first = el.getBoundingClientRect();
+                     let activePlaceholder = null;
+    let floatingReturnTimer = null;
 
-      applyStateFn();
+    function openFloatingFocus(viewEl, el, focusClass) {
+      clearTimeout(floatingReturnTimer);
 
-      const last = el.getBoundingClientRect();
-      const dx = first.left - last.left;
-      const dy = first.top - last.top;
-      const sx = last.width > 0 ? (first.width / last.width) : 1;
-      const sy = last.height > 0 ? (first.height / last.height) : 1;
+      const rect = el.getBoundingClientRect();
+      const ph = document.createElement('div');
+      ph.style.width = rect.width + 'px';
+      ph.style.height = rect.height + 'px';
+      ph.style.flexShrink = '0';
+      ph.style.pointerEvents = 'none';
+      el.parentNode.insertBefore(ph, el);
+      activePlaceholder = ph;
 
-      el.style.transformOrigin = '0 0';
-      el.style.transform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(' + sx + ', ' + sy + ')';
+      el.style.top = rect.top + 'px';
+      el.style.left = rect.left + 'px';
+      el.style.width = rect.width + 'px';
+      el.classList.add('is-floating');
       void el.offsetWidth;
 
-      el.style.transition = 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)';
-      el.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      requestAnimationFrame(() => {
+        viewEl.classList.add('focus-mode');
+        if (focusClass) el.classList.add(focusClass);
+
+        const sideMargin = 32;
+        const targetWidth = window.innerWidth - sideMargin * 2;
+        el.style.left = sideMargin + 'px';
+        el.style.width = targetWidth + 'px';
+
+        const estimatedH = rect.height * 1.18;
+        const targetTop = Math.max(84, Math.round((window.innerHeight * 0.45) - (estimatedH / 2)));
+        el.style.top = targetTop + 'px';
+      });
+    }
+
+    function closeFloatingFocus(viewEl, el, focusClass, instant) {
+      clearTimeout(floatingReturnTimer);
+      viewEl.classList.remove('focus-mode');
+      if (focusClass) el.classList.remove(focusClass);
+
+      if (!activePlaceholder) {
+        el.classList.remove('is-floating');
+        el.style.top = '';
+        el.style.left = '';
+        el.style.width = '';
+        return;
+      }
+
+      const ph = activePlaceholder;
+      if (instant) {
+        el.classList.remove('is-floating');
+        el.style.top = '';
+        el.style.left = '';
+        el.style.width = '';
+        ph.remove();
+        activePlaceholder = null;
+        return;
+      }
+
+      const rect = ph.getBoundingClientRect();
+      el.style.top = rect.top + 'px';
+      el.style.left = rect.left + 'px';
+      el.style.width = rect.width + 'px';
+
+      floatingReturnTimer = setTimeout(() => {
+        el.classList.remove('is-floating');
+        el.style.top = '';
+        el.style.left = '';
+        el.style.width = '';
+        if (ph.parentNode) ph.remove();
+        if (activePlaceholder === ph) activePlaceholder = null;
+      }, 530);
     }
 
     function toggleVerseFocus(forceState) {
@@ -3063,25 +3128,16 @@
       const zone = document.getElementById('ql-verse-zone');
       if (!view || !zone) return;
 
-      const willEnable = typeof forceState === 'boolean'
-        ? forceState
-        : !view.classList.contains('focus-mode');
+      const isFocused = view.classList.contains('focus-mode');
+      const willEnable = typeof forceState === 'boolean' ? forceState : !isFocused;
+      if (willEnable === isFocused) return;
 
-      if (willEnable === view.classList.contains('focus-mode')) return;
       haptic('select');
-
-      animateFlipFocus(zone, () => {
-        if (willEnable) {
-          view.classList.add('focus-mode');
-          zone.style.marginTop = '0px';
-          const rect = zone.getBoundingClientRect();
-          const centerOffset = (window.innerHeight * 0.44) - (rect.top + rect.height / 2);
-          zone.style.marginTop = Math.round(centerOffset) + 'px';
-        } else {
-          view.classList.remove('focus-mode');
-          zone.style.marginTop = '0px';
-        }
-      });
+      if (willEnable) {
+        openFloatingFocus(view, zone, null);
+      } else {
+        closeFloatingFocus(view, zone, null, forceState === false && !view.classList.contains('active'));
+      }
     }
             function getSavedAdvices() {
       try {
@@ -3181,7 +3237,7 @@
       shareTextViaTelegram(getFullVerseText());
     }
 
-          function toggleSavedCardFocus(cardEl) {
+                  function toggleSavedCardFocus(cardEl) {
       const view = document.getElementById('view-saved');
       if (!view) return;
 
@@ -3192,28 +3248,16 @@
       haptic('select');
 
       if (prevFocused && !target) {
-        animateFlipFocus(prevFocused, () => {
-          prevFocused.classList.remove('is-focused');
-          prevFocused.style.marginTop = '0px';
-          view.classList.remove('focus-mode');
-        });
+        closeFloatingFocus(view, prevFocused, 'is-focused', !view.classList.contains('active'));
         return;
       }
 
       if (prevFocused) {
-        prevFocused.classList.remove('is-focused');
-        prevFocused.style.marginTop = '0px';
+        closeFloatingFocus(view, prevFocused, 'is-focused', true);
       }
 
       if (target) {
-        animateFlipFocus(target, () => {
-          view.classList.add('focus-mode');
-          target.classList.add('is-focused');
-          target.style.marginTop = '0px';
-          const rect = target.getBoundingClientRect();
-          const centerOffset = (window.innerHeight * 0.44) - (rect.top + rect.height / 2);
-          target.style.marginTop = Math.round(centerOffset) + 'px';
-        });
+        openFloatingFocus(view, target, 'is-focused');
       }
     }
 
@@ -3222,8 +3266,7 @@
       const savedView = document.getElementById('view-saved');
       const prevFocused = savedView ? savedView.querySelector('.saved-item-card.is-focused') : null;
       if (prevFocused) {
-        prevFocused.classList.remove('is-focused');
-        prevFocused.style.marginTop = '0px';
+        closeFloatingFocus(savedView, prevFocused, 'is-focused', true);
       }
       if (savedView) savedView.classList.remove('focus-mode');
 
