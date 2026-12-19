@@ -3307,7 +3307,7 @@
       }, 3000);
     }
 
-        // --- 2. Эффект гладкой струны-пружины для графика молитвы ---
+           // --- 2. Идеально гладкая струна-пружина для графика молитвы ---
     (function setupPrayerStringPhysics() {
       const svgEl = document.getElementById('stat-prayer-svg');
       if (!svgEl) return;
@@ -3315,11 +3315,30 @@
       let isPulling = false;
       let pullX = 140;
       let pullY = 0;
+      let grabStartY = 0;
       let velY = 0;
       let animFrame = null;
       let baseLineD = '';
       let baseAreaD = '';
       let basePts = [];
+      let baseCurveSample = [];
+
+      function getBaseYAtX(x) {
+        if (baseCurveSample.length === 0) return 60;
+        if (x <= baseCurveSample[0].x) return baseCurveSample[0].y;
+        if (x >= baseCurveSample[baseCurveSample.length - 1].x) {
+          return baseCurveSample[baseCurveSample.length - 1].y;
+        }
+        for (let i = 0; i < baseCurveSample.length - 1; i++) {
+          const p0 = baseCurveSample[i];
+          const p1 = baseCurveSample[i + 1];
+          if (x >= p0.x && x <= p1.x) {
+            const t = (x - p0.x) / (p1.x - p0.x);
+            return p0.y + (p1.y - p0.y) * t;
+          }
+        }
+        return 60;
+      }
 
       const origRenderStats = renderStatsView;
       renderStatsView = function() {
@@ -3328,7 +3347,18 @@
         if (paths.length >= 2) {
           baseAreaD = paths[0].getAttribute('d');
           baseLineD = paths[1].getAttribute('d');
+
+          // Снимаем точные координаты исходной кривой Безье (140 точек), чтобы не было ни малейшей «лесенки»
+          const linePath = paths[1];
+          const totalLen = linePath.getTotalLength();
+          baseCurveSample = [];
+          const samples = 140;
+          for (let i = 0; i <= samples; i++) {
+            const pt = linePath.getPointAtLength((totalLen * i) / samples);
+            baseCurveSample.push({ x: pt.x, y: pt.y });
+          }
         }
+
         basePts = [];
         svgEl.querySelectorAll('circle').forEach(c => {
           basePts.push({
@@ -3354,24 +3384,11 @@
         return { x: Math.max(0, Math.min(280, x)), y };
       }
 
-      // Строит идеально плавную линию Безье через массив точек
-      function buildSmoothBezier(points) {
-        if (points.length === 0) return '';
-        let d = 'M ' + points[0].x.toFixed(2) + ' ' + points[0].y.toFixed(2);
-        for (let i = 0; i < points.length - 1; i++) {
-          const p0 = points[i];
-          const p1 = points[i + 1];
-          const midX = (p0.x + p1.x) / 2;
-          d += ' C ' + midX.toFixed(2) + ' ' + p0.y.toFixed(2) + ', ' + midX.toFixed(2) + ' ' + p1.y.toFixed(2) + ', ' + p1.x.toFixed(2) + ' ' + p1.y.toFixed(2);
-        }
-        return d;
-      }
-
       function deformCurve(targetX, offsetY) {
         const paths = svgEl.querySelectorAll('path');
-        if (paths.length < 2 || !baseLineD) return;
+        if (paths.length < 2 || !baseLineD || baseCurveSample.length === 0) return;
 
-        // Если пружина вернулась в покой — ставим строго исходные пути без искажений
+        // В состоянии покоя возвращаем строго исходные пути
         if (offsetY === 0) {
           paths[0].setAttribute('d', baseAreaD);
           paths[1].setAttribute('d', baseLineD);
@@ -3381,61 +3398,41 @@
           return;
         }
 
-        const circles = basePts.filter(p => !p.isText);
-        if (circles.length === 0) return;
-
-        // Строим сетку из 15 опорных точек и сглаживаем их сплайнами Безье
-        const steps = 14;
+        // Одна гладкая гауссова дуга по 90 точкам — никаких волн и изломов
+        const steps = 90;
         const topPts = [];
         const bottomPts = [];
 
         for (let i = 0; i <= steps; i++) {
           const x = (280 / steps) * i;
-          let baseY = circles[0].cy;
-
-          if (x <= circles[0].cx) {
-            baseY = circles[0].cy;
-          } else if (x >= circles[circles.length - 1].cx) {
-            baseY = circles[circles.length - 1].cy;
-          } else {
-            for (let j = 0; j < circles.length - 1; j++) {
-              if (x >= circles[j].cx && x <= circles[j + 1].cx) {
-                const t = (x - circles[j].cx) / (circles[j + 1].cx - circles[j].cx);
-                const smoothT = t * t * (3 - 2 * t);
-                baseY = circles[j].cy + (circles[j + 1].cy - circles[j].cy) * smoothT;
-                break;
-              }
-            }
-          }
+          const baseY = getBaseYAtX(x);
 
           const dist = Math.abs(x - targetX);
-          const influence = Math.exp(-(dist * dist) / (2 * 62 * 62));
+          const influence = Math.exp(-(dist * dist) / (2 * 56 * 56));
           const shift = offsetY * influence;
 
           topPts.push({ x, y: baseY + shift });
-          // Нижний край подсветки повторяет изгиб струны, а на нулевых участках остаётся нулевой высоты
           bottomPts.push({ x, y: Math.max(60, baseY) + shift });
         }
 
-        const newLine = buildSmoothBezier(topPts);
-
-        // Замыкаем заливку строго вдоль изогнутого нижнего контура (без прямоугольного блока снизу)
-        const reversedBottom = [...bottomPts].reverse();
-        let bottomCurve = ' L ' + reversedBottom[0].x.toFixed(2) + ' ' + reversedBottom[0].y.toFixed(2);
-        for (let i = 0; i < reversedBottom.length - 1; i++) {
-          const p0 = reversedBottom[i];
-          const p1 = reversedBottom[i + 1];
-          const midX = (p0.x + p1.x) / 2;
-          bottomCurve += ' C ' + midX.toFixed(2) + ' ' + p0.y.toFixed(2) + ', ' + midX.toFixed(2) + ' ' + p1.y.toFixed(2) + ', ' + p1.x.toFixed(2) + ' ' + p1.y.toFixed(2);
+        let newLine = 'M ' + topPts[0].x.toFixed(2) + ' ' + topPts[0].y.toFixed(2);
+        for (let i = 1; i < topPts.length; i++) {
+          newLine += ' L ' + topPts[i].x.toFixed(2) + ' ' + topPts[i].y.toFixed(2);
         }
 
-        paths[0].setAttribute('d', newLine + bottomCurve + ' Z');
+        let newArea = newLine;
+        for (let i = bottomPts.length - 1; i >= 0; i--) {
+          newArea += ' L ' + bottomPts[i].x.toFixed(2) + ' ' + bottomPts[i].y.toFixed(2);
+        }
+        newArea += ' Z';
+
+        paths[0].setAttribute('d', newArea);
         paths[1].setAttribute('d', newLine);
 
-        // Двигаем кружки и цифры вместе с кривой
+        // Смещаем точки дней и цифры ровно на ту же величину
         for (const item of basePts) {
           const dist = Math.abs(item.cx - targetX);
-          const influence = Math.exp(-(dist * dist) / (2 * 62 * 62));
+          const influence = Math.exp(-(dist * dist) / (2 * 56 * 56));
           const attr = item.isText ? 'y' : 'cy';
           item.el.setAttribute(attr, (item.cy + offsetY * influence).toFixed(2));
         }
@@ -3443,8 +3440,8 @@
 
       function springBackLoop() {
         if (isPulling) return;
-        const stiffness = 0.22;
-        const damping = 0.76;
+        const stiffness = 0.24;
+        const damping = 0.75;
         const force = -stiffness * pullY;
         velY = (velY + force) * damping;
         pullY += velY;
@@ -3466,17 +3463,17 @@
         svgEl.setPointerCapture(e.pointerId);
         const pos = getSvgCoords(e.clientX, e.clientY);
         pullX = pos.x;
-        pullY = Math.max(-45, pos.y - 34);
+        // Запоминаем точку касания: в момент нажатия график остаётся на месте и не подскакивает
+        grabStartY = pos.y - pullY;
         velY = 0;
         haptic('select');
-        deformCurve(pullX, pullY);
       });
 
       svgEl.addEventListener('pointermove', (e) => {
         if (!isPulling) return;
         const pos = getSvgCoords(e.clientX, e.clientY);
         pullX = pos.x;
-        pullY = Math.max(-55, Math.min(220, pos.y - 34));
+        pullY = Math.max(-55, Math.min(220, pos.y - grabStartY));
         deformCurve(pullX, pullY);
       });
 
