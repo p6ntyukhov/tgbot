@@ -449,14 +449,13 @@
     }
 
 
-      @keyframes viewSlideIn {
-      0% { opacity: 0; transform: translateX(22px); }
-      100% { opacity: 1; transform: translateX(0); }
+           @keyframes viewSlideBack {
+      0% { opacity: 0; transform: translateX(-18px); }
+      100% { opacity: 1; transform: none; }
     }
 
-    @keyframes viewSlideBack {
-      0% { opacity: 0; transform: translateX(-18px); }
-      100% { opacity: 1; transform: translateX(0); }
+    .main-view.animate-back {
+      animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .main-view.animate-back {
@@ -2348,10 +2347,11 @@
       const subviews = document.querySelectorAll('.subview');
       for (const sv of subviews) sv.classList.remove('active');
 
-      const mainView = document.getElementById('main-view');
+           const mainView = document.getElementById('main-view');
       mainView.classList.remove('hidden', 'animate-back');
       void mainView.offsetWidth;
       mainView.classList.add('animate-back');
+      setTimeout(() => mainView.classList.remove('animate-back'), 300);
       window.scrollTo(0, 0);
 
       if (tg && tg.BackButton) tg.BackButton.hide();
