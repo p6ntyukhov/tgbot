@@ -841,11 +841,11 @@
       pointer-events: none;
     }
 
-    .daily-bg-blur,
+       .daily-bg-blur,
     .saved-bg-blur {
       position: fixed;
       inset: -16px;
-      background: linear-gradient(180deg, rgba(20, 15, 12, 0.56) 0%, rgba(20, 15, 12, 0.48) 100%), url('./daily_bg.jpg') center/cover no-repeat;
+      background: linear-gradient(180deg, rgba(20, 15, 12, 0.42) 0%, rgba(20, 15, 12, 0.34) 100%), url('./daily_bg.jpg') center/cover no-repeat;
       filter: blur(11px);
       opacity: 0;
       will-change: opacity;
@@ -939,21 +939,32 @@
       pointer-events: none;
     }
 
-    #view-daily.focus-mode .ql-verse-zone {
-      padding-left: 10px;
-      padding-right: 10px;
+        #view-daily.focus-mode .ql-verse-zone {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    .ql-verse {
+      font-family: 'Lora', Georgia, 'Times New Roman', serif;
+      font-size: 18.5px;
+      font-weight: 400;
+      line-height: 1.48;
+      color: #F3ECE1;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+      transition: font-size 0.38s cubic-bezier(0.22, 1, 0.36, 1), line-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
     }
 
     #view-daily.focus-mode .ql-verse {
-      font-size: 21px;
+      font-size: 21.5px;
       line-height: 1.56;
-      color: #FFFBF5;
-      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+      color: #FFFFFF;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
     }
 
     #view-daily.focus-mode .ql-ref {
       font-size: 18px;
-      color: #E6CFAF;
+      color: #F0D9BE;
       margin-top: 10px;
     }
 
@@ -961,7 +972,7 @@
     .saved-focus-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(14, 10, 8, 0.18);
+      background: transparent;
       opacity: 0;
       pointer-events: none;
       z-index: 15;
@@ -970,20 +981,6 @@
 
     #view-daily.focus-mode .ql-focus-backdrop,
     #view-saved.focus-mode .saved-focus-backdrop {
-      opacity: 1;
-      pointer-events: auto;
-    }
-          .ql-focus-backdrop {
-      position: absolute;
-      inset: 0;
-      background-color: rgba(14, 10, 8, 0.25);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 15;
-      transition: opacity 0.45s ease;
-    }
-
-    #view-daily.focus-mode .ql-focus-backdrop {
       opacity: 1;
       pointer-events: auto;
     }
@@ -1226,19 +1223,20 @@
       pointer-events: none;
     }
 
-    .saved-item-text {
+        .saved-item-text {
       font-family: 'Lora', Georgia, 'Times New Roman', serif;
       font-size: 15.5px;
       line-height: 1.56;
       color: #F3ECE1;
       cursor: pointer;
+      transition: font-size 0.38s cubic-bezier(0.22, 1, 0.36, 1), line-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
     }
 
     .saved-item-card.is-focused .saved-item-text {
-      font-size: 21px;
+      font-size: 21.5px;
       line-height: 1.56;
-      color: #FFFBF5;
-      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+      color: #FFFFFF;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
     }
 
     .saved-item-ref-focus {
@@ -1247,9 +1245,9 @@
       font-size: 18px;
       font-weight: 600;
       letter-spacing: 0.02em;
-      color: #E6CFAF;
+      color: #F0D9BE;
       text-align: right;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .saved-item-card.is-focused .saved-item-ref-focus {
