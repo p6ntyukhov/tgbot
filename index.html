@@ -831,9 +831,9 @@
       overflow: hidden;
     }
 
-    .daily-bg-photo,
+     .daily-bg-photo,
     .saved-bg-photo {
-      position: absolute;
+      position: fixed;
       inset: 0;
       background: linear-gradient(180deg, rgba(20, 15, 12, 0.72) 0%, rgba(20, 15, 12, 0.42) 55%, rgba(20, 15, 12, 0.65) 100%), url('./daily_bg.jpg') center/cover no-repeat;
       transform: scale(1.03);
@@ -841,18 +841,17 @@
       pointer-events: none;
     }
 
-    /* Предзагруженный размытый слой — убирает тормоза на всех устройствах */
     .daily-bg-blur,
     .saved-bg-blur {
-      position: absolute;
+      position: fixed;
       inset: -16px;
-      background: linear-gradient(180deg, rgba(16, 12, 10, 0.78) 0%, rgba(16, 12, 10, 0.65) 100%), url('./daily_bg.jpg') center/cover no-repeat;
-      filter: blur(12px);
+      background: linear-gradient(180deg, rgba(20, 15, 12, 0.56) 0%, rgba(20, 15, 12, 0.48) 100%), url('./daily_bg.jpg') center/cover no-repeat;
+      filter: blur(11px);
       opacity: 0;
       will-change: opacity;
       z-index: 2;
       pointer-events: none;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.36s ease;
     }
 
     #view-daily.focus-mode .daily-bg-blur,
@@ -873,7 +872,7 @@
     #view-daily.active {
       display: flex;
     }
-    
+
     .ql-top-group {
       display: flex;
       flex-direction: column;
@@ -881,7 +880,7 @@
 
     .ql-header {
       margin-bottom: 18px;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.28s ease;
     }
 
     .ql-verse-zone {
@@ -893,7 +892,6 @@
       z-index: 20;
       transform-origin: center center;
       will-change: transform;
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .ql-label {
@@ -902,7 +900,7 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: #9C8E82;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.22s ease;
     }
 
     .ql-verse {
@@ -921,7 +919,6 @@
       justify-content: space-between;
       gap: 12px;
       margin-top: 4px;
-      transition: opacity 0.25s ease;
     }
 
     .ql-ref {
@@ -933,7 +930,6 @@
       text-align: right;
     }
 
-    /* Focus Mode без перерисовки размера шрифта */
     #view-daily.focus-mode .ql-header,
     #view-daily.focus-mode .ql-advice-card,
     #view-daily.focus-mode .ql-bottom-dock,
@@ -943,11 +939,29 @@
       pointer-events: none;
     }
 
+    #view-daily.focus-mode .ql-verse-zone {
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+
+    #view-daily.focus-mode .ql-verse {
+      font-size: 21px;
+      line-height: 1.56;
+      color: #FFFBF5;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+    }
+
+    #view-daily.focus-mode .ql-ref {
+      font-size: 18px;
+      color: #E6CFAF;
+      margin-top: 10px;
+    }
+
     .ql-focus-backdrop,
     .saved-focus-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(14, 10, 8, 0.25);
+      background-color: rgba(14, 10, 8, 0.18);
       opacity: 0;
       pointer-events: none;
       z-index: 15;
@@ -959,7 +973,6 @@
       opacity: 1;
       pointer-events: auto;
     }
-
           .ql-focus-backdrop {
       position: absolute;
       inset: 0;
@@ -1134,7 +1147,7 @@
       align-items: center;
       justify-content: center;
     }
-         /* Экран Сохранённое */
+          /* Экран Сохранённое */
     #view-saved {
       background-color: #140F0C;
       margin-top: calc(-1 * var(--app-top-offset, 86px));
@@ -1142,17 +1155,33 @@
       margin-left: calc(-18px - var(--tg-safe-area-inset-left, 0px));
       margin-right: calc(-18px - var(--tg-safe-area-inset-right, 0px));
       padding-top: calc(var(--app-top-offset, 86px) + 2px);
-      padding-bottom: calc(28px + var(--tg-safe-area-inset-bottom, 0px));
+      padding-bottom: 0;
       padding-left: 20px;
       padding-right: 20px;
-      min-height: 100vh;
+      height: var(--tg-viewport-stable-height, 100vh);
+      max-height: var(--tg-viewport-stable-height, 100vh);
       position: relative;
-      overflow-x: hidden;
+      overflow: hidden;
+    }
+
+    #saved-list-container {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 4px;
+      padding-bottom: calc(36px + var(--tg-safe-area-inset-bottom, 0px));
+    }
+
+    #view-saved.focus-mode #saved-list-container {
+      overflow: visible;
     }
 
     #view-saved .sub-header,
     #view-saved .saved-item-card {
-      transition: opacity 0.3s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.28s ease;
     }
 
     #view-saved.focus-mode .sub-header,
@@ -1184,9 +1213,12 @@
     .saved-item-card.is-focused {
       position: relative;
       z-index: 25;
-      background-color: rgba(24, 18, 14, 0.78);
-      border-color: rgba(212, 168, 118, 0.35);
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-color: transparent;
+      box-shadow: none;
+      padding: 6px 10px;
     }
 
     .saved-item-card.is-focused .saved-item-foot {
@@ -1198,8 +1230,30 @@
       font-family: 'Lora', Georgia, 'Times New Roman', serif;
       font-size: 15.5px;
       line-height: 1.56;
-      color: var(--cream-main);
+      color: #F3ECE1;
       cursor: pointer;
+    }
+
+    .saved-item-card.is-focused .saved-item-text {
+      font-size: 21px;
+      line-height: 1.56;
+      color: #FFFBF5;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+    }
+
+    .saved-item-ref-focus {
+      display: none;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #E6CFAF;
+      text-align: right;
+      margin-top: 8px;
+    }
+
+    .saved-item-card.is-focused .saved-item-ref-focus {
+      display: block;
     }
 
     .saved-item-foot {
@@ -1210,7 +1264,7 @@
       border-top: 1px solid rgba(243, 234, 216, 0.1);
       font-size: 12px;
       color: var(--cream-muted);
-      transition: opacity 0.25s ease;
+      transition: opacity 0.22s ease;
     }
 
     .saved-date-group {
@@ -2985,7 +3039,28 @@
       renderDailyProgress();
     }
 
-       function toggleVerseFocus(forceState) {
+          function animateFlipFocus(el, applyStateFn) {
+      el.style.transition = 'none';
+      el.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      const first = el.getBoundingClientRect();
+
+      applyStateFn();
+
+      const last = el.getBoundingClientRect();
+      const dx = first.left - last.left;
+      const dy = first.top - last.top;
+      const sx = last.width > 0 ? (first.width / last.width) : 1;
+      const sy = last.height > 0 ? (first.height / last.height) : 1;
+
+      el.style.transformOrigin = '0 0';
+      el.style.transform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(' + sx + ', ' + sy + ')';
+      void el.offsetWidth;
+
+      el.style.transition = 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)';
+      el.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    }
+
+    function toggleVerseFocus(forceState) {
       const view = document.getElementById('view-daily');
       const zone = document.getElementById('ql-verse-zone');
       if (!view || !zone) return;
@@ -2994,18 +3069,21 @@
         ? forceState
         : !view.classList.contains('focus-mode');
 
+      if (willEnable === view.classList.contains('focus-mode')) return;
       haptic('select');
 
-      if (willEnable) {
-        zone.style.transform = 'translate3d(0, 0, 0) scale(1)';
-        const rect = zone.getBoundingClientRect();
-        const centerOffset = (window.innerHeight * 0.42) - (rect.top + rect.height / 2);
-        zone.style.transform = 'translate3d(0, ' + Math.round(centerOffset) + 'px, 0) scale(1.08)';
-        view.classList.add('focus-mode');
-      } else {
-        zone.style.transform = 'translate3d(0, 0, 0) scale(1)';
-        view.classList.remove('focus-mode');
-      }
+      animateFlipFocus(zone, () => {
+        if (willEnable) {
+          view.classList.add('focus-mode');
+          zone.style.marginTop = '0px';
+          const rect = zone.getBoundingClientRect();
+          const centerOffset = (window.innerHeight * 0.44) - (rect.top + rect.height / 2);
+          zone.style.marginTop = Math.round(centerOffset) + 'px';
+        } else {
+          view.classList.remove('focus-mode');
+          zone.style.marginTop = '0px';
+        }
+      });
     }
             function getSavedAdvices() {
       try {
@@ -3105,37 +3183,54 @@
       shareTextViaTelegram(getFullVerseText());
     }
 
-       function toggleSavedCardFocus(cardEl) {
+          function toggleSavedCardFocus(cardEl) {
       const view = document.getElementById('view-saved');
       if (!view) return;
 
       const prevFocused = view.querySelector('.saved-item-card.is-focused');
-      if (prevFocused) {
-        prevFocused.style.transform = 'translate3d(0, 0, 0) scale(1)';
-        prevFocused.classList.remove('is-focused');
-      }
+      const target = (!cardEl || prevFocused === cardEl) ? null : cardEl;
 
-      if (!cardEl || prevFocused === cardEl) {
-        view.classList.remove('focus-mode');
-        if (cardEl) haptic('select');
+      if (!prevFocused && !target) return;
+      haptic('select');
+
+      if (prevFocused && !target) {
+        animateFlipFocus(prevFocused, () => {
+          prevFocused.classList.remove('is-focused');
+          prevFocused.style.marginTop = '0px';
+          view.classList.remove('focus-mode');
+        });
         return;
       }
 
-      haptic('select');
-      cardEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
-      const rect = cardEl.getBoundingClientRect();
-      const centerOffset = (window.innerHeight * 0.44) - (rect.top + rect.height / 2);
-      cardEl.classList.add('is-focused');
-      cardEl.style.transform = 'translate3d(0, ' + Math.round(centerOffset) + 'px, 0) scale(1.05)';
-      view.classList.add('focus-mode');
+      if (prevFocused) {
+        prevFocused.classList.remove('is-focused');
+        prevFocused.style.marginTop = '0px';
+      }
+
+      if (target) {
+        animateFlipFocus(target, () => {
+          view.classList.add('focus-mode');
+          target.classList.add('is-focused');
+          target.style.marginTop = '0px';
+          const rect = target.getBoundingClientRect();
+          const centerOffset = (window.innerHeight * 0.44) - (rect.top + rect.height / 2);
+          target.style.marginTop = Math.round(centerOffset) + 'px';
+        });
+      }
     }
 
     function openSavedScreen() {
       haptic('select');
-      toggleSavedCardFocus(null);
+      const savedView = document.getElementById('view-saved');
+      const prevFocused = savedView ? savedView.querySelector('.saved-item-card.is-focused') : null;
+      if (prevFocused) {
+        prevFocused.classList.remove('is-focused');
+        prevFocused.style.marginTop = '0px';
+      }
+      if (savedView) savedView.classList.remove('focus-mode');
+
       const subviews = document.querySelectorAll('.subview');
       for (const sv of subviews) sv.classList.remove('active');
-      const savedView = document.getElementById('view-saved');
       savedView.classList.add('active');
       window.scrollTo(0, 0);
       if (tg && tg.BackButton) {
@@ -3164,13 +3259,26 @@
         const item = list.at(i);
         if (!item || !item.text) continue;
 
+        let verseBody = item.text;
+        let verseRef = '';
+        const match = item.text.match(/^(.*)\s+\(([^()]+)\)$/);
+        if (match) {
+          verseBody = match[1];
+          verseRef = match[2];
+        }
+
         const card = document.createElement('div');
         card.className = 'saved-item-card';
 
         const textEl = document.createElement('div');
         textEl.className = 'saved-item-text';
-        textEl.textContent = item.text;
+        textEl.textContent = verseRef ? verseBody : item.text;
         textEl.onclick = function() { toggleSavedCardFocus(card); };
+
+        const refFocusEl = document.createElement('div');
+        refFocusEl.className = 'saved-item-ref-focus';
+        refFocusEl.textContent = verseRef;
+        refFocusEl.onclick = function() { toggleSavedCardFocus(card); };
 
         const footEl = document.createElement('div');
         footEl.className = 'saved-item-foot';
@@ -3210,6 +3318,7 @@
         footEl.appendChild(dateGroup);
         footEl.appendChild(delBtn);
         card.appendChild(textEl);
+        if (verseRef) card.appendChild(refFocusEl);
         card.appendChild(footEl);
         container.appendChild(card);
       }
