@@ -62,11 +62,10 @@
       animation: goldShimmer 6s linear infinite;
     }
 
-        .bg-photo {
+           .bg-photo {
       position: fixed;
       inset: 0;
       background: url('./fon.jpg?v=4') center/cover no-repeat;
-      filter: contrast(1.08) brightness(0.92);
       transform: scale(1.01);
       z-index: 0;
       pointer-events: none;
@@ -75,10 +74,7 @@
     .bg-tint {
       position: fixed;
       inset: 0;
-      background:
-        linear-gradient(180deg, rgba(20, 15, 12, 0.78) 0%, rgba(20, 15, 12, 0.38) 42%, rgba(20, 15, 12, 0.65) 100%),
-        radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-chocolate) 90%);
-      opacity: 0.85;
+      background: linear-gradient(180deg, rgba(20, 15, 12, 0.58) 0%, rgba(20, 15, 12, 0.18) 22%, rgba(20, 15, 12, 0) 40%);
       z-index: 0;
       pointer-events: none;
     }
@@ -87,11 +83,10 @@
       position: fixed;
       inset: 0;
       background-image: var(--grain-img);
-      opacity: 0.40;
+      opacity: 0.35;
       pointer-events: none;
       z-index: 0;
     }
-
 
        .screen-flash {
       position: fixed;
