@@ -3212,19 +3212,24 @@
         pLog[getTodayKey()] = 10;
       }
 
-      const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+            const dayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
       const daysData = [];
       let maxMins = 10;
 
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
+      const now = new Date();
+      const todayIdx = (now.getDay() + 6) % 7; // Пн = 0, ..., Вс = 6
+      const mondayDate = new Date(now);
+      mondayDate.setDate(now.getDate() - todayIdx);
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(mondayDate);
+        d.setDate(mondayDate.getDate() + i);
         const key = formatDateKey(d);
         const mins = Number(pLog[key]) || 0;
         if (mins > maxMins) maxMins = mins;
-        daysData.push({ label: dayNames[d.getDay()], mins: mins, isToday: i === 0 });
+        daysData.push({ label: dayNames[i], mins: mins, isToday: i === todayIdx });
       }
-
+        
       let totalMins = 0;
       for (const k in pLog) totalMins += Number(pLog[k]) || 0;
       document.getElementById('stat-prayer-num').textContent = totalMins;
@@ -3302,7 +3307,7 @@
       }, 3000);
     }
 
-    // --- 2. Эффект струны-пружины для графика молитвы ---
+        // --- 2. Эффект гладкой струны-пружины для графика молитвы ---
     (function setupPrayerStringPhysics() {
       const svgEl = document.getElementById('stat-prayer-svg');
       if (!svgEl) return;
@@ -3316,7 +3321,6 @@
       let baseAreaD = '';
       let basePts = [];
 
-      // Перехватываем отрисовку графика, чтобы запомнить его исходные координаты
       const origRenderStats = renderStatsView;
       renderStatsView = function() {
         origRenderStats();
@@ -3350,68 +3354,102 @@
         return { x: Math.max(0, Math.min(280, x)), y };
       }
 
+      // Строит идеально плавную линию Безье через массив точек
+      function buildSmoothBezier(points) {
+        if (points.length === 0) return '';
+        let d = 'M ' + points[0].x.toFixed(2) + ' ' + points[0].y.toFixed(2);
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[i];
+          const p1 = points[i + 1];
+          const midX = (p0.x + p1.x) / 2;
+          d += ' C ' + midX.toFixed(2) + ' ' + p0.y.toFixed(2) + ', ' + midX.toFixed(2) + ' ' + p1.y.toFixed(2) + ', ' + p1.x.toFixed(2) + ' ' + p1.y.toFixed(2);
+        }
+        return d;
+      }
+
       function deformCurve(targetX, offsetY) {
         const paths = svgEl.querySelectorAll('path');
         if (paths.length < 2 || !baseLineD) return;
 
-        // Разбиваем исходную кривую на точки и деформируем колоколом Гаусса вокруг пальца
-        const segments = 28;
-        const step = 280 / segments;
-        const pts = [];
+        // Если пружина вернулась в покой — ставим строго исходные пути без искажений
+        if (offsetY === 0) {
+          paths[0].setAttribute('d', baseAreaD);
+          paths[1].setAttribute('d', baseLineD);
+          for (const item of basePts) {
+            item.el.setAttribute(item.isText ? 'y' : 'cy', item.cy);
+          }
+          return;
+        }
 
-        for (let i = 0; i <= segments; i++) {
-          const x = i * step;
-          // Находим базовый Y через интерполяцию по кружкам дней
-          const circles = basePts.filter(p => !p.isText);
-          let baseY = 48;
-          if (circles.length > 0) {
-            if (x <= circles[0].cx) baseY = circles[0].cy;
-            else if (x >= circles[circles.length - 1].cx) baseY = circles[circles.length - 1].cy;
-            else {
-              for (let j = 0; j < circles.length - 1; j++) {
-                if (x >= circles[j].cx && x <= circles[j + 1].cx) {
-                  const t = (x - circles[j].cx) / (circles[j + 1].cx - circles[j].cx);
-                  const smoothT = t * t * (3 - 2 * t);
-                  baseY = circles[j].cy + (circles[j + 1].cy - circles[j].cy) * smoothT;
-                  break;
-                }
+        const circles = basePts.filter(p => !p.isText);
+        if (circles.length === 0) return;
+
+        // Строим сетку из 15 опорных точек и сглаживаем их сплайнами Безье
+        const steps = 14;
+        const topPts = [];
+        const bottomPts = [];
+
+        for (let i = 0; i <= steps; i++) {
+          const x = (280 / steps) * i;
+          let baseY = circles[0].cy;
+
+          if (x <= circles[0].cx) {
+            baseY = circles[0].cy;
+          } else if (x >= circles[circles.length - 1].cx) {
+            baseY = circles[circles.length - 1].cy;
+          } else {
+            for (let j = 0; j < circles.length - 1; j++) {
+              if (x >= circles[j].cx && x <= circles[j + 1].cx) {
+                const t = (x - circles[j].cx) / (circles[j + 1].cx - circles[j].cx);
+                const smoothT = t * t * (3 - 2 * t);
+                baseY = circles[j].cy + (circles[j + 1].cy - circles[j].cy) * smoothT;
+                break;
               }
             }
           }
 
           const dist = Math.abs(x - targetX);
-          const influence = Math.exp(-(dist * dist) / (2 * 65 * 65));
-          pts.push({ x, y: baseY + offsetY * influence });
+          const influence = Math.exp(-(dist * dist) / (2 * 62 * 62));
+          const shift = offsetY * influence;
+
+          topPts.push({ x, y: baseY + shift });
+          // Нижний край подсветки повторяет изгиб струны, а на нулевых участках остаётся нулевой высоты
+          bottomPts.push({ x, y: Math.max(60, baseY) + shift });
         }
 
-        let newLine = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
-        for (let i = 1; i < pts.length; i++) {
-          newLine += ' L ' + pts[i].x.toFixed(1) + ' ' + pts[i].y.toFixed(1);
-        }
-        const newArea = newLine + ' L ' + pts[pts.length - 1].x.toFixed(1) + ' 68 L ' + pts[0].x.toFixed(1) + ' 68 Z';
+        const newLine = buildSmoothBezier(topPts);
 
-        paths[0].setAttribute('d', newArea);
+        // Замыкаем заливку строго вдоль изогнутого нижнего контура (без прямоугольного блока снизу)
+        const reversedBottom = [...bottomPts].reverse();
+        let bottomCurve = ' L ' + reversedBottom[0].x.toFixed(2) + ' ' + reversedBottom[0].y.toFixed(2);
+        for (let i = 0; i < reversedBottom.length - 1; i++) {
+          const p0 = reversedBottom[i];
+          const p1 = reversedBottom[i + 1];
+          const midX = (p0.x + p1.x) / 2;
+          bottomCurve += ' C ' + midX.toFixed(2) + ' ' + p0.y.toFixed(2) + ', ' + midX.toFixed(2) + ' ' + p1.y.toFixed(2) + ', ' + p1.x.toFixed(2) + ' ' + p1.y.toFixed(2);
+        }
+
+        paths[0].setAttribute('d', newLine + bottomCurve + ' Z');
         paths[1].setAttribute('d', newLine);
 
-        // Смещаем кружки и цифры вместе со струной
+        // Двигаем кружки и цифры вместе с кривой
         for (const item of basePts) {
           const dist = Math.abs(item.cx - targetX);
-          const influence = Math.exp(-(dist * dist) / (2 * 65 * 65));
+          const influence = Math.exp(-(dist * dist) / (2 * 62 * 62));
           const attr = item.isText ? 'y' : 'cy';
-          item.el.setAttribute(attr, (item.cy + offsetY * influence).toFixed(1));
+          item.el.setAttribute(attr, (item.cy + offsetY * influence).toFixed(2));
         }
       }
 
       function springBackLoop() {
         if (isPulling) return;
-        // Физика затухающей пружины (Hooke's law)
         const stiffness = 0.22;
-        const damping = 0.78;
+        const damping = 0.76;
         const force = -stiffness * pullY;
         velY = (velY + force) * damping;
         pullY += velY;
 
-        if (Math.abs(pullY) < 0.2 && Math.abs(velY) < 0.2) {
+        if (Math.abs(pullY) < 0.15 && Math.abs(velY) < 0.15) {
           pullY = 0;
           velY = 0;
           deformCurve(pullX, 0);
@@ -3438,7 +3476,6 @@
         if (!isPulling) return;
         const pos = getSvgCoords(e.clientX, e.clientY);
         pullX = pos.x;
-        // Разрешаем вытягивать далеко вниз за рамки карточки
         pullY = Math.max(-55, Math.min(220, pos.y - 34));
         deformCurve(pullX, pullY);
       });
