@@ -1529,6 +1529,39 @@
     .stat-val.danger {
       color: #EB5757;
     }
+        /* Анимация огня при нажатии в Статистике */
+    .stats-flame-icon {
+      cursor: pointer;
+      transform-origin: 50% 85%;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+    }
+
+    .stats-flame-icon.ignited {
+      animation: flameRoar 0.35s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 14px rgba(255, 145, 0, 0.95)) drop-shadow(0 0 28px rgba(255, 70, 0, 0.7)) brightness(1.25);
+    }
+
+    @keyframes flameRoar {
+      0% { transform: scale(1.26) rotate(-3deg) translateY(-2px); }
+      100% { transform: scale(1.36) rotate(3deg) translateY(-4px); }
+    }
+
+    /* Разрешаем графику вытягиваться за границы карточки */
+    .prayer-hero-card,
+    .prayer-curve-wrap {
+      overflow: visible !important;
+      position: relative;
+      z-index: 10;
+    }
+
+    .prayer-curve-svg {
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .prayer-curve-svg:active {
+      cursor: grabbing;
+    }
   </style>
 </head>
 <body>
@@ -1702,9 +1735,9 @@
     <button class="ql-pray-main-btn" id="btn-start-prayer" onclick="startPrayerTimer()">
       <span id="prayer-luxe-title">НАЧАТЬ МОЛИТВУ</span>
     </button>
-    <button class="ql-saved-sq-btn" onclick="openSavedScreen()" aria-label="Сохранённое">
+      <button class="ql-saved-sq-btn" onclick="openSavedScreen()" aria-label="Сохранённое">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
       </svg>
       <span class="ql-saved-badge" id="ql-saved-badge">0</span>
     </button>
@@ -1808,7 +1841,7 @@
   <!-- 2. Текущая серия с огнём -->
   <div class="stats-streak-row">
     <div class="stats-flame-wrap">
-      <svg class="stats-flame-icon" viewBox="0 0 36 36" fill="none">
+      <svg class="stats-flame-icon" id="stats-flame-icon" onclick="igniteStatsFlame()" viewBox="0 0 36 36" fill="none">
         <defs>
           <linearGradient id="flameOuter" x1="18" y1="2" x2="18" y2="34" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#FF9E44"/>
@@ -2919,7 +2952,7 @@
       const prayerTitle = document.getElementById('prayer-luxe-title');
       if (btnPrayer) {
         btnPrayer.classList.toggle('completed', Boolean(prog.prayer));
-        if (prayerTitle) prayerTitle.textContent = prog.prayer ? 'МОЛИТВА ЗАВЕРШЕНА ✓' : 'НАЧАТЬ МОЛИТВУ';
+        if (prayerTitle) prayerTitle.textContent = prog.prayer ? 'МОЛИТВА ЗАВЕРШЕНА' : 'НАЧАТЬ МОЛИТВУ';
       }
     }
 
@@ -3253,6 +3286,173 @@
 
       svgEl.innerHTML = svgContent;
     }
+        // --- 1. Вспышка огня в статистике ---
+    let flameIgniteTimer = null;
+    function igniteStatsFlame() {
+      const flame = document.getElementById('stats-flame-icon');
+      if (!flame) return;
+      haptic('heavy');
+      flame.classList.remove('ignited');
+      void flame.offsetWidth;
+      flame.classList.add('ignited');
+
+      clearTimeout(flameIgniteTimer);
+      flameIgniteTimer = setTimeout(() => {
+        flame.classList.remove('ignited');
+      }, 3000);
+    }
+
+    // --- 2. Эффект струны-пружины для графика молитвы ---
+    (function setupPrayerStringPhysics() {
+      const svgEl = document.getElementById('stat-prayer-svg');
+      if (!svgEl) return;
+
+      let isPulling = false;
+      let pullX = 140;
+      let pullY = 0;
+      let velY = 0;
+      let animFrame = null;
+      let baseLineD = '';
+      let baseAreaD = '';
+      let basePts = [];
+
+      // Перехватываем отрисовку графика, чтобы запомнить его исходные координаты
+      const origRenderStats = renderStatsView;
+      renderStatsView = function() {
+        origRenderStats();
+        const paths = svgEl.querySelectorAll('path');
+        if (paths.length >= 2) {
+          baseAreaD = paths[0].getAttribute('d');
+          baseLineD = paths[1].getAttribute('d');
+        }
+        basePts = [];
+        svgEl.querySelectorAll('circle').forEach(c => {
+          basePts.push({
+            el: c,
+            cx: parseFloat(c.getAttribute('cx')),
+            cy: parseFloat(c.getAttribute('cy'))
+          });
+        });
+        svgEl.querySelectorAll('text').forEach(t => {
+          basePts.push({
+            el: t,
+            cx: parseFloat(t.getAttribute('x')),
+            cy: parseFloat(t.getAttribute('y')),
+            isText: true
+          });
+        });
+      };
+
+      function getSvgCoords(clientX, clientY) {
+        const rect = svgEl.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * 280;
+        const y = ((clientY - rect.top) / rect.height) * 68;
+        return { x: Math.max(0, Math.min(280, x)), y };
+      }
+
+      function deformCurve(targetX, offsetY) {
+        const paths = svgEl.querySelectorAll('path');
+        if (paths.length < 2 || !baseLineD) return;
+
+        // Разбиваем исходную кривую на точки и деформируем колоколом Гаусса вокруг пальца
+        const segments = 28;
+        const step = 280 / segments;
+        const pts = [];
+
+        for (let i = 0; i <= segments; i++) {
+          const x = i * step;
+          // Находим базовый Y через интерполяцию по кружкам дней
+          const circles = basePts.filter(p => !p.isText);
+          let baseY = 48;
+          if (circles.length > 0) {
+            if (x <= circles[0].cx) baseY = circles[0].cy;
+            else if (x >= circles[circles.length - 1].cx) baseY = circles[circles.length - 1].cy;
+            else {
+              for (let j = 0; j < circles.length - 1; j++) {
+                if (x >= circles[j].cx && x <= circles[j + 1].cx) {
+                  const t = (x - circles[j].cx) / (circles[j + 1].cx - circles[j].cx);
+                  const smoothT = t * t * (3 - 2 * t);
+                  baseY = circles[j].cy + (circles[j + 1].cy - circles[j].cy) * smoothT;
+                  break;
+                }
+              }
+            }
+          }
+
+          const dist = Math.abs(x - targetX);
+          const influence = Math.exp(-(dist * dist) / (2 * 65 * 65));
+          pts.push({ x, y: baseY + offsetY * influence });
+        }
+
+        let newLine = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+        for (let i = 1; i < pts.length; i++) {
+          newLine += ' L ' + pts[i].x.toFixed(1) + ' ' + pts[i].y.toFixed(1);
+        }
+        const newArea = newLine + ' L ' + pts[pts.length - 1].x.toFixed(1) + ' 68 L ' + pts[0].x.toFixed(1) + ' 68 Z';
+
+        paths[0].setAttribute('d', newArea);
+        paths[1].setAttribute('d', newLine);
+
+        // Смещаем кружки и цифры вместе со струной
+        for (const item of basePts) {
+          const dist = Math.abs(item.cx - targetX);
+          const influence = Math.exp(-(dist * dist) / (2 * 65 * 65));
+          const attr = item.isText ? 'y' : 'cy';
+          item.el.setAttribute(attr, (item.cy + offsetY * influence).toFixed(1));
+        }
+      }
+
+      function springBackLoop() {
+        if (isPulling) return;
+        // Физика затухающей пружины (Hooke's law)
+        const stiffness = 0.22;
+        const damping = 0.78;
+        const force = -stiffness * pullY;
+        velY = (velY + force) * damping;
+        pullY += velY;
+
+        if (Math.abs(pullY) < 0.2 && Math.abs(velY) < 0.2) {
+          pullY = 0;
+          velY = 0;
+          deformCurve(pullX, 0);
+          return;
+        }
+
+        deformCurve(pullX, pullY);
+        animFrame = requestAnimationFrame(springBackLoop);
+      }
+
+      svgEl.addEventListener('pointerdown', (e) => {
+        isPulling = true;
+        cancelAnimationFrame(animFrame);
+        svgEl.setPointerCapture(e.pointerId);
+        const pos = getSvgCoords(e.clientX, e.clientY);
+        pullX = pos.x;
+        pullY = Math.max(-45, pos.y - 34);
+        velY = 0;
+        haptic('select');
+        deformCurve(pullX, pullY);
+      });
+
+      svgEl.addEventListener('pointermove', (e) => {
+        if (!isPulling) return;
+        const pos = getSvgCoords(e.clientX, e.clientY);
+        pullX = pos.x;
+        // Разрешаем вытягивать далеко вниз за рамки карточки
+        pullY = Math.max(-55, Math.min(220, pos.y - 34));
+        deformCurve(pullX, pullY);
+      });
+
+      function releaseString() {
+        if (!isPulling) return;
+        isPulling = false;
+        haptic('heavy');
+        animFrame = requestAnimationFrame(springBackLoop);
+      }
+
+      svgEl.addEventListener('pointerup', releaseString);
+      svgEl.addEventListener('pointercancel', releaseString);
+    })();
   </script>   
 </body>
 </html>
