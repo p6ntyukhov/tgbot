@@ -470,51 +470,63 @@ body.in-subview .bg-tint {
       transform: rotateY(180deg) translateZ(1px) scale(0.95);
       background-color: #364A25;
     }
-      /* Минималистичное круглое колесо с секторами и кнопкой по центру */
-       .sos-flipper.roulette-mode .sos-front {
-      background-color: #1A130F !important;
-      border: 1.5px solid rgba(243, 234, 216, 0.22);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+         /* Премиальное золотое колесо с двойным ободком и свечением */
+    .sos-flipper.roulette-mode .sos-front {
+      background-color: #140E0A !important;
+      border: 2px solid #D4AE7A;
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.72),
+        0 0 22px rgba(212, 174, 122, 0.22),
+        inset 0 0 18px rgba(0, 0, 0, 0.85);
       padding: 0;
     }
 
-
     .sos-flipper.roulette-mode .sos-front.rare-gold {
       border-color: #FFD700;
-      box-shadow: 0 0 28px rgba(255, 215, 0, 0.35);
+      box-shadow: 0 0 32px rgba(255, 215, 0, 0.45), inset 0 0 18px rgba(255, 215, 0, 0.2);
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-silver {
-      border-color: #D8E0EA;
-      box-shadow: 0 0 26px rgba(216, 224, 234, 0.3);
+      border-color: #E2E8F0;
+      box-shadow: 0 0 28px rgba(226, 232, 240, 0.35), inset 0 0 18px rgba(226, 232, 240, 0.15);
     }
 
-       .sos-flipper.roulette-mode .sos-text,
+    .sos-flipper.roulette-mode .sos-text,
     .sos-flipper.roulette-mode .success-text,
     .sos-flipper.roulette-mode .success-sub,
     .sos-flipper.roulette-mode .hold-ring-fill {
       display: none;
     }
 
-         .sos-pitch.is-pitching .sos-flipper:not(.flipped) .sos-back,
+    .sos-pitch.is-pitching .sos-flipper:not(.flipped) .sos-back,
     .sos-flipper.roulette-mode .sos-back {
       display: none !important;
       opacity: 0 !important;
       visibility: hidden !important;
     }
-    
-      .wheel-container {
+
+    .wheel-container {
       display: none;
       position: absolute;
-      inset: -1px;
+      inset: 0;
       border-radius: 50%;
-      background-color: #1A130F;
+      background-color: #140E0A;
       overflow: hidden;
       align-items: center;
       justify-content: center;
       z-index: 4;
     }
 
+    /* Тёплое верхнее золотое свечение под указателем, как на референсе */
+    .wheel-container::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 18%, rgba(235, 190, 120, 0.32) 0%, rgba(235, 190, 120, 0.08) 38%, transparent 65%);
+      pointer-events: none;
+      z-index: 4;
+    }
 
     .sos-flipper.roulette-mode .wheel-container {
       display: flex;
@@ -536,34 +548,39 @@ body.in-subview .bg-tint {
 
     .wheel-pointer {
       position: absolute;
-      top: 5px;
+      top: 4px;
       left: 50%;
       transform: translateX(-50%);
-      width: 14px;
-      height: 12px;
-      color: var(--accent-gold);
-      z-index: 6;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+      width: 16px;
+      height: 14px;
+      color: #F3D5A5;
+      z-index: 7;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.95));
       transition: color 0.2s ease;
     }
 
     .wheel-center-btn {
       position: absolute;
-      width: 68px;
-      height: 68px;
+      width: 66px;
+      height: 66px;
       border-radius: 50%;
-      background-color: #18120E;
-      border: 1.5px solid rgba(243, 234, 216, 0.25);
+      background: radial-gradient(circle at 35% 30%, #2C2119 0%, #140E0A 80%);
+      border: 1.5px solid #D4AE7A;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding-left: 0.06em;
       text-transform: uppercase;
-      color: var(--cream-main);
-      z-index: 5;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+      color: #F7EFE2;
+      z-index: 6;
+      box-shadow:
+        0 0 0 4px rgba(20, 14, 10, 0.85),
+        0 0 0 5px rgba(212, 174, 122, 0.38),
+        0 6px 16px rgba(0, 0, 0, 0.85),
+        inset 0 1px 2px rgba(255, 235, 200, 0.25);
       transition: transform 0.1s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
@@ -577,9 +594,10 @@ body.in-subview .bg-tint {
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-silver .wheel-center-btn {
-      border-color: #D8E0EA;
-      color: #D8E0EA;
+      border-color: #E2E8F0;
+      color: #E2E8F0;
     }
+    
              .success-text {
       font-size: 32px;
       font-weight: 900;
@@ -2959,13 +2977,28 @@ body.in-subview .bg-tint {
     let wheelAngle = 0;
     let rouletteState = 'idle';
 
-    (function buildMinimalWheelSVG() {
+        (function buildMinimalWheelSVG() {
       const disc = document.getElementById('wheel-disc');
       if (!disc) return;
       const count = WHEEL_SECTORS.length;
       const step = 360 / count;
-      const cx = 100, cy = 100, r = 98;
+      const cx = 100, cy = 100, r = 93;
       let svg = '<svg viewBox="0 0 200 200">';
+
+      svg += '<defs>' +
+        '<radialGradient id="wheelDarkGrad" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="25%" stop-color="#221912"/>' +
+          '<stop offset="100%" stop-color="#120C09"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="wheelGoldGrad" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="25%" stop-color="#6B4D24"/>' +
+          '<stop offset="100%" stop-color="#3B2912"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="wheelSilverGrad" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="25%" stop-color="#3A3129"/>' +
+          '<stop offset="100%" stop-color="#201A15"/>' +
+        '</radialGradient>' +
+      '</defs>';
 
       for (let i = 0; i < count; i++) {
         const s = WHEEL_SECTORS[i];
@@ -2980,22 +3013,28 @@ body.in-subview .bg-tint {
         const x2 = cx + r * Math.cos(rad2);
         const y2 = cy + r * Math.sin(rad2);
 
-        const d = 'M ' + cx + ' ' + cy + ' L ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' A ' + r + ' ' + r + ' 0 0 1 ' + x2.toFixed(2) + ' ' + y2.toFixed(2) + ' Z';
-        svg += '<path d="' + d + '" fill="' + s.color + '" stroke="rgba(243,234,216,0.13)" stroke-width="0.9"/>';
+        let fillUrl = 'url(#wheelDarkGrad)';
+        if (s.rarity === 'gold') fillUrl = 'url(#wheelGoldGrad)';
+        else if (s.rarity === 'silver') fillUrl = 'url(#wheelSilverGrad)';
 
-        // Крупный элегантный знак '?' по центру каждого сектора
-        const textR = 67;
+        const d = 'M ' + cx + ' ' + cy + ' L ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' A ' + r + ' ' + r + ' 0 0 1 ' + x2.toFixed(2) + ' ' + y2.toFixed(2) + ' Z';
+        svg += '<path d="' + d + '" fill="' + fillUrl + '" stroke="rgba(212, 174, 122, 0.28)" stroke-width="0.85"/>';
+
+        const textR = 64;
         const radMid = (midDeg * Math.PI) / 180;
         const tx = cx + textR * Math.cos(radMid);
         const ty = cy + textR * Math.sin(radMid);
         const rot = midDeg + 90;
 
-        svg += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" fill="' + s.textColor + '" font-size="15" font-weight="800" font-family="Lora, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + rot.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')">' + s.short + '</text>';
+        svg += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" fill="' + s.textColor + '" font-size="16" font-weight="700" font-family="Lora, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + rot.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')">' + s.short + '</text>';
       }
 
+      // Внутренний золотой ободок как на макете
+      svg += '<circle cx="100" cy="100" r="93" fill="none" stroke="rgba(212, 174, 122, 0.55)" stroke-width="1.1"/>';
       svg += '</svg>';
       disc.innerHTML = svg;
     })();
+
 
                     const sosPitch = document.getElementById('sos-pitch');
     let pitchSwapTimer = null;
