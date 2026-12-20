@@ -2977,28 +2977,13 @@ body.in-subview .bg-tint {
     let wheelAngle = 0;
     let rouletteState = 'idle';
 
-        (function buildMinimalWheelSVG() {
+           (function buildMinimalWheelSVG() {
       const disc = document.getElementById('wheel-disc');
       if (!disc) return;
       const count = WHEEL_SECTORS.length;
       const step = 360 / count;
       const cx = 100, cy = 100, r = 93;
       let svg = '<svg viewBox="0 0 200 200">';
-
-      svg += '<defs>' +
-        '<radialGradient id="wheelDarkGrad" cx="50%" cy="50%" r="50%">' +
-          '<stop offset="25%" stop-color="#221912"/>' +
-          '<stop offset="100%" stop-color="#120C09"/>' +
-        '</radialGradient>' +
-        '<radialGradient id="wheelGoldGrad" cx="50%" cy="50%" r="50%">' +
-          '<stop offset="25%" stop-color="#6B4D24"/>' +
-          '<stop offset="100%" stop-color="#3B2912"/>' +
-        '</radialGradient>' +
-        '<radialGradient id="wheelSilverGrad" cx="50%" cy="50%" r="50%">' +
-          '<stop offset="25%" stop-color="#3A3129"/>' +
-          '<stop offset="100%" stop-color="#201A15"/>' +
-        '</radialGradient>' +
-      '</defs>';
 
       for (let i = 0; i < count; i++) {
         const s = WHEEL_SECTORS[i];
@@ -3013,12 +2998,10 @@ body.in-subview .bg-tint {
         const x2 = cx + r * Math.cos(rad2);
         const y2 = cy + r * Math.sin(rad2);
 
-        let fillUrl = 'url(#wheelDarkGrad)';
-        if (s.rarity === 'gold') fillUrl = 'url(#wheelGoldGrad)';
-        else if (s.rarity === 'silver') fillUrl = 'url(#wheelSilverGrad)';
+        const sectorFill = s.rarity === 'gold' ? '#735329' : '#221811';
 
         const d = 'M ' + cx + ' ' + cy + ' L ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' A ' + r + ' ' + r + ' 0 0 1 ' + x2.toFixed(2) + ' ' + y2.toFixed(2) + ' Z';
-        svg += '<path d="' + d + '" fill="' + fillUrl + '" stroke="rgba(212, 174, 122, 0.28)" stroke-width="0.85"/>';
+        svg += '<path d="' + d + '" fill="' + sectorFill + '" stroke="rgba(212, 174, 122, 0.28)" stroke-width="0.85"/>';
 
         const textR = 64;
         const radMid = (midDeg * Math.PI) / 180;
@@ -3026,15 +3009,14 @@ body.in-subview .bg-tint {
         const ty = cy + textR * Math.sin(radMid);
         const rot = midDeg + 90;
 
-        svg += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" fill="' + s.textColor + '" font-size="16" font-weight="700" font-family="Lora, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + rot.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')">' + s.short + '</text>';
+        svg += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" fill="#E6CFAF" font-size="16" font-weight="700" font-family="Lora, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + rot.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')">' + s.short + '</text>';
       }
 
-      // Внутренний золотой ободок как на макете
+      // Внутренний золотой ободок
       svg += '<circle cx="100" cy="100" r="93" fill="none" stroke="rgba(212, 174, 122, 0.55)" stroke-width="1.1"/>';
       svg += '</svg>';
       disc.innerHTML = svg;
     })();
-
 
                     const sosPitch = document.getElementById('sos-pitch');
     let pitchSwapTimer = null;
