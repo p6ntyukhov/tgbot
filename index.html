@@ -2965,25 +2965,36 @@ body.in-subview .bg-tint {
       btnEl.textContent = 'PUSH';
       rouletteState = 'ready';
 
-      // Мгновенно скрываем зелёную сторону (SUCCESS), чтобы она не мелькала во время кувырка
+      const wasGreen = sosFlipper.classList.contains('flipped');
       sosPitch.classList.add('is-pitching');
 
-      // Крутим дальше на +360 или -360 без каких-либо задержек — можно свайпать бесконечно быстро
-      pitchAngle += dir * 360;
-      sosPitch.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
-      sosPitch.style.transform = 'rotateX(' + pitchAngle + 'deg)';
-
-      pitchSwapTimer = setTimeout(() => {
+      // Если были на зелёной стороне — мгновенно переводим её в плоскость X, чтобы избежать лишних оборотов в 3D
+      if (wasGreen) {
         sosFlipper.style.transition = 'none';
         sosFlipper.classList.remove('flipped');
         sosFlipper.classList.add('roulette-mode');
+        sosPitch.style.transition = 'none';
+        sosPitch.style.transform = 'rotateX(' + (pitchAngle - dir * 180) + 'deg)';
+        void sosPitch.offsetWidth;
+        sosFlipper.style.transition = '';
+      } else {
+        // С красной стороны делаем ровные пол-оборота (180°) через ребро
+        sosPitch.style.transition = 'none';
+        sosPitch.style.transform = 'rotateX(' + (pitchAngle - dir * 180) + 'deg)';
+        void sosPitch.offsetWidth;
+        sosFlipper.style.transition = 'none';
+        sosFlipper.classList.add('roulette-mode');
         void sosFlipper.offsetWidth;
         sosFlipper.style.transition = '';
-      }, 135);
+      }
+
+      // Доворачиваем ровно пол-оборота (180°) в положение лицом к экрану
+      sosPitch.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+      sosPitch.style.transform = 'rotateX(' + pitchAngle + 'deg)';
 
       pitchCleanTimer = setTimeout(() => {
         sosPitch.classList.remove('is-pitching');
-      }, 460);
+      }, 370);
     }
 
     function spinFateCoin() {
@@ -3078,20 +3089,22 @@ body.in-subview .bg-tint {
 
       haptic('select');
       sosPitch.classList.add('is-pitching');
-      pitchAngle += dir * 360;
-      sosPitch.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
-      sosPitch.style.transform = 'rotateX(' + pitchAngle + 'deg)';
 
-      pitchSwapTimer = setTimeout(() => {
-        frontEl.classList.remove('rare-gold', 'rare-silver');
-        pointerEl.style.color = '';
-        sosFlipper.classList.remove('roulette-mode', 'flipped');
-        rouletteState = 'idle';
-      }, 135);
+      // Ставим стартовый полуоборот -180° и мгновенно подменяем на красную SOS, затем доворачиваем в 0°
+      sosPitch.style.transition = 'none';
+      sosPitch.style.transform = 'rotateX(' + (pitchAngle - dir * 180) + 'deg)';
+      frontEl.classList.remove('rare-gold', 'rare-silver');
+      pointerEl.style.color = '';
+      sosFlipper.classList.remove('roulette-mode', 'flipped');
+      rouletteState = 'idle';
+      void sosPitch.offsetWidth;
+
+      sosPitch.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+      sosPitch.style.transform = 'rotateX(' + pitchAngle + 'deg)';
 
       pitchCleanTimer = setTimeout(() => {
         sosPitch.classList.remove('is-pitching');
-      }, 460);
+      }, 370);
     }
 
     sosFlipper.addEventListener('pointerdown', (e) => {
@@ -3130,8 +3143,8 @@ body.in-subview .bg-tint {
       const dx = e.clientX - pointerStartX;
       const dy = e.clientY - pointerStartY;
 
-      // 1. Горизонтальный свайп влево/вправо
-      if (!sosFlipper.classList.contains('roulette-mode') && Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+      // 1. Горизонтальный свайп влево/вправо (мгновенная реакция на каждый быстрый свайп)
+      if (!sosFlipper.classList.contains('roulette-mode') && Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.1) {
         isSwiped = true;
         resetHoldVisuals();
         sosPitch.classList.remove('is-pitching');
@@ -3140,8 +3153,8 @@ body.in-subview .bg-tint {
         return;
       }
 
-      // 2. Строго вертикальный свайп (бесконечная прокрутка без блокировки по скорости)
-      if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx) * 2.2) {
+      // 2. Строго вертикальный свайп (порог 32px при строгом соотношении 2.0 к горизонтали — ловит каждый быстрый свайп в одну сторону)
+      if (Math.abs(dy) > 32 && Math.abs(dy) > Math.abs(dx) * 2.0) {
         isSwiped = true;
         const dir = dy > 0 ? -1 : 1;
         if (sosFlipper.classList.contains('roulette-mode')) {
@@ -3178,7 +3191,7 @@ body.in-subview .bg-tint {
       isSwiped = false;
       resetHoldVisuals();
     });
-
+    
     function flashGreenScreen() {
       const flash = document.getElementById('screen-flash');
       flash.classList.add('active');
