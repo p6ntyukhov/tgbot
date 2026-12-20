@@ -424,12 +424,13 @@ body.in-subview .bg-tint {
       background-color: #364A25;
     }
       /* Минималистичное круглое колесо с секторами и кнопкой по центру */
-    .sos-flipper.roulette-mode .sos-front {
-      background-color: #1A130F;
+       .sos-flipper.roulette-mode .sos-front {
+      background-color: #1A130F !important;
       border: 1.5px solid rgba(243, 234, 216, 0.22);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
       padding: 0;
     }
+
 
     .sos-flipper.roulette-mode .sos-front.rare-gold {
       border-color: #FFD700;
@@ -455,15 +456,18 @@ body.in-subview .bg-tint {
       visibility: hidden !important;
     }
     
-    .wheel-container {
+      .wheel-container {
       display: none;
-      width: 100%;
-      height: 100%;
-      position: relative;
+      position: absolute;
+      inset: -1px;
+      border-radius: 50%;
+      background-color: #1A130F;
+      overflow: hidden;
       align-items: center;
       justify-content: center;
       z-index: 4;
     }
+
 
     .sos-flipper.roulette-mode .wheel-container {
       display: flex;
@@ -2992,6 +2996,75 @@ body.in-subview .bg-tint {
         sosFlipper.style.transition = '';
         sosPitch.classList.remove('is-pitching');
       }, 360);
+    }
+        function spinFateCoin() {
+      if (isCoinSpinning || rouletteState === 'spinning') return;
+      isCoinSpinning = true;
+      rouletteState = 'spinning';
+      resetHoldVisuals();
+      haptic('heavy');
+
+      const frontEl = document.getElementById('sos-front');
+      const discEl = document.getElementById('wheel-disc');
+      const btnEl = document.getElementById('wheel-center-btn');
+      const pointerEl = document.getElementById('wheel-pointer');
+
+      frontEl.classList.remove('rare-gold', 'rare-silver');
+      pointerEl.style.color = '';
+      btnEl.textContent = '...';
+
+      const roll = Math.random();
+      let acc = 0;
+      let winIndex = 0;
+      for (let i = 0; i < WHEEL_SECTORS.length; i++) {
+        acc += WHEEL_SECTORS[i].weight;
+        if (roll <= acc) {
+          winIndex = i;
+          break;
+        }
+      }
+      const winner = WHEEL_SECTORS[winIndex];
+
+      const stepDeg = 360 / WHEEL_SECTORS.length;
+      const sectorCenterAngle = winIndex * stepDeg + stepDeg / 2;
+      const jitter = (Math.random() - 0.5) * (stepDeg * 0.45);
+      const targetMod = (360 - sectorCenterAngle + jitter + 360) % 360;
+      const currentMod = ((wheelAngle % 360) + 360) % 360;
+      const delta = (targetMod - currentMod + 360) % 360;
+
+      wheelAngle += 360 * 7 + delta;
+
+      let tickDelay = 60;
+      function scheduleWheelTick() {
+        if (!isCoinSpinning) return;
+        haptic('select');
+        tickDelay = Math.min(420, Math.round(tickDelay * 1.14));
+        coinHapticTimer = setTimeout(scheduleWheelTick, tickDelay);
+      }
+      scheduleWheelTick();
+
+      discEl.style.transition = 'transform 4.6s cubic-bezier(0.14, 0.86, 0.24, 1)';
+      discEl.style.transform = 'rotate(' + wheelAngle.toFixed(1) + 'deg)';
+
+      setTimeout(() => {
+        clearTimeout(coinHapticTimer);
+        isCoinSpinning = false;
+        rouletteState = 'done';
+        haptic('heavy');
+
+        if (winner.rarity === 'gold') {
+          frontEl.classList.add('rare-gold');
+          pointerEl.style.color = '#FFD700';
+        } else if (winner.rarity === 'silver') {
+          frontEl.classList.add('rare-silver');
+          pointerEl.style.color = '#D8E0EA';
+        }
+        btnEl.textContent = 'DONE';
+
+        setTimeout(() => {
+          openUniversalFocus(winner.fullText, winner.ref);
+        }, 420);
+      }, 4650);
     }
 
     function resetCoinMode(completed = true, dir = 1) {
