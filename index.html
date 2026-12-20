@@ -159,8 +159,8 @@
 }
 
 .main-view.animate-back {
-  will-change: transform, opacity;
-  animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: opacity;
+  animation: viewSlideBack 0.22s ease-out forwards;
 }
 
     .header {
@@ -186,12 +186,11 @@
       color: var(--accent-gold);
     }
 
-             .counter-card {
+            .counter-card {
   margin-top: 18px;
   background-color: var(--bg-card);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  will-change: backdrop-filter, transform; /* <-- Заменили здесь */
   border: 1px solid var(--border-subtle);
   border-radius: 18px;
   padding: clamp(18px, 2.8vh, 24px) 16px clamp(16px, 2.4vh, 20px);
@@ -262,12 +261,11 @@
       font-weight: 700;
     }
 
-      .menu-group {
+     .menu-group {
   margin-top: clamp(10px, 1.8vh, 16px);
   background-color: var(--bg-card);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  will-change: backdrop-filter, transform; /* <-- И здесь */
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
 }
@@ -599,8 +597,8 @@
 }
 
 @keyframes viewSlideBack {
-  0% { transform: translateX(-18px); opacity: 0.96; }
-  100% { transform: translateX(0); opacity: 1; }
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 
 .subview.animate-back {
