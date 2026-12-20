@@ -154,6 +154,10 @@
 .main-view.hidden {
   display: none;
 }
+    body.in-subview .bg-photo,
+body.in-subview .bg-tint {
+  opacity: 0;
+}
 
 .main-view.animate-back {
   animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -459,19 +463,19 @@
     }
 
 
-       @keyframes viewSlideIn {
-  0% { opacity: 0; transform: translateX(22px); }
-  100% { opacity: 1; transform: translateX(0); }
+      @keyframes viewSlideIn {
+  0% { transform: translateX(18px); opacity: 0.96; }
+  100% { transform: translateX(0); opacity: 1; }
 }
 
 @keyframes viewSlideBack {
-  0% { opacity: 0; transform: translateX(-18px); }
-  100% { opacity: 1; transform: translateX(0); }
+  0% { transform: translateX(-18px); opacity: 0.96; }
+  100% { transform: translateX(0); opacity: 1; }
 }
 
 .subview.animate-back {
   display: flex;
-  animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: viewSlideBack 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
       .subview {
       display: none;
@@ -2631,6 +2635,7 @@
       haptic('select');
       const targetView = document.getElementById('view-' + name);
       if (!targetView) return;
+      document.body.classList.add('in-subview');
 
       const subviews = document.querySelectorAll('.subview');
       for (const sv of subviews) {
@@ -2672,6 +2677,7 @@
 
           function goHome() {
       haptic('select');
+              document.body.classList.remove('in-subview');
       toggleVerseFocus(false);
       toggleSavedCardFocus(null);
       const subviews = document.querySelectorAll('.subview');
