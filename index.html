@@ -350,12 +350,12 @@ body.in-subview .bg-tint {
       flex: 1;
     }
 
-           .sos-pitch {
+            .sos-pitch {
       width: clamp(196px, 26.5vh, 226px);
       height: clamp(196px, 26.5vh, 226px);
       position: relative;
       transform-style: preserve-3d;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
       touch-action: none;
     }
 
@@ -364,7 +364,7 @@ body.in-subview .bg-tint {
       height: 100%;
       position: relative;
       transform-style: preserve-3d;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
       touch-action: none;
     }
 
@@ -448,8 +448,10 @@ body.in-subview .bg-tint {
       display: none;
     }
 
-       .sos-flipper.roulette-mode .sos-back {
-      display: none;
+          .sos-flipper.roulette-mode .sos-back {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
     }
 
     .wheel-container {
@@ -2940,11 +2942,13 @@ body.in-subview .bg-tint {
       disc.innerHTML = svg;
     })();
 
-         const sosPitch = document.getElementById('sos-pitch');
+            const sosPitch = document.getElementById('sos-pitch');
     let pitchAngle = 0;
+    let isPitchFlipping = false;
 
     function openRouletteStandby(dir = -1) {
-      if (isCoinSpinning) return;
+      if (isCoinSpinning || isPitchFlipping) return;
+      isPitchFlipping = true;
       resetHoldVisuals();
       haptic('select');
 
@@ -2957,21 +2961,27 @@ body.in-subview .bg-tint {
       btnEl.textContent = 'PUSH';
       rouletteState = 'ready';
 
+      // Ровно один вертикальный оборот в направлении пальца
       pitchAngle += dir * 360;
-      sosPitch.style.transition = 'transform 0.52s cubic-bezier(0.22, 1, 0.36, 1)';
+      sosPitch.style.transition = 'transform 0.48s cubic-bezier(0.22, 1, 0.36, 1)';
       sosPitch.style.transform = 'rotateX(' + pitchAngle + 'deg)';
 
+      // В момент ребра (140 мс) мгновенно меняем грань на барабан без горизонтальной анимации
       setTimeout(() => {
         sosFlipper.style.transition = 'none';
         sosFlipper.classList.remove('flipped');
         sosFlipper.classList.add('roulette-mode');
         void sosFlipper.offsetWidth;
         sosFlipper.style.transition = '';
-      }, 150);
+      }, 140);
+
+      setTimeout(() => {
+        isPitchFlipping = false;
+      }, 500);
     }
 
     function spinFateCoin() {
-      if (isCoinSpinning || rouletteState === 'spinning') return;
+      if (isCoinSpinning || isPitchFlipping || rouletteState === 'spinning') return;
       isCoinSpinning = true;
       rouletteState = 'spinning';
       resetHoldVisuals();
@@ -3040,8 +3050,8 @@ body.in-subview .bg-tint {
       }, 4650);
     }
 
-              function resetCoinMode(completed = true, dir = 1) {
-      if (isCoinSpinning) return;
+    function resetCoinMode(completed = true, dir = 1) {
+      if (isCoinSpinning || isPitchFlipping) return;
 
       const frontEl = document.getElementById('sos-front');
       const pointerEl = document.getElementById('wheel-pointer');
@@ -3056,9 +3066,10 @@ body.in-subview .bg-tint {
         return;
       }
 
+      isPitchFlipping = true;
       haptic('select');
       pitchAngle += dir * 360;
-      sosPitch.style.transition = 'transform 0.52s cubic-bezier(0.22, 1, 0.36, 1)';
+      sosPitch.style.transition = 'transform 0.48s cubic-bezier(0.22, 1, 0.36, 1)';
       sosPitch.style.transform = 'rotateX(' + pitchAngle + 'deg)';
 
       setTimeout(() => {
@@ -3066,11 +3077,16 @@ body.in-subview .bg-tint {
         pointerEl.style.color = '';
         sosFlipper.classList.remove('roulette-mode', 'flipped');
         rouletteState = 'idle';
-      }, 150);
+      }, 140);
+
+      setTimeout(() => {
+        isPitchFlipping = false;
+      }, 500);
     }
 
     sosFlipper.addEventListener('pointerdown', (e) => {
-      if (isCoinSpinning) return;
+      if (isCoinSpinning || isPitchFlipping) return;
+      try { sosFlipper.setPointerCapture(e.pointerId); } catch (err) {}
       pointerStartX = e.clientX;
       pointerStartY = e.clientY;
       pointerStartTime = Date.now();
@@ -3100,11 +3116,21 @@ body.in-subview .bg-tint {
     });
 
     sosFlipper.addEventListener('pointermove', (e) => {
-      if (isCoinSpinning || isSwiped || !isHolding) return;
+      if (isCoinSpinning || isPitchFlipping || isSwiped || !isHolding) return;
       const dx = e.clientX - pointerStartX;
       const dy = e.clientY - pointerStartY;
 
-      if (Math.abs(dy) > 38 && Math.abs(dy) > Math.abs(dx)) {
+      // 1. Горизонтальный свайп влево/вправо проверяем ПЕРВЫМ (работает мгновенно и без задержек)
+      if (!sosFlipper.classList.contains('roulette-mode') && Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+        isSwiped = true;
+        resetHoldVisuals();
+        sosFlipper.classList.toggle('flipped');
+        haptic('select');
+        return;
+      }
+
+      // 2. Строго вертикальный свайп для рулетки (защита от случайных диагоналей: dy должен быть > 48px и в 2.2 раза больше dx)
+      if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx) * 2.2) {
         isSwiped = true;
         const dir = dy > 0 ? -1 : 1;
         if (sosFlipper.classList.contains('roulette-mode')) {
@@ -3112,19 +3138,12 @@ body.in-subview .bg-tint {
         } else {
           openRouletteStandby(dir);
         }
-        return;
-      }
-
-      if (!sosFlipper.classList.contains('roulette-mode') && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
-        isSwiped = true;
-        resetHoldVisuals();
-        sosFlipper.classList.toggle('flipped');
-        haptic('select');
       }
     });
 
-    sosFlipper.addEventListener('pointerup', () => {
-      if (isCoinSpinning) return;
+    sosFlipper.addEventListener('pointerup', (e) => {
+      try { sosFlipper.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (isCoinSpinning || isPitchFlipping) return;
       const elapsed = Date.now() - pointerStartTime;
       const wasHolding = isHolding;
       resetHoldVisuals();
@@ -3148,7 +3167,6 @@ body.in-subview .bg-tint {
       isSwiped = false;
       resetHoldVisuals();
     });
-    sosFlipper.addEventListener('pointerleave', resetHoldVisuals);
 
     function flashGreenScreen() {
       const flash = document.getElementById('screen-flash');
