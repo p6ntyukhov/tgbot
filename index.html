@@ -1947,7 +1947,10 @@ body.in-subview .bg-tint {
       text-align: right;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
-
+    .sos-pitch.is-pitching .sos-flipper.flipped .sos-back {
+      backface-visibility: visible;
+      -webkit-backface-visibility: visible;
+    }
   </style>
 </head>
 <body>
@@ -2943,8 +2946,7 @@ body.in-subview .bg-tint {
       disc.innerHTML = svg;
     })();
 
-                const sosPitch = document.getElementById('sos-pitch');
-    let pitchAngle = 0;
+                  const sosPitch = document.getElementById('sos-pitch');
     let pitchSwapTimer = null;
     let pitchCleanTimer = null;
     let wasGreenBeforeRoulette = false;
@@ -2966,97 +2968,33 @@ body.in-subview .bg-tint {
       btnEl.textContent = 'PUSH';
       rouletteState = 'ready';
 
-      // Запоминаем, с какой стороны зашли в рулетку (с зелёной SUCCESS или красной SOS)
       wasGreenBeforeRoulette = sosFlipper.classList.contains('flipped');
       sosPitch.classList.add('is-pitching');
 
-      sosFlipper.style.transition = 'none';
-      sosFlipper.classList.remove('flipped');
-      sosFlipper.classList.add('roulette-mode');
-      sosPitch.style.transition = 'none';
-      sosPitch.style.transform = 'rotateX(' + (pitchAngle - dir * 180) + 'deg)';
-      void sosPitch.offsetWidth;
-      sosFlipper.style.transition = '';
+      // Фаза 1: уводим текущую сторону (красную или зелёную) в ребро (90°)
+      sosPitch.style.transition = 'transform 0.15s ease-in';
+      sosPitch.style.transform = 'rotateX(' + (dir * 90) + 'deg)';
 
-      sosPitch.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
-      sosPitch.style.transform = 'rotateX(' + pitchAngle + 'deg)';
+      // На ребре (150 мс) мгновенно подменяем грань на рулетку и выводим из -90° в 0°
+      pitchSwapTimer = setTimeout(() => {
+        sosFlipper.style.transition = 'none';
+        sosFlipper.classList.remove('flipped');
+        sosFlipper.classList.add('roulette-mode');
+        sosPitch.style.transition = 'none';
+        sosPitch.style.transform = 'rotateX(' + (-dir * 90) + 'deg)';
+        void sosPitch.offsetWidth;
+
+        sosPitch.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)';
+        sosPitch.style.transform = 'rotateX(0deg)';
+      }, 150);
 
       pitchCleanTimer = setTimeout(() => {
+        sosFlipper.style.transition = '';
         sosPitch.classList.remove('is-pitching');
-      }, 370);
+      }, 360);
     }
 
-    function spinFateCoin() {
-      if (isCoinSpinning || rouletteState === 'spinning') return;
-      isCoinSpinning = true;
-      rouletteState = 'spinning';
-      resetHoldVisuals();
-      haptic('heavy');
-
-      const frontEl = document.getElementById('sos-front');
-      const discEl = document.getElementById('wheel-disc');
-      const btnEl = document.getElementById('wheel-center-btn');
-      const pointerEl = document.getElementById('wheel-pointer');
-
-      frontEl.classList.remove('rare-gold', 'rare-silver');
-      pointerEl.style.color = '';
-      btnEl.textContent = '...';
-
-      const roll = Math.random();
-      let acc = 0;
-      let winIndex = 0;
-      for (let i = 0; i < WHEEL_SECTORS.length; i++) {
-        acc += WHEEL_SECTORS[i].weight;
-        if (roll <= acc) {
-          winIndex = i;
-          break;
-        }
-      }
-      const winner = WHEEL_SECTORS[winIndex];
-
-      const stepDeg = 360 / WHEEL_SECTORS.length;
-      const sectorCenterAngle = winIndex * stepDeg + stepDeg / 2;
-      const jitter = (Math.random() - 0.5) * (stepDeg * 0.45);
-      const targetMod = (360 - sectorCenterAngle + jitter + 360) % 360;
-      const currentMod = ((wheelAngle % 360) + 360) % 360;
-      const delta = (targetMod - currentMod + 360) % 360;
-
-      wheelAngle += 360 * 7 + delta;
-
-      let tickDelay = 60;
-      function scheduleWheelTick() {
-        if (!isCoinSpinning) return;
-        haptic('select');
-        tickDelay = Math.min(420, Math.round(tickDelay * 1.14));
-        coinHapticTimer = setTimeout(scheduleWheelTick, tickDelay);
-      }
-      scheduleWheelTick();
-
-      discEl.style.transition = 'transform 4.6s cubic-bezier(0.14, 0.86, 0.24, 1)';
-      discEl.style.transform = 'rotate(' + wheelAngle.toFixed(1) + 'deg)';
-
-      setTimeout(() => {
-        clearTimeout(coinHapticTimer);
-        isCoinSpinning = false;
-        rouletteState = 'done';
-        haptic('heavy');
-
-        if (winner.rarity === 'gold') {
-          frontEl.classList.add('rare-gold');
-          pointerEl.style.color = '#FFD700';
-        } else if (winner.rarity === 'silver') {
-          frontEl.classList.add('rare-silver');
-          pointerEl.style.color = '#D8E0EA';
-        }
-        btnEl.textContent = 'DONE';
-
-        setTimeout(() => {
-          openUniversalFocus(winner.fullText, winner.ref);
-        }, 420);
-      }, 4650);
-    }
-
-       function resetCoinMode(completed = true, dir = 1) {
+    function resetCoinMode(completed = true, dir = 1) {
       if (isCoinSpinning) return;
 
       clearTimeout(pitchSwapTimer);
@@ -3080,30 +3018,37 @@ body.in-subview .bg-tint {
       haptic('select');
       sosPitch.classList.add('is-pitching');
 
-      // Возвращаем ровно ту сторону, с которой пришли (зелёную SUCCESS или красную SOS)
-      sosFlipper.style.transition = 'none';
-      frontEl.classList.remove('rare-gold', 'rare-silver');
-      pointerEl.style.color = '';
-      sosFlipper.classList.remove('roulette-mode');
-      if (wasGreenBeforeRoulette) {
-        sosFlipper.classList.add('flipped');
-      } else {
-        sosFlipper.classList.remove('flipped');
-      }
-      rouletteState = 'idle';
+      // Фаза 1: уводим рулетку в ребро (90°) — никакой красной стороны ещё нет!
+      sosPitch.style.transition = 'transform 0.15s ease-in';
+      sosPitch.style.transform = 'rotateX(' + (dir * 90) + 'deg)';
 
-      sosPitch.style.transition = 'none';
-      sosPitch.style.transform = 'rotateX(' + (pitchAngle - dir * 180) + 'deg)';
-      void sosPitch.offsetWidth;
-      sosFlipper.style.transition = '';
+      // Фаза 2: ровно на ребре (150 мс) подменяем на зелёную SUCCESS или красную SOS и выводим в 0°
+      pitchSwapTimer = setTimeout(() => {
+        sosFlipper.style.transition = 'none';
+        frontEl.classList.remove('rare-gold', 'rare-silver');
+        pointerEl.style.color = '';
+        sosFlipper.classList.remove('roulette-mode');
+        if (wasGreenBeforeRoulette) {
+          sosFlipper.classList.add('flipped');
+        } else {
+          sosFlipper.classList.remove('flipped');
+        }
+        rouletteState = 'idle';
 
-      sosPitch.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
-      sosPitch.style.transform = 'rotateX(' + pitchAngle + 'deg)';
+        sosPitch.style.transition = 'none';
+        sosPitch.style.transform = 'rotateX(' + (-dir * 90) + 'deg)';
+        void sosPitch.offsetWidth;
+
+        sosPitch.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)';
+        sosPitch.style.transform = 'rotateX(0deg)';
+      }, 150);
 
       pitchCleanTimer = setTimeout(() => {
+        sosFlipper.style.transition = '';
         sosPitch.classList.remove('is-pitching');
-      }, 370);
+      }, 360);
     }
+
            const sosBtnWrap = document.getElementById('sos-btn-wrap');
 
     function handleGestureStart(x, y) {
