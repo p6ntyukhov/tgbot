@@ -270,13 +270,25 @@
   border-radius: 16px;
 }
 
-/* Мгновенный матовый слой без задержек при анимации */
+/* Мгновенный матовый слой без бликов и прыжков */
 .counter-card::before,
 .menu-group::before {
   content: '';
   position: absolute;
-  inset: -20px;
-  background: linear-gradient(rgba(28, 21, 16, 0.55), rgba(28, 21, 16, 0.55)), url('./fon.jpg?v=5') center/cover no-repeat fixed;
+  top: var(--blur-top, 0px);
+  left: var(--blur-left, 0px);
+  width: 100vw;
+  height: var(--tg-viewport-stable-height, 100vh);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(20, 15, 12, 0.68) 0%,
+      rgba(20, 15, 12, 0.28) 28%,
+      rgba(20, 15, 12, 0.28) 65%,
+      rgba(20, 15, 12, 0.58) 100%
+    ),
+    url('./fon.jpg?v=5') center/cover no-repeat;
+  transform: scale(1.01);
   filter: blur(12px);
   z-index: 0;
   pointer-events: none;
@@ -4422,6 +4434,19 @@
     }, 1500);
   });
 })();
+    
+    function alignGlassBackgrounds() {
+  const cards = document.querySelectorAll('.counter-card, .menu-group');
+  for (const card of cards) {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--blur-top', -rect.top + 'px');
+    card.style.setProperty('--blur-left', -rect.left + 'px');
+  }
+}
+
+alignGlassBackgrounds();
+window.addEventListener('resize', alignGlassBackgrounds);
+
   </script>   
 </body>
 </html>
