@@ -3106,7 +3106,7 @@
       }, 4650);
     }
 
-    function resetCoinMode(completed = true, dir = 1) {
+     function resetCoinMode(completed = true, dir = 1) {
       if (isCoinSpinning) return;
 
       clearTimeout(pitchSwapTimer);
@@ -3119,6 +3119,8 @@
         haptic('heavy');
         flashGreenScreen();
         sosPitch.classList.remove('is-pitching');
+        sosPitch.style.transition = '';
+        sosPitch.style.transform = '';
         frontEl.classList.remove('rare-gold', 'rare-silver');
         pointerEl.style.color = '';
         sosFlipper.classList.remove('roulette-mode', 'flipped');
@@ -3130,7 +3132,7 @@
       haptic('select');
       sosPitch.classList.add('is-pitching');
 
-      sosPitch.style.transition = 'transform 0.15s ease-in';
+      sosPitch.style.transition = 'transform 0.14s ease-in';
       sosPitch.style.transform = 'rotateX(' + (dir * 90) + 'deg)';
 
       pitchSwapTimer = setTimeout(() => {
@@ -3153,15 +3155,16 @@
         sosPitch.style.transform = 'rotateX(' + (-dir * 90) + 'deg)';
         void sosPitch.offsetWidth;
 
-        sosPitch.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)';
+        sosPitch.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)';
         sosPitch.style.transform = 'rotateX(0deg)';
-      }, 150);
+      }, 140);
 
       pitchCleanTimer = setTimeout(() => {
         sosPitch.classList.remove('is-pitching');
-      }, 360);
-    } 
-
+        sosPitch.style.transition = '';
+        sosPitch.style.transform = '';
+      }, 325);
+    }
            const sosBtnWrap = document.getElementById('sos-btn-wrap');
 
     function handleGestureStart(x, y) {
@@ -3194,7 +3197,7 @@
       }, 5000);
     }
 
-    function tryTriggerSwipe(x, y) {
+       function tryTriggerSwipe(x, y) {
       if (isCoinSpinning || isSwiped || !isHolding) return false;
       const dx = x - pointerStartX;
       const dy = y - pointerStartY;
@@ -3203,7 +3206,11 @@
       if (!sosFlipper.classList.contains('roulette-mode') && Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.1) {
         isSwiped = true;
         resetHoldVisuals();
+        clearTimeout(pitchSwapTimer);
+        clearTimeout(pitchCleanTimer);
         sosPitch.classList.remove('is-pitching');
+        sosPitch.style.transition = '';
+        sosPitch.style.transform = '';
         sosFlipper.classList.toggle('flipped');
         haptic('select');
         return true;
