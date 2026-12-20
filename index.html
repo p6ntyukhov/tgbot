@@ -3102,7 +3102,7 @@
       renderDailyProgress();
     }
 
-            function toggleVerseFocus(forceState) {
+              function toggleVerseFocus(forceState) {
       const view = document.getElementById('view-daily');
       const zone = document.getElementById('ql-verse-zone');
       if (!view || !zone) return;
@@ -3115,15 +3115,15 @@
       haptic('select');
 
       if (willEnable) {
-        zone.style.transform = 'translate3d(0, 0, 0)';
+        zone.style.transform = 'translate3d(0, 0, 0) scale(1)';
         const rect = zone.getBoundingClientRect();
         const centerOffset = (window.innerHeight * 0.43) - (rect.top + rect.height / 2);
         view.classList.add('focus-mode');
         requestAnimationFrame(() => {
-          zone.style.transform = 'translate3d(0, ' + Math.round(centerOffset) + 'px, 0)';
+          zone.style.transform = 'translate3d(0, ' + Math.round(centerOffset) + 'px, 0) scale(1.12)';
         });
       } else {
-        zone.style.transform = 'translate3d(0, 0, 0)';
+        zone.style.transform = 'translate3d(0, 0, 0) scale(1)';
         view.classList.remove('focus-mode');
       }
     }
@@ -3225,7 +3225,7 @@
       shareTextViaTelegram(getFullVerseText());
     }
 
-                 function toggleSavedCardFocus(cardEl) {
+                    function toggleSavedCardFocus(cardEl) {
       const view = document.getElementById('view-saved');
       const container = document.getElementById('saved-list-container');
       if (!view || !container) return;
@@ -3237,8 +3237,7 @@
       haptic('select');
 
       if (prevFocused) {
-        prevFocused.style.transition = 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)';
-        prevFocused.style.transform = 'translate3d(0, 0, 0)';
+        prevFocused.style.transform = 'translate3d(0, 0, 0) scale(1)';
         prevFocused.classList.remove('is-focused');
       }
 
@@ -3247,21 +3246,20 @@
         return;
       }
 
-      target.style.transition = 'none';
-      target.style.transform = 'translate3d(0, 0, 0)';
+      target.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      const rect = target.getBoundingClientRect();
+      const viewportH = (tg && tg.viewportStableHeight) ? tg.viewportStableHeight : window.innerHeight;
+      // Считаем центр по самой текстовой части карточки (без нижней панели с кнопкой «Удалить»)
+      const textEl = target.querySelector('.saved-item-text');
+      const textH = textEl ? textEl.offsetHeight : rect.height;
+      const visualCenterY = rect.top + 18 + (textH / 2);
+      const deltaY = Math.round((viewportH * 0.44) - visualCenterY);
 
       view.classList.add('focus-mode');
       target.classList.add('is-focused');
-      void target.offsetHeight;
-
-      const afterRect = target.getBoundingClientRect();
-      const viewportH = (tg && tg.viewportStableHeight) ? tg.viewportStableHeight : window.innerHeight;
-      const targetTopY = (viewportH * 0.46) - (afterRect.height / 2);
-      const deltaY = Math.round(targetTopY - afterRect.top);
 
       requestAnimationFrame(() => {
-        target.style.transition = 'transform 0.46s cubic-bezier(0.22, 1, 0.36, 1)';
-        target.style.transform = 'translate3d(0, ' + deltaY + 'px, 0)';
+        target.style.transform = 'translate3d(0, ' + deltaY + 'px, 0) scale(1.12)';
       });
     }
     function openSavedScreen() {
