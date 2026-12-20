@@ -158,6 +158,11 @@
   pointer-events: none;
 }
 
+body.in-subview .bg-photo,
+body.in-subview .bg-tint {
+  visibility: hidden;
+}
+
 .main-view.animate-back {
   will-change: transform, opacity;
   animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
