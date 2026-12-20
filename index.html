@@ -392,16 +392,17 @@ body.in-subview .bg-tint {
   transition: transform 0.09s ease, background-color 0.09s ease;
 }
 
-                 .sos-flipper:not(.roulette-mode) .sos-front {
+                  .sos-flipper:not(.roulette-mode) .sos-front {
       background-color: #8F2622 !important;
       border: 1px solid rgba(243, 234, 216, 0.18);
+      transform: translateZ(1px);
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
 
-    .sos-front:active {
-      transform: scale(0.95);
-      background-color: #731C19;
+    .sos-flipper:not(.roulette-mode) .sos-front:active {
+      transform: translateZ(1px) scale(0.95);
+      background-color: #731C19 !important;
     }
 
     .sos-text {
@@ -418,11 +419,13 @@ body.in-subview .bg-tint {
     .sos-back {
       background-color: #465E32;
       border: 1.5px solid #8DA872;
-      transform: rotateY(180deg);
+      transform: rotateY(180deg) translateZ(1px);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
 
     .sos-back:active {
-      transform: rotateY(180deg) scale(0.95);
+      transform: rotateY(180deg) translateZ(1px) scale(0.95);
       background-color: #364A25;
     }
       /* Минималистичное круглое колесо с секторами и кнопкой по центру */
@@ -2952,7 +2955,7 @@ body.in-subview .bg-tint {
       disc.innerHTML = svg;
     })();
 
-                  const sosPitch = document.getElementById('sos-pitch');
+                    const sosPitch = document.getElementById('sos-pitch');
     let pitchSwapTimer = null;
     let pitchCleanTimer = null;
     let wasGreenBeforeRoulette = false;
@@ -2977,13 +2980,10 @@ body.in-subview .bg-tint {
       wasGreenBeforeRoulette = sosFlipper.classList.contains('flipped');
       sosPitch.classList.add('is-pitching');
 
-      // Фаза 1: уводим текущую сторону (красную или зелёную) в ребро (90°)
       sosPitch.style.transition = 'transform 0.15s ease-in';
       sosPitch.style.transform = 'rotateX(' + (dir * 90) + 'deg)';
 
-      // На ребре (150 мс) мгновенно подменяем грань на рулетку и выводим из -90° в 0°
       pitchSwapTimer = setTimeout(() => {
-        sosFlipper.style.transition = 'none';
         sosFlipper.classList.remove('flipped');
         sosFlipper.classList.add('roulette-mode');
         sosPitch.style.transition = 'none';
@@ -3068,7 +3068,7 @@ body.in-subview .bg-tint {
       }, 4650);
     }
 
-    function resetCoinMode(completed = true, dir = 1) {
+       function resetCoinMode(completed = true, dir = 1) {
       if (isCoinSpinning) return;
 
       clearTimeout(pitchSwapTimer);
@@ -3092,13 +3092,10 @@ body.in-subview .bg-tint {
       haptic('select');
       sosPitch.classList.add('is-pitching');
 
-      // Фаза 1: уводим рулетку в ребро (90°) — никакой красной стороны ещё нет!
       sosPitch.style.transition = 'transform 0.15s ease-in';
       sosPitch.style.transform = 'rotateX(' + (dir * 90) + 'deg)';
 
-      // Фаза 2: ровно на ребре (150 мс) подменяем на зелёную SUCCESS или красную SOS и выводим в 0°
       pitchSwapTimer = setTimeout(() => {
-        sosFlipper.style.transition = 'none';
         frontEl.classList.remove('rare-gold', 'rare-silver');
         pointerEl.style.color = '';
         sosFlipper.classList.remove('roulette-mode');
@@ -3118,7 +3115,6 @@ body.in-subview .bg-tint {
       }, 150);
 
       pitchCleanTimer = setTimeout(() => {
-        sosFlipper.style.transition = '';
         sosPitch.classList.remove('is-pitching');
       }, 360);
     }
