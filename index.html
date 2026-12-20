@@ -392,9 +392,11 @@ body.in-subview .bg-tint {
   transition: transform 0.09s ease, background-color 0.09s ease;
 }
 
-              .sos-front {
-      background-color: #8F2622;
+                 .sos-flipper:not(.roulette-mode) .sos-front {
+      background-color: #8F2622 !important;
       border: 1px solid rgba(243, 234, 216, 0.18);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
 
     .sos-front:active {
@@ -2993,7 +2995,6 @@ body.in-subview .bg-tint {
       }, 150);
 
       pitchCleanTimer = setTimeout(() => {
-        sosFlipper.style.transition = '';
         sosPitch.classList.remove('is-pitching');
       }, 360);
     }
