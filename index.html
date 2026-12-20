@@ -370,8 +370,12 @@ body.in-subview .bg-tint {
 
 
 
-    .sos-flipper.flipped {
+       .sos-flipper.flipped {
       transform: rotateY(180deg);
+    }
+
+    .sos-pitch.is-pitching .sos-flipper {
+      transition: none !important;
     }
 
    .sos-face {
@@ -2960,7 +2964,7 @@ body.in-subview .bg-tint {
     let pitchCleanTimer = null;
     let wasGreenBeforeRoulette = false;
 
-    function openRouletteStandby(dir = -1) {
+      function openRouletteStandby(dir = -1) {
       if (isCoinSpinning) return;
       resetHoldVisuals();
       haptic('select');
@@ -2984,8 +2988,12 @@ body.in-subview .bg-tint {
       sosPitch.style.transform = 'rotateX(' + (dir * 90) + 'deg)';
 
       pitchSwapTimer = setTimeout(() => {
+        sosFlipper.style.transition = 'none';
         sosFlipper.classList.remove('flipped');
         sosFlipper.classList.add('roulette-mode');
+        void sosFlipper.offsetWidth;
+        sosFlipper.style.transition = '';
+
         sosPitch.style.transition = 'none';
         sosPitch.style.transform = 'rotateX(' + (-dir * 90) + 'deg)';
         void sosPitch.offsetWidth;
@@ -2998,7 +3006,8 @@ body.in-subview .bg-tint {
         sosPitch.classList.remove('is-pitching');
       }, 360);
     }
-        function spinFateCoin() {
+
+       function spinFateCoin() {
       if (isCoinSpinning || rouletteState === 'spinning') return;
       isCoinSpinning = true;
       rouletteState = 'spinning';
@@ -3068,7 +3077,7 @@ body.in-subview .bg-tint {
       }, 4650);
     }
 
-       function resetCoinMode(completed = true, dir = 1) {
+    function resetCoinMode(completed = true, dir = 1) {
       if (isCoinSpinning) return;
 
       clearTimeout(pitchSwapTimer);
@@ -3098,12 +3107,17 @@ body.in-subview .bg-tint {
       pitchSwapTimer = setTimeout(() => {
         frontEl.classList.remove('rare-gold', 'rare-silver');
         pointerEl.style.color = '';
+
+        sosFlipper.style.transition = 'none';
         sosFlipper.classList.remove('roulette-mode');
         if (wasGreenBeforeRoulette) {
           sosFlipper.classList.add('flipped');
         } else {
           sosFlipper.classList.remove('flipped');
         }
+        void sosFlipper.offsetWidth;
+        sosFlipper.style.transition = '';
+
         rouletteState = 'idle';
 
         sosPitch.style.transition = 'none';
@@ -3117,7 +3131,7 @@ body.in-subview .bg-tint {
       pitchCleanTimer = setTimeout(() => {
         sosPitch.classList.remove('is-pitching');
       }, 360);
-    }
+    } 
 
            const sosBtnWrap = document.getElementById('sos-btn-wrap');
 
