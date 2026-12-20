@@ -459,9 +459,19 @@
     }
 
 
-        @keyframes viewSlideBack {
+       @keyframes viewSlideIn {
+  0% { opacity: 0; transform: translateX(22px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes viewSlideBack {
   0% { opacity: 0; transform: translateX(-18px); }
   100% { opacity: 1; transform: translateX(0); }
+}
+
+.subview.animate-back {
+  display: flex;
+  animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
       .subview {
       display: none;
@@ -2617,25 +2627,36 @@
       pushDataToCloud();
       showMessage('Сделай глубокий вдох и смени обстановку — твоя задача сейчас просто переждать 20 минут.');
     }
-             function openSection(name) {
+               function openSection(name, isBack = false) {
       haptic('select');
       const targetView = document.getElementById('view-' + name);
       if (!targetView) return;
 
       const subviews = document.querySelectorAll('.subview');
-      for (const sv of subviews) sv.classList.remove('active');
+      for (const sv of subviews) {
+        sv.classList.remove('active', 'animate-back');
+      }
 
       const mainView = document.getElementById('main-view');
       mainView.classList.remove('animate-back');
       mainView.classList.add('hidden');
 
-      targetView.classList.remove('active');
       void targetView.offsetWidth;
       targetView.classList.add('active');
+      if (isBack) {
+        targetView.classList.add('animate-back');
+      }
       window.scrollTo(0, 0);
 
-            if (tg && tg.BackButton) {
-        activeBackHandler = goHome;
+      if (tg && tg.BackButton) {
+        activeBackHandler = () => {
+          const focusModal = document.getElementById('verse-focus-modal');
+          if (focusModal && focusModal.classList.contains('active')) {
+            closeUniversalFocus();
+          } else {
+            goHome();
+          }
+        };
         tg.BackButton.show();
       }
 
@@ -3307,26 +3328,27 @@
       );
     }
     
-    function openSavedScreen() {
+      function openSavedScreen() {
       haptic('select');
-      const savedView = document.getElementById('view-saved');
-      const prevFocused = savedView ? savedView.querySelector('.saved-item-card.is-focused') : null;
-      if (prevFocused) {
-        prevFocused.classList.remove('is-focused');
-               prevFocused.style.transform = 'translate3d(0, 0, 0)';
-      }
-      if (savedView) savedView.classList.remove('focus-mode');
+      closeUniversalFocus();
 
       const subviews = document.querySelectorAll('.subview');
-      for (const sv of subviews) sv.classList.remove('active');
+      for (const sv of subviews) {
+        sv.classList.remove('active', 'animate-back');
+      }
+
+      const savedView = document.getElementById('view-saved');
+      void savedView.offsetWidth;
       savedView.classList.add('active');
       window.scrollTo(0, 0);
+
       if (tg && tg.BackButton) {
         activeBackHandler = () => {
-          if (savedView.classList.contains('focus-mode')) {
-            toggleSavedCardFocus(null);
+          const focusModal = document.getElementById('verse-focus-modal');
+          if (focusModal && focusModal.classList.contains('active')) {
+            closeUniversalFocus();
           } else {
-            openSection('daily');
+            openSection('daily', true);
           }
         };
         tg.BackButton.show();
