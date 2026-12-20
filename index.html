@@ -165,8 +165,9 @@ body.in-subview .bg-tint {
 
 .main-view.animate-back {
   will-change: transform, opacity;
-  animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: viewSlideBack 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
 
     .header {
       text-align: left;
@@ -629,32 +630,35 @@ body.in-subview .bg-tint {
 
 
       @keyframes viewSlideIn {
-  0% { transform: translateX(18px); opacity: 0.96; }
-  100% { transform: translateX(0); opacity: 1; }
+  0% { transform: translate3d(26px, 0, 0) scale(0.988); opacity: 0; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
 }
 
 @keyframes viewSlideBack {
-  0% { transform: translateX(-18px); opacity: 0.96; }
-  100% { transform: translateX(0); opacity: 1; }
+  0% { transform: translate3d(-24px, 0, 0) scale(0.988); opacity: 0; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
 }
-    
+
 .subview.animate-back {
   display: flex;
-  animation: viewSlideBack 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+  animation: viewSlideBack 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-      .subview {
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-      flex: 1;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
 
-    .subview.active {
-      display: flex;
-      animation: viewSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
+.subview {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.subview.active {
+  display: flex;
+  will-change: transform, opacity;
+  animation: viewSlideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
 
     .sub-header {
       display: flex;
@@ -2863,7 +2867,7 @@ body.in-subview .bg-tint {
   mainView.classList.remove('hidden', 'animate-back');
   void mainView.offsetWidth;
   mainView.classList.add('animate-back');
-  setTimeout(() => mainView.classList.remove('animate-back'), 300);
+  setTimeout(() => mainView.classList.remove('animate-back'), 400);
   window.scrollTo(0, 0);
 
   if (tg && tg.BackButton) tg.BackButton.hide();
