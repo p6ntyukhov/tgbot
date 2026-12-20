@@ -145,7 +145,7 @@
       z-index: 2;
     }
 
-     .main-view {
+  .main-view {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -159,8 +159,8 @@
 }
 
 .main-view.animate-back {
-  will-change: opacity;
-  animation: viewSlideBack 0.22s ease-out forwards;
+  will-change: transform, opacity;
+  animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
     .header {
@@ -186,11 +186,11 @@
       color: var(--accent-gold);
     }
 
-            .counter-card {
+         .counter-card {
   margin-top: 18px;
-  background-color: var(--bg-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(35, 27, 21, 0.52);
   border: 1px solid var(--border-subtle);
   border-radius: 18px;
   padding: clamp(18px, 2.8vh, 24px) 16px clamp(16px, 2.4vh, 20px);
@@ -261,15 +261,32 @@
       font-weight: 700;
     }
 
-     .menu-group {
+    .menu-group {
   margin-top: clamp(10px, 1.8vh, 16px);
-  background-color: var(--bg-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(35, 27, 21, 0.52);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
 }
 
+/* Мгновенный матовый слой без задержек при анимации */
+.counter-card::before,
+.menu-group::before {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  background: linear-gradient(rgba(28, 21, 16, 0.55), rgba(28, 21, 16, 0.55)), url('./fon.jpg?v=5') center/cover no-repeat fixed;
+  filter: blur(12px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.counter-card > *,
+.menu-group > * {
+  position: relative;
+  z-index: 1;
+}
     .menu-item {
       display: flex;
       align-items: center;
@@ -597,10 +614,10 @@
 }
 
 @keyframes viewSlideBack {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
+  0% { transform: translateX(-18px); opacity: 0.96; }
+  100% { transform: translateX(0); opacity: 1; }
 }
-
+    
 .subview.animate-back {
   display: flex;
   animation: viewSlideBack 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -2817,24 +2834,24 @@
       }
     }
 
-            function goHome() {
-      haptic('select');
-      toggleVerseFocus(false);
-      toggleSavedCardFocus(null);
-      const subviews = document.querySelectorAll('.subview');
-      for (const sv of subviews) sv.classList.remove('active');
+        function goHome() {
+  haptic('select');
+  toggleVerseFocus(false);
+  toggleSavedCardFocus(null);
+  const subviews = document.querySelectorAll('.subview');
+  for (const sv of subviews) sv.classList.remove('active');
 
-      document.body.classList.remove('in-subview');
-      const mainView = document.getElementById('main-view');
-      mainView.classList.remove('hidden', 'animate-back');
-      void mainView.offsetWidth;
-      mainView.classList.add('animate-back');
-      setTimeout(() => mainView.classList.remove('animate-back'), 300);
-      window.scrollTo(0, 0);
+  document.body.classList.remove('in-subview');
+  const mainView = document.getElementById('main-view');
+  mainView.classList.remove('hidden', 'animate-back');
+  void mainView.offsetWidth;
+  mainView.classList.add('animate-back');
+  setTimeout(() => mainView.classList.remove('animate-back'), 300);
+  window.scrollTo(0, 0);
 
-      if (tg && tg.BackButton) tg.BackButton.hide();
-      updateDashboard();
-    }
+  if (tg && tg.BackButton) tg.BackButton.hide();
+  updateDashboard();
+}
 
         const sosFlipper = document.getElementById('sos-flipper');
     const holdFillFront = document.getElementById('hold-fill-front');
