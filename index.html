@@ -152,14 +152,19 @@
 }
 
 .main-view.hidden {
-  display: none;
+  position: fixed;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
-    body.in-subview .bg-photo,
+
+body.in-subview .bg-photo,
 body.in-subview .bg-tint {
-  opacity: 0;
+  visibility: hidden;
 }
 
 .main-view.animate-back {
+  will-change: transform, opacity;
   animation: viewSlideBack 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -186,11 +191,12 @@ body.in-subview .bg-tint {
       color: var(--accent-gold);
     }
 
-             .counter-card {
+              .counter-card {
       margin-top: 18px;
       background-color: var(--bg-card);
-                     backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
+      transform: translateZ(0);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
       padding: clamp(18px, 2.8vh, 24px) 16px clamp(16px, 2.4vh, 20px);
@@ -261,14 +267,15 @@ body.in-subview .bg-tint {
       font-weight: 700;
     }
 
-    .menu-group {
-  margin-top: clamp(10px, 1.8vh, 16px);
-  background-color: var(--bg-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-}
+       .menu-group {
+      margin-top: clamp(10px, 1.8vh, 16px);
+      background-color: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transform: translateZ(0);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+    }
 
     .menu-item {
       display: flex;
@@ -2817,15 +2824,15 @@ body.in-subview .bg-tint {
       }
     }
 
-          function goHome() {
+            function goHome() {
       haptic('select');
-              document.body.classList.remove('in-subview');
       toggleVerseFocus(false);
       toggleSavedCardFocus(null);
       const subviews = document.querySelectorAll('.subview');
       for (const sv of subviews) sv.classList.remove('active');
 
-           const mainView = document.getElementById('main-view');
+      document.body.classList.remove('in-subview');
+      const mainView = document.getElementById('main-view');
       mainView.classList.remove('hidden', 'animate-back');
       void mainView.offsetWidth;
       mainView.classList.add('animate-back');
