@@ -2055,29 +2055,32 @@ body.in-subview .bg-tint {
 
   <div class="sos-section">
     <div class="sos-btn-wrap">
-                 <div class="sos-flipper" id="sos-flipper">
-        <div class="sos-face sos-front" id="sos-front">
-          <div class="hold-ring-fill" id="hold-fill-front"></div>
-          <span class="sos-text" id="sos-front-label">SOS</span>
+      <div class="sos-pitch" id="sos-pitch">
+        <div class="sos-flipper" id="sos-flipper">
+          <div class="sos-face sos-front" id="sos-front">
+            <div class="hold-ring-fill" id="hold-fill-front"></div>
+            <span class="sos-text" id="sos-front-label">SOS</span>
 
-          <div class="wheel-container" id="wheel-container">
-            <svg class="wheel-pointer" id="wheel-pointer" viewBox="0 0 24 18" fill="currentColor">
-              <path d="M12 18L2 2h20L12 18z"/>
-            </svg>
-            <div class="wheel-disc" id="wheel-disc"></div>
-            <div class="wheel-center-btn" id="wheel-center-btn">PUSH</div>
+            <div class="wheel-container" id="wheel-container">
+              <svg class="wheel-pointer" id="wheel-pointer" viewBox="0 0 24 18" fill="currentColor">
+                <path d="M12 18L2 2h20L12 18z"/>
+              </svg>
+              <div class="wheel-disc" id="wheel-disc"></div>
+              <div class="wheel-center-btn" id="wheel-center-btn">PUSH</div>
+            </div>
           </div>
-        </div>
 
-              <div class="sos-face sos-back" id="sos-back">
-          <span class="success-text">SUCCESS</span>
-          <span class="success-sub">Нажми, чтобы отметить день</span>
+          <div class="sos-face sos-back" id="sos-back">
+            <span class="success-text">SUCCESS</span>
+            <span class="success-sub">Нажми, чтобы отметить день</span>
+          </div>
         </div>
       </div>
     </div>
-    <div class="sos-hint">Нажми, если нужна помощь</div>
+        <div class="sos-hint">Нажми, если нужна помощь</div>
   </div>
 </div>
+  
 <!-- Экран: Слово на каждый день -->
 <div class="subview" id="view-daily">
   <div class="daily-bg-photo"></div>
@@ -2937,7 +2940,10 @@ body.in-subview .bg-tint {
       disc.innerHTML = svg;
     })();
 
-      function openRouletteStandby(dir = -1) {
+         const sosPitch = document.getElementById('sos-pitch');
+    let pitchAngle = 0;
+
+    function openRouletteStandby(dir = -1) {
       if (isCoinSpinning) return;
       resetHoldVisuals();
       haptic('select');
@@ -2951,23 +2957,17 @@ body.in-subview .bg-tint {
       btnEl.textContent = 'PUSH';
       rouletteState = 'ready';
 
-      // 1. Запускаем 3D-кувырок в вертикальной плоскости:
-      // если тянем сверху вниз (dir = -1) -> rotateX(-360deg)
-      // если тянем снизу вверх (dir = 1) -> rotateX(360deg)
-      sosFlipper.style.transition = 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)';
-      sosFlipper.style.transform = 'rotateX(' + (dir * 360) + 'deg)';
+      pitchAngle += dir * 360;
+      sosPitch.style.transition = 'transform 0.52s cubic-bezier(0.22, 1, 0.36, 1)';
+      sosPitch.style.transform = 'rotateX(' + pitchAngle + 'deg)';
 
-      // 2. Через 150 мс (когда монета встаёт ребром к экрану) переключаем её вид на колесо
-      setTimeout(() => {
-        sosFlipper.classList.remove('flipped');
-        sosFlipper.classList.add('roulette-mode');
-      }, 150);
-
-      // 3. После завершения анимации (560 мс) очищаем inline-стили, чтобы следующие свайпы работали чисто
       setTimeout(() => {
         sosFlipper.style.transition = 'none';
-        sosFlipper.style.transform = '';
-      }, 560);
+        sosFlipper.classList.remove('flipped');
+        sosFlipper.classList.add('roulette-mode');
+        void sosFlipper.offsetWidth;
+        sosFlipper.style.transition = '';
+      }, 150);
     }
 
     function spinFateCoin() {
@@ -3040,32 +3040,33 @@ body.in-subview .bg-tint {
       }, 4650);
     }
 
-           function resetCoinMode(completed = true, dir = 1) {
+              function resetCoinMode(completed = true, dir = 1) {
       if (isCoinSpinning) return;
+
+      const frontEl = document.getElementById('sos-front');
+      const pointerEl = document.getElementById('wheel-pointer');
+
       if (completed) {
         haptic('heavy');
         flashGreenScreen();
-      } else {
-        haptic('select');
+        frontEl.classList.remove('rare-gold', 'rare-silver');
+        pointerEl.style.color = '';
+        sosFlipper.classList.remove('roulette-mode', 'flipped');
+        rouletteState = 'idle';
+        return;
       }
 
-      // Кувырок обратно в сторону свайпа
-      sosFlipper.style.transition = 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)';
-      sosFlipper.style.transform = 'rotateX(' + (dir * 360) + 'deg)';
+      haptic('select');
+      pitchAngle += dir * 360;
+      sosPitch.style.transition = 'transform 0.52s cubic-bezier(0.22, 1, 0.36, 1)';
+      sosPitch.style.transform = 'rotateX(' + pitchAngle + 'deg)';
 
-      // В момент ребра (150 мс) возвращаем красную сторону SOS
       setTimeout(() => {
-        const frontEl = document.getElementById('sos-front');
         frontEl.classList.remove('rare-gold', 'rare-silver');
-        document.getElementById('wheel-pointer').style.color = '';
+        pointerEl.style.color = '';
         sosFlipper.classList.remove('roulette-mode', 'flipped');
         rouletteState = 'idle';
       }, 150);
-
-      setTimeout(() => {
-        sosFlipper.style.transition = 'none';
-        sosFlipper.style.transform = '';
-      }, 560);
     }
 
     sosFlipper.addEventListener('pointerdown', (e) => {
@@ -3098,18 +3099,14 @@ body.in-subview .bg-tint {
       }, 5000);
     });
 
-     sosFlipper.addEventListener('pointermove', (e) => {
+    sosFlipper.addEventListener('pointermove', (e) => {
       if (isCoinSpinning || isSwiped || !isHolding) return;
       const dx = e.clientX - pointerStartX;
       const dy = e.clientY - pointerStartY;
 
-      // Вертикальный свайп (сверху вниз или снизу вверх)
       if (Math.abs(dy) > 38 && Math.abs(dy) > Math.abs(dx)) {
         isSwiped = true;
-        // Если палец идёт вниз (dy > 0) -> dir = -1 (кувырок сверху вниз)
-        // Если палец идёт вверх (dy < 0) -> dir = 1 (кувырок снизу вверх)
         const dir = dy > 0 ? -1 : 1;
-
         if (sosFlipper.classList.contains('roulette-mode')) {
           resetCoinMode(false, dir);
         } else {
@@ -3118,13 +3115,9 @@ body.in-subview .bg-tint {
         return;
       }
 
-      // Горизонтальный свайп (SOS <-> SUCCESS)
       if (!sosFlipper.classList.contains('roulette-mode') && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
         isSwiped = true;
         resetHoldVisuals();
-        // Очищаем inline-трансформации от предыдущих кувырков, чтобы класс .flipped сработал чисто
-        sosFlipper.style.transition = '';
-        sosFlipper.style.transform = '';
         sosFlipper.classList.toggle('flipped');
         haptic('select');
       }
