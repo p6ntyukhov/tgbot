@@ -414,39 +414,103 @@ body.in-subview .bg-tint {
       transform: rotateY(180deg) scale(0.95);
       background-color: #364A25;
     }
-    /* Режим Монеты Судьбы */
-.sos-flipper.coin-mode .sos-front {
-  background: radial-gradient(circle at 35% 30%, #F5D58E 0%, #CCA97E 45%, #8C6635 100%);
-  border: 2px solid #FFF2D6;
-  box-shadow: 0 12px 32px rgba(212, 168, 118, 0.45), inset 0 0 16px rgba(255, 255, 255, 0.35);
-}
+      /* Минималистичное круглое колесо с секторами и кнопкой по центру */
+    .sos-flipper.roulette-mode .sos-front {
+      background-color: #1A130F;
+      border: 1.5px solid rgba(243, 234, 216, 0.22);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      padding: 0;
+    }
 
-.sos-flipper.coin-mode .sos-back {
-  background: radial-gradient(circle at 35% 30%, #E0E5EC 0%, #9BA5B4 50%, #4E5663 100%);
-  border: 2px solid #F0F4F8;
-  box-shadow: 0 12px 32px rgba(155, 165, 180, 0.35), inset 0 0 16px rgba(255, 255, 255, 0.3);
-  transform: rotateX(180deg);
-}
+    .sos-flipper.roulette-mode .sos-front.rare-gold {
+      border-color: #FFD700;
+      box-shadow: 0 0 28px rgba(255, 215, 0, 0.35);
+    }
 
-.coin-symbol {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #1A130F;
-  position: relative;
-  z-index: 3;
-}
+    .sos-flipper.roulette-mode .sos-front.rare-silver {
+      border-color: #D8E0EA;
+      box-shadow: 0 0 26px rgba(216, 224, 234, 0.3);
+    }
 
-.sos-flipper.coin-mode .sos-text,
-.sos-flipper.coin-mode .success-text,
-.sos-flipper.coin-mode .success-sub {
-  display: none;
-}
+    .sos-flipper.roulette-mode .sos-text,
+    .sos-flipper.roulette-mode .hold-ring-fill {
+      display: none;
+    }
 
-.sos-flipper.coin-mode .coin-symbol {
-  display: flex;
-}
+    .wheel-container {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+    }
+
+    .sos-flipper.roulette-mode .wheel-container {
+      display: flex;
+    }
+
+    .wheel-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      will-change: transform;
+      transform: rotate(0deg);
+    }
+
+    .wheel-disc svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 12px;
+      color: var(--accent-gold);
+      z-index: 6;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+      transition: color 0.2s ease;
+    }
+
+    .wheel-center-btn {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background-color: #18120E;
+      border: 1.5px solid rgba(243, 234, 216, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--cream-main);
+      z-index: 5;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+      transition: transform 0.1s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sos-front:active .wheel-center-btn {
+      transform: scale(0.93);
+    }
+
+    .sos-flipper.roulette-mode .sos-front.rare-gold .wheel-center-btn {
+      border-color: #FFD700;
+      color: #FFD700;
+    }
+
+    .sos-flipper.roulette-mode .sos-front.rare-silver .wheel-center-btn {
+      border-color: #D8E0EA;
+      color: #D8E0EA;
+    }
              .success-text {
       font-size: 32px;
       font-weight: 900;
@@ -1976,45 +2040,25 @@ body.in-subview .bg-tint {
 
   <div class="sos-section">
     <div class="sos-btn-wrap">
-           <div class="sos-flipper" id="sos-flipper">
+                 <div class="sos-flipper" id="sos-flipper">
         <div class="sos-face sos-front" id="sos-front">
           <div class="hold-ring-fill" id="hold-fill-front"></div>
           <span class="sos-text" id="sos-front-label">SOS</span>
-          
-          <!-- Золотая сторона: Венок оливы (1%) -->
-          <div class="coin-symbol" id="coin-gold">
-            <svg width="88" height="88" viewBox="0 0 24 24" fill="none" stroke="#2B1C08" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 21c-4.5-1.5-8-5.5-8-11 0-2.5 1-5 2.5-7"/>
-              <path d="M12 21c4.5-1.5 8-5.5 8-11 0-2.5-1-5-2.5-7"/>
-              <path d="M4.5 13c1.5 0 3 .8 3.5 2-1.5.5-3 0-3.5-2z"/>
-              <path d="M19.5 13c-1.5 0-3 .8-3.5 2 1.5.5 3 0 3.5-2z"/>
-              <path d="M4.2 9c1.5-.3 3 .3 3.8 1.5-1.4.8-3 .5-3.8-1.5z"/>
-              <path d="M19.8 9c-1.5-.3-3 .3-3.8 1.5 1.4.8 3 .5 3.8-1.5z"/>
-              <path d="M5.5 5.2c1.4-.5 2.9-.1 3.8 1-1.3 1-2.9.9-3.8-1z"/>
-              <path d="M18.5 5.2c-1.4-.5-2.9-.1-3.8 1 1.3 1 2.9.9 3.8-1z"/>
-              <circle cx="12" cy="11" r="2.2" fill="#2B1C08"/>
+
+          <div class="wheel-container" id="wheel-container">
+            <svg class="wheel-pointer" id="wheel-pointer" viewBox="0 0 24 18" fill="currentColor">
+              <path d="M12 18L2 2h20L12 18z"/>
             </svg>
+            <div class="wheel-disc" id="wheel-disc"></div>
+            <div class="wheel-center-btn" id="wheel-center-btn">Старт</div>
           </div>
         </div>
 
         <div class="sos-face sos-back" id="sos-back">
           <span class="success-text">SUCCESS</span>
           <span class="success-sub">Нажми, чтобы отметить день</span>
-
-                <!-- Серебряная сторона: Череп (99%) -->
-          <div class="coin-symbol" id="coin-silver">
-            <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#181C22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="9" cy="12" r="1.5" fill="#181C22"/>
-              <circle cx="15" cy="12" r="1.5" fill="#181C22"/>
-              <path d="M8 20v-3a8 8 0 1 1 8 0v3"/>
-              <path d="M12 17v3"/>
-              <path d="M10 20h4"/>
-              <path d="M12 14l-.8 1.5h1.6L12 14z" fill="#181C22"/>
-            </svg>
-          </div>
         </div>
       </div>
-    </div>
        <div class="sos-hint">Нажми, если нужна помощь</div>
   </div>
 </div>
@@ -2770,56 +2814,214 @@ body.in-subview .bg-tint {
       sosFrontLabel.textContent = 'SOS';
     }
 
-     function spinFateCoin() {
+      const WHEEL_SECTORS = [
+      {
+        short: 'Молитва',
+        fullText: 'Отойди в тишину на 7 минут и поговори с Богом своими словами — честно расскажи Ему о том, что сейчас внутри, и попроси сил устоять.',
+        ref: '1 Фес. 5:17 — «Непрестанно молитесь»',
+        weight: 0.194,
+        color: '#2A2018',
+        textColor: '#F3EAD8',
+        rarity: 'normal'
+      },
+      {
+        short: '1 глава',
+        fullText: 'Открой любое из четырёх Евангелий и прочитай одну главу медленно и вдумчиво, вслушиваясь в каждое слово Христа.',
+        ref: 'Ин. 8:32 — «И познаете истину, и истина сделает вас свободными»',
+        weight: 0.194,
+        color: '#1F1712',
+        textColor: '#E6CFAF',
+        rarity: 'normal'
+      },
+      {
+        short: 'Псалом 50',
+        fullText: 'Прочитай Псалом 50 вслух от начала до конца как свою личную молитву покаяния и обновления сердца.',
+        ref: 'Пс. 50:12 — «Сердце чистое сотвори во мне, Боже»',
+        weight: 0.194,
+        color: '#2A2018',
+        textColor: '#F3EAD8',
+        rarity: 'normal'
+      },
+      {
+        short: 'Нагорная • 2%',
+        fullText: 'РЕДКИЙ ВЫЗОВ (2%): Прочитай вслух всю Нагорную проповедь целиком (Евангелие от Матфея, главы 5, 6 и 7), а затем проведи 15 минут в тихой молитве.',
+        ref: 'Мф. 5–7 — «Блаженны чистые сердцем, ибо они Бога узрят»',
+        weight: 0.02,
+        color: '#3B424C',
+        textColor: '#E6EDF5',
+        rarity: 'silver'
+      },
+      {
+        short: 'За ближнего',
+        fullText: 'Переключи фокус с себя: вспомни друга, родного человека или того, кому сейчас тяжело, и искренне помолись за него.',
+        ref: 'Иак. 5:16 — «Молитесь друг за друга, чтобы исцелиться»',
+        weight: 0.194,
+        color: '#1F1712',
+        textColor: '#E6CFAF',
+        rarity: 'normal'
+      },
+      {
+        short: '10 спасибо',
+        fullText: 'Назови вслух 10 конкретных вещей, людей или событий сегодняшнего дня, за которые ты благодарен Богу прямо сейчас.',
+        ref: '1 Фес. 5:18 — «За всё благодарите»',
+        weight: 0.194,
+        color: '#2A2018',
+        textColor: '#F3EAD8',
+        rarity: 'normal'
+      },
+      {
+        short: 'Евангелие • 1%',
+        fullText: 'УЛЬТРА-ВЫЗОВ (1%): Выбери одно из четырёх Евангелий (от Матфея, Марка, Луки или Иоанна) и прочитай его целиком от первой до последней главы.',
+        ref: 'Ин. 1:1 — «В начале было Слово, и Слово было у Бога, и Слово было Бог»',
+        weight: 0.01,
+        color: '#5C4418',
+        textColor: '#FFD700',
+        rarity: 'gold'
+      }
+    ];
+
+    let wheelAngle = 0;
+    let rouletteState = 'idle';
+
+    (function buildMinimalWheelSVG() {
+      const disc = document.getElementById('wheel-disc');
+      if (!disc) return;
+      const count = WHEEL_SECTORS.length;
+      const step = 360 / count;
+      const cx = 100, cy = 100, r = 98;
+      let svg = '<svg viewBox="0 0 200 200">';
+
+      for (let i = 0; i < count; i++) {
+        const s = WHEEL_SECTORS[i];
+        const startDeg = i * step - 90;
+        const endDeg = startDeg + step;
+        const midDeg = startDeg + step / 2;
+
+        const rad1 = (startDeg * Math.PI) / 180;
+        const rad2 = (endDeg * Math.PI) / 180;
+        const x1 = cx + r * Math.cos(rad1);
+        const y1 = cy + r * Math.sin(rad1);
+        const x2 = cx + r * Math.cos(rad2);
+        const y2 = cy + r * Math.sin(rad2);
+
+        const d = 'M ' + cx + ' ' + cy + ' L ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' A ' + r + ' ' + r + ' 0 0 1 ' + x2.toFixed(2) + ' ' + y2.toFixed(2) + ' Z';
+        svg += '<path d="' + d + '" fill="' + s.color + '" stroke="rgba(243,234,216,0.14)" stroke-width="0.9"/>';
+
+        const textR = 66;
+        const radMid = (midDeg * Math.PI) / 180;
+        const tx = cx + textR * Math.cos(radMid);
+        const ty = cy + textR * Math.sin(radMid);
+        const rot = midDeg + 90;
+
+        svg += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" fill="' + s.textColor + '" font-size="7.4" font-weight="700" font-family="Inter, sans-serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + rot.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')">' + s.short + '</text>';
+      }
+
+      svg += '</svg>';
+      disc.innerHTML = svg;
+    })();
+
+    function openRouletteStandby() {
       if (isCoinSpinning) return;
+      resetHoldVisuals();
+      haptic('select');
+
+      const frontEl = document.getElementById('sos-front');
+      const btnEl = document.getElementById('wheel-center-btn');
+      const pointerEl = document.getElementById('wheel-pointer');
+
+      frontEl.classList.remove('rare-gold', 'rare-silver');
+      pointerEl.style.color = '';
+      btnEl.textContent = 'Старт';
+      rouletteState = 'ready';
+
+      sosFlipper.classList.remove('flipped');
+      sosFlipper.classList.add('roulette-mode');
+    }
+    function spinFateCoin() {
+      if (isCoinSpinning || rouletteState === 'spinning') return;
       isCoinSpinning = true;
+      rouletteState = 'spinning';
       resetHoldVisuals();
       haptic('heavy');
 
-      // Принудительный сброс в 0deg, чтобы 2-й, 3-й и 10-й свайпы срабатывали безотказно
-      sosFlipper.style.transition = 'none';
-      sosFlipper.style.transform = 'rotateX(0deg)';
-      sosFlipper.classList.remove('flipped');
-      sosFlipper.classList.add('coin-mode');
-      void sosFlipper.offsetWidth;
+      const frontEl = document.getElementById('sos-front');
+      const discEl = document.getElementById('wheel-disc');
+      const btnEl = document.getElementById('wheel-center-btn');
+      const pointerEl = document.getElementById('wheel-pointer');
 
-      // 0.1% шанс на золото (0deg — венок), 99.9% на серебро (-180deg — череп)
-      const isGold = Math.random() < 0.001;
-      const fullSpins = 18;
-      // Минус задаёт кувырок строго сверху вниз — по ходу движения пальца
-      const targetAngle = -((fullSpins * 360) + (isGold ? 0 : 180));
+      frontEl.classList.remove('rare-gold', 'rare-silver');
+      pointerEl.style.color = '';
+      btnEl.textContent = '...';
 
-      let tickDelay = 65;
-      function scheduleCoinTick() {
+      const roll = Math.random();
+      let acc = 0;
+      let winIndex = 0;
+      for (let i = 0; i < WHEEL_SECTORS.length; i++) {
+        acc += WHEEL_SECTORS[i].weight;
+        if (roll <= acc) {
+          winIndex = i;
+          break;
+        }
+      }
+      const winner = WHEEL_SECTORS[winIndex];
+
+      const stepDeg = 360 / WHEEL_SECTORS.length;
+      const sectorCenterAngle = winIndex * stepDeg + stepDeg / 2;
+      const jitter = (Math.random() - 0.5) * (stepDeg * 0.45);
+      const targetMod = (360 - sectorCenterAngle + jitter + 360) % 360;
+      const currentMod = ((wheelAngle % 360) + 360) % 360;
+      const delta = (targetMod - currentMod + 360) % 360;
+
+      wheelAngle += 360 * 7 + delta;
+
+      let tickDelay = 60;
+      function scheduleWheelTick() {
         if (!isCoinSpinning) return;
         haptic('select');
-        tickDelay = Math.min(450, Math.round(tickDelay * 1.13));
-        coinHapticTimer = setTimeout(scheduleCoinTick, tickDelay);
+        tickDelay = Math.min(420, Math.round(tickDelay * 1.14));
+        coinHapticTimer = setTimeout(scheduleWheelTick, tickDelay);
       }
-      scheduleCoinTick();
+      scheduleWheelTick();
 
-      sosFlipper.style.transition = 'transform 5.5s cubic-bezier(0.12, 0.85, 0.25, 1)';
-      sosFlipper.style.transform = 'rotateX(' + targetAngle + 'deg)';
+      discEl.style.transition = 'transform 4.6s cubic-bezier(0.14, 0.86, 0.24, 1)';
+      discEl.style.transform = 'rotate(' + wheelAngle.toFixed(1) + 'deg)';
 
       setTimeout(() => {
         clearTimeout(coinHapticTimer);
         isCoinSpinning = false;
+        rouletteState = 'done';
         haptic('heavy');
-        sosFlipper.style.transition = 'none';
-        sosFlipper.style.transform = isGold ? 'rotateX(0deg)' : 'rotateX(-180deg)';
-      }, 5550);
+
+        if (winner.rarity === 'gold') {
+          frontEl.classList.add('rare-gold');
+          pointerEl.style.color = '#FFD700';
+        } else if (winner.rarity === 'silver') {
+          frontEl.classList.add('rare-silver');
+          pointerEl.style.color = '#D8E0EA';
+        }
+        btnEl.textContent = 'Готово';
+
+        setTimeout(() => {
+          openUniversalFocus(winner.fullText, winner.ref);
+        }, 420);
+      }, 4650);
     }
 
-    function resetCoinMode() {
+    function resetCoinMode(completed = true) {
       if (isCoinSpinning) return;
-      haptic('select');
-      sosFlipper.classList.remove('coin-mode', 'flipped');
-      sosFlipper.style.transition = 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)';
-      sosFlipper.style.transform = 'rotateX(0deg)';
-      setTimeout(() => {
-        sosFlipper.style.transition = '';
-        sosFlipper.style.transform = '';
-      }, 560);
+      if (completed) {
+        haptic('heavy');
+        flashGreenScreen();
+      } else {
+        haptic('select');
+      }
+      const frontEl = document.getElementById('sos-front');
+      frontEl.classList.remove('rare-gold', 'rare-silver');
+      document.getElementById('wheel-pointer').style.color = '';
+      sosFlipper.classList.remove('roulette-mode', 'flipped');
+      sosFlipper.style.transition = '';
+      sosFlipper.style.transform = '';
+      rouletteState = 'idle';
     }
 
     sosFlipper.addEventListener('pointerdown', (e) => {
@@ -2830,7 +3032,7 @@ body.in-subview .bg-tint {
       isSwiped = false;
       isHolding = true;
 
-      if (sosFlipper.classList.contains('flipped') || sosFlipper.classList.contains('coin-mode')) return;
+      if (sosFlipper.classList.contains('flipped') || sosFlipper.classList.contains('roulette-mode')) return;
 
       holdInterval = setInterval(() => {
         if (!isHolding) return;
@@ -2857,15 +3059,17 @@ body.in-subview .bg-tint {
       const dx = e.clientX - pointerStartX;
       const dy = e.clientY - pointerStartY;
 
-      // Свайп сверху вниз запускает раскрутку монеты
-      if (dy > 42 && Math.abs(dy) > Math.abs(dx)) {
+      if (Math.abs(dy) > 38 && Math.abs(dy) > Math.abs(dx)) {
         isSwiped = true;
-        spinFateCoin();
+        if (sosFlipper.classList.contains('roulette-mode')) {
+          resetCoinMode(false);
+        } else {
+          openRouletteStandby();
+        }
         return;
       }
 
-      // Горизонтальный свайп переворачивает SOS <-> SUCCESS
-      if (!sosFlipper.classList.contains('coin-mode') && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+      if (!sosFlipper.classList.contains('roulette-mode') && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
         isSwiped = true;
         resetHoldVisuals();
         sosFlipper.classList.toggle('flipped');
@@ -2880,8 +3084,12 @@ body.in-subview .bg-tint {
       resetHoldVisuals();
 
       if (wasHolding && !isSwiped && elapsed < 450) {
-        if (sosFlipper.classList.contains('coin-mode')) {
-          resetCoinMode();
+        if (sosFlipper.classList.contains('roulette-mode')) {
+          if (rouletteState === 'ready') {
+            spinFateCoin();
+          } else if (rouletteState === 'done') {
+            resetCoinMode(true);
+          }
         } else if (sosFlipper.classList.contains('flipped')) {
           recordSuccess();
         } else {
@@ -2890,7 +3098,7 @@ body.in-subview .bg-tint {
       }
     });
 
-        sosFlipper.addEventListener('pointercancel', () => {
+    sosFlipper.addEventListener('pointercancel', () => {
       isSwiped = false;
       resetHoldVisuals();
     });
