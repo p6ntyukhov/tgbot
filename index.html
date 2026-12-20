@@ -407,13 +407,14 @@
       transition: none !important;
     }
 
-   .sos-face {
+  .sos-face {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  padding: 0 20px; /* Защита от прилипания текста к краям круга */
+  padding: 0 20px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  will-change: transform;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -424,6 +425,8 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
   transition: transform 0.09s ease, background-color 0.09s ease;
 }
+
+
 
                   .sos-flipper:not(.roulette-mode) .sos-front {
       background-color: #8F2622 !important;
@@ -1989,10 +1992,7 @@
       text-align: right;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
-    .sos-pitch.is-pitching .sos-flipper.flipped .sos-back {
-      backface-visibility: visible;
-      -webkit-backface-visibility: visible;
-    }
+   
   </style>
 </head>
 <body>
@@ -3202,7 +3202,7 @@
       const dx = x - pointerStartX;
       const dy = y - pointerStartY;
 
-      // 1. Горизонтальный свайп влево/вправо
+          // 1. Горизонтальный свайп влево/вправо
       if (!sosFlipper.classList.contains('roulette-mode') && Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.1) {
         isSwiped = true;
         resetHoldVisuals();
@@ -3211,10 +3211,13 @@
         sosPitch.classList.remove('is-pitching');
         sosPitch.style.transition = '';
         sosPitch.style.transform = '';
+        sosFlipper.style.pointerEvents = 'none';
         sosFlipper.classList.toggle('flipped');
+        setTimeout(() => { sosFlipper.style.pointerEvents = ''; }, 300);
         haptic('select');
         return true;
       }
+
 
       // 2. Вертикальный свайп (ловит даже самый быстрый щелчок пальцем от 14px)
       if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx) * 1.5) {
