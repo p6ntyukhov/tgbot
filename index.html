@@ -2050,7 +2050,7 @@ body.in-subview .bg-tint {
               <path d="M12 18L2 2h20L12 18z"/>
             </svg>
             <div class="wheel-disc" id="wheel-disc"></div>
-            <div class="wheel-center-btn" id="wheel-center-btn">Старт</div>
+            <div class="wheel-center-btn" id="wheel-center-btn">PUSH</div>
           </div>
         </div>
 
@@ -2815,67 +2815,67 @@ body.in-subview .bg-tint {
       sosFrontLabel.textContent = 'SOS';
     }
 
-      const WHEEL_SECTORS = [
+         const WHEEL_SECTORS = [
       {
-        short: 'Молитва',
+        short: '?',
         fullText: 'Отойди в тишину на 7 минут и поговори с Богом своими словами — честно расскажи Ему о том, что сейчас внутри, и попроси сил устоять.',
         ref: '1 Фес. 5:17 — «Непрестанно молитесь»',
         weight: 0.194,
-        color: '#2A2018',
+        color: '#261C15',
         textColor: '#F3EAD8',
         rarity: 'normal'
       },
       {
-        short: '1 глава',
+        short: '?',
         fullText: 'Открой любое из четырёх Евангелий и прочитай одну главу медленно и вдумчиво, вслушиваясь в каждое слово Христа.',
         ref: 'Ин. 8:32 — «И познаете истину, и истина сделает вас свободными»',
         weight: 0.194,
-        color: '#1F1712',
+        color: '#1C140F',
         textColor: '#E6CFAF',
         rarity: 'normal'
       },
       {
-        short: 'Псалом 50',
+        short: '?',
         fullText: 'Прочитай Псалом 50 вслух от начала до конца как свою личную молитву покаяния и обновления сердца.',
         ref: 'Пс. 50:12 — «Сердце чистое сотвори во мне, Боже»',
         weight: 0.194,
-        color: '#2A2018',
-        textColor: '#F3EAD8',
+        color: '#2D2118',
+        textColor: '#CCA97E',
         rarity: 'normal'
       },
       {
-        short: 'Нагорная • 2%',
+        short: '?',
         fullText: 'РЕДКИЙ ВЫЗОВ (2%): Прочитай вслух всю Нагорную проповедь целиком (Евангелие от Матфея, главы 5, 6 и 7), а затем проведи 15 минут в тихой молитве.',
         ref: 'Мф. 5–7 — «Блаженны чистые сердцем, ибо они Бога узрят»',
         weight: 0.02,
-        color: '#3B424C',
-        textColor: '#E6EDF5',
+        color: '#3D2D20',
+        textColor: '#F3EAD8',
         rarity: 'silver'
       },
       {
-        short: 'За ближнего',
+        short: '?',
         fullText: 'Переключи фокус с себя: вспомни друга, родного человека или того, кому сейчас тяжело, и искренне помолись за него.',
         ref: 'Иак. 5:16 — «Молитесь друг за друга, чтобы исцелиться»',
         weight: 0.194,
-        color: '#1F1712',
+        color: '#1C140F',
         textColor: '#E6CFAF',
         rarity: 'normal'
       },
       {
-        short: '10 спасибо',
+        short: '?',
         fullText: 'Назови вслух 10 конкретных вещей, людей или событий сегодняшнего дня, за которые ты благодарен Богу прямо сейчас.',
         ref: '1 Фес. 5:18 — «За всё благодарите»',
         weight: 0.194,
-        color: '#2A2018',
+        color: '#261C15',
         textColor: '#F3EAD8',
         rarity: 'normal'
       },
       {
-        short: 'Евангелие • 1%',
+        short: '?',
         fullText: 'УЛЬТРА-ВЫЗОВ (1%): Выбери одно из четырёх Евангелий (от Матфея, Марка, Луки или Иоанна) и прочитай его целиком от первой до последней главы.',
         ref: 'Ин. 1:1 — «В начале было Слово, и Слово было у Бога, и Слово было Бог»',
         weight: 0.01,
-        color: '#5C4418',
+        color: '#523B1B',
         textColor: '#FFD700',
         rarity: 'gold'
       }
@@ -2906,15 +2906,16 @@ body.in-subview .bg-tint {
         const y2 = cy + r * Math.sin(rad2);
 
         const d = 'M ' + cx + ' ' + cy + ' L ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' A ' + r + ' ' + r + ' 0 0 1 ' + x2.toFixed(2) + ' ' + y2.toFixed(2) + ' Z';
-        svg += '<path d="' + d + '" fill="' + s.color + '" stroke="rgba(243,234,216,0.14)" stroke-width="0.9"/>';
+        svg += '<path d="' + d + '" fill="' + s.color + '" stroke="rgba(243,234,216,0.13)" stroke-width="0.9"/>';
 
-        const textR = 66;
+        // Крупный элегантный знак '?' по центру каждого сектора
+        const textR = 67;
         const radMid = (midDeg * Math.PI) / 180;
         const tx = cx + textR * Math.cos(radMid);
         const ty = cy + textR * Math.sin(radMid);
         const rot = midDeg + 90;
 
-        svg += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" fill="' + s.textColor + '" font-size="7.4" font-weight="700" font-family="Inter, sans-serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + rot.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')">' + s.short + '</text>';
+        svg += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" fill="' + s.textColor + '" font-size="15" font-weight="800" font-family="Lora, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + rot.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')">' + s.short + '</text>';
       }
 
       svg += '</svg>';
@@ -2932,7 +2933,7 @@ body.in-subview .bg-tint {
 
       frontEl.classList.remove('rare-gold', 'rare-silver');
       pointerEl.style.color = '';
-      btnEl.textContent = 'Старт';
+      btnEl.textContent = 'PUSH';
       rouletteState = 'ready';
 
       sosFlipper.classList.remove('flipped');
@@ -3000,7 +3001,7 @@ body.in-subview .bg-tint {
           frontEl.classList.add('rare-silver');
           pointerEl.style.color = '#D8E0EA';
         }
-        btnEl.textContent = 'Готово';
+        btnEl.textContent = 'DONE';
 
         setTimeout(() => {
           openUniversalFocus(winner.fullText, winner.ref);
