@@ -2943,10 +2943,11 @@ body.in-subview .bg-tint {
       disc.innerHTML = svg;
     })();
 
-               const sosPitch = document.getElementById('sos-pitch');
+                const sosPitch = document.getElementById('sos-pitch');
     let pitchAngle = 0;
     let pitchSwapTimer = null;
     let pitchCleanTimer = null;
+    let wasGreenBeforeRoulette = false;
 
     function openRouletteStandby(dir = -1) {
       if (isCoinSpinning) return;
@@ -2965,30 +2966,18 @@ body.in-subview .bg-tint {
       btnEl.textContent = 'PUSH';
       rouletteState = 'ready';
 
-      const wasGreen = sosFlipper.classList.contains('flipped');
+      // Запоминаем, с какой стороны зашли в рулетку (с зелёной SUCCESS или красной SOS)
+      wasGreenBeforeRoulette = sosFlipper.classList.contains('flipped');
       sosPitch.classList.add('is-pitching');
 
-      // Если были на зелёной стороне — мгновенно переводим её в плоскость X, чтобы избежать лишних оборотов в 3D
-      if (wasGreen) {
-        sosFlipper.style.transition = 'none';
-        sosFlipper.classList.remove('flipped');
-        sosFlipper.classList.add('roulette-mode');
-        sosPitch.style.transition = 'none';
-        sosPitch.style.transform = 'rotateX(' + (pitchAngle - dir * 180) + 'deg)';
-        void sosPitch.offsetWidth;
-        sosFlipper.style.transition = '';
-      } else {
-        // С красной стороны делаем ровные пол-оборота (180°) через ребро
-        sosPitch.style.transition = 'none';
-        sosPitch.style.transform = 'rotateX(' + (pitchAngle - dir * 180) + 'deg)';
-        void sosPitch.offsetWidth;
-        sosFlipper.style.transition = 'none';
-        sosFlipper.classList.add('roulette-mode');
-        void sosFlipper.offsetWidth;
-        sosFlipper.style.transition = '';
-      }
+      sosFlipper.style.transition = 'none';
+      sosFlipper.classList.remove('flipped');
+      sosFlipper.classList.add('roulette-mode');
+      sosPitch.style.transition = 'none';
+      sosPitch.style.transform = 'rotateX(' + (pitchAngle - dir * 180) + 'deg)';
+      void sosPitch.offsetWidth;
+      sosFlipper.style.transition = '';
 
-      // Доворачиваем ровно пол-оборота (180°) в положение лицом к экрану
       sosPitch.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
       sosPitch.style.transform = 'rotateX(' + pitchAngle + 'deg)';
 
@@ -3067,7 +3056,7 @@ body.in-subview .bg-tint {
       }, 4650);
     }
 
-    function resetCoinMode(completed = true, dir = 1) {
+       function resetCoinMode(completed = true, dir = 1) {
       if (isCoinSpinning) return;
 
       clearTimeout(pitchSwapTimer);
@@ -3083,6 +3072,7 @@ body.in-subview .bg-tint {
         frontEl.classList.remove('rare-gold', 'rare-silver');
         pointerEl.style.color = '';
         sosFlipper.classList.remove('roulette-mode', 'flipped');
+        wasGreenBeforeRoulette = false;
         rouletteState = 'idle';
         return;
       }
@@ -3090,14 +3080,22 @@ body.in-subview .bg-tint {
       haptic('select');
       sosPitch.classList.add('is-pitching');
 
-      // Ставим стартовый полуоборот -180° и мгновенно подменяем на красную SOS, затем доворачиваем в 0°
-      sosPitch.style.transition = 'none';
-      sosPitch.style.transform = 'rotateX(' + (pitchAngle - dir * 180) + 'deg)';
+      // Возвращаем ровно ту сторону, с которой пришли (зелёную SUCCESS или красную SOS)
+      sosFlipper.style.transition = 'none';
       frontEl.classList.remove('rare-gold', 'rare-silver');
       pointerEl.style.color = '';
-      sosFlipper.classList.remove('roulette-mode', 'flipped');
+      sosFlipper.classList.remove('roulette-mode');
+      if (wasGreenBeforeRoulette) {
+        sosFlipper.classList.add('flipped');
+      } else {
+        sosFlipper.classList.remove('flipped');
+      }
       rouletteState = 'idle';
+
+      sosPitch.style.transition = 'none';
+      sosPitch.style.transform = 'rotateX(' + (pitchAngle - dir * 180) + 'deg)';
       void sosPitch.offsetWidth;
+      sosFlipper.style.transition = '';
 
       sosPitch.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
       sosPitch.style.transform = 'rotateX(' + pitchAngle + 'deg)';
@@ -3106,7 +3104,6 @@ body.in-subview .bg-tint {
         sosPitch.classList.remove('is-pitching');
       }, 370);
     }
-
            const sosBtnWrap = document.getElementById('sos-btn-wrap');
 
     function handleGestureStart(x, y) {
