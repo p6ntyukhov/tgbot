@@ -2005,7 +2005,7 @@ body.in-subview .bg-tint {
       text-align: right;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
-    /* Экран: Полезные материалы (книжная читалка) */
+       /* Экран: Полезные материалы (книжная читалка) */
     #view-materials {
       background-color: #140F0C;
       margin-top: calc(-1 * var(--app-top-offset, 86px));
@@ -2033,7 +2033,7 @@ body.in-subview .bg-tint {
       pointer-events: none;
     }
 
-    #view-materials > *:not(.mat-bg-photo):not(.mat-bottom-fade):not(.mat-bottom-dock) {
+    #view-materials > *:not(.mat-bg-photo):not(.mat-bottom-bar):not(.mat-scrollbar-track) {
       position: relative;
       z-index: 3;
     }
@@ -2121,29 +2121,19 @@ body.in-subview .bg-tint {
       white-space: nowrap;
     }
 
-    /* Прокручиваемая область чтения с заметным ползунком и буфером снизу */
+    /* Прокручиваемая область чтения (нативный ползунок скрыт, работает кастомный) */
     .mat-scroll-area {
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
-      padding: 14px 22px calc(135px + var(--tg-safe-area-inset-bottom, 0px)) 24px;
+      scrollbar-width: none;
+      padding: 14px 24px calc(116px + var(--tg-safe-area-inset-bottom, 0px)) 24px;
       transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .mat-scroll-area::-webkit-scrollbar {
-      width: 3px;
-    }
-
-    .mat-scroll-area::-webkit-scrollbar-track {
-      background: transparent;
-      margin-top: 8px;
-      margin-bottom: 92px;
-    }
-
-    .mat-scroll-area::-webkit-scrollbar-thumb {
-      background: rgba(204, 169, 126, 0.42);
-      border-radius: 10px;
+      display: none;
     }
 
     .mat-scroll-area.switching-out {
@@ -2154,6 +2144,32 @@ body.in-subview .bg-tint {
     .mat-scroll-area.switching-in {
       opacity: 0;
       transform: translateX(14px);
+    }
+
+    /* Кастомный короткий ползунок постоянного размера */
+    .mat-scrollbar-track {
+      position: fixed;
+      right: 5px;
+      top: calc(var(--app-top-offset, 86px) + 56px);
+      bottom: calc(88px + var(--tg-safe-area-inset-bottom, 0px));
+      width: 4.5px;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .mat-scrollbar-track.visible {
+      opacity: 1;
+    }
+
+    .mat-scrollbar-thumb {
+      width: 4.5px;
+      height: 26px;
+      border-radius: 99px;
+      background-color: rgba(204, 169, 126, 0.55);
+      will-change: transform;
+      transform: translateY(0px);
     }
 
     .mat-stretch-inner {
@@ -2193,17 +2209,17 @@ body.in-subview .bg-tint {
       -webkit-user-select: text;
     }
 
-    /* Большая цифра тем же шрифтом Lora, что и основной текст */
+    /* Большая цифра точно по высоте 1-й (верх заглавной) и 2-й (низ) строк */
     .mat-dropcap {
       float: left;
       font-family: 'Lora', Georgia, 'Times New Roman', serif;
-      font-size: 54px;
+      font-size: 51px;
       font-weight: 500;
-      line-height: 0.86;
+      line-height: 0.78;
       color: rgba(204, 169, 126, 0.72);
-      padding-right: 13px;
-      padding-top: 3px;
-      padding-bottom: 2px;
+      padding-right: 12px;
+      margin-top: 5px;
+      margin-bottom: 0;
     }
 
     .mat-article-body p {
@@ -2227,49 +2243,30 @@ body.in-subview .bg-tint {
       padding: 1px 3px;
     }
 
-    /* Мягкий бортик-затемнение перед нижней капсулой */
-    .mat-bottom-fade {
+    /* Непрозрачный нижний бортик с капсулой строго по вертикальному и горизонтальному центру */
+    .mat-bottom-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      height: calc(105px + var(--tg-safe-area-inset-bottom, 0px));
-      background: linear-gradient(
-        180deg,
-        rgba(20, 15, 12, 0) 0%,
-        rgba(20, 15, 12, 0.84) 48%,
-        rgba(20, 15, 12, 0.98) 100%
-      );
-      border-top: 1px solid rgba(243, 234, 216, 0.05);
-      pointer-events: none;
-      z-index: 25;
-    }
-
-    /* Нижняя минималистичная капсула строго по центру экрана */
-    .mat-bottom-dock {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: max(18px, calc(12px + var(--tg-safe-area-inset-bottom, 0px)));
-      z-index: 30;
+      height: calc(74px + var(--tg-safe-area-inset-bottom, 0px));
+      padding-bottom: var(--tg-safe-area-inset-bottom, 0px);
+      background-color: #140F0C;
+      border-top: 1px solid rgba(243, 234, 216, 0.08);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 20px;
-      pointer-events: none;
+      z-index: 30;
     }
 
     .mat-nav-pill {
-      pointer-events: auto;
       width: 100%;
-      max-width: 288px;
-      height: 46px;
+      max-width: 280px;
+      height: 44px;
       border-radius: 100px;
-      background-color: rgba(30, 23, 18, 0.94);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background-color: #1E1712;
       border: 1px solid rgba(243, 234, 216, 0.14);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2278,8 +2275,8 @@ body.in-subview .bg-tint {
     }
 
     .mat-nav-arrow {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: none;
       background: transparent;
@@ -2325,6 +2322,7 @@ body.in-subview .bg-tint {
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     
   </style>
 </head>
@@ -2726,7 +2724,7 @@ body.in-subview .bg-tint {
       </div>
     </div>
 
-       <!-- Прокручиваемый текст -->
+         <!-- Прокручиваемый текст -->
     <div class="mat-scroll-area" id="mat-scroll-area">
       <div class="mat-stretch-inner" id="mat-stretch-inner">
         <div class="mat-article-title" id="mat-article-title">Загрузка...</div>
@@ -2735,11 +2733,13 @@ body.in-subview .bg-tint {
       </div>
     </div>
 
-    <!-- Мягкий бортик перед капсулой -->
-    <div class="mat-bottom-fade"></div>
+    <!-- Статичный короткий ползунок справа -->
+    <div class="mat-scrollbar-track" id="mat-scrollbar-track">
+      <div class="mat-scrollbar-thumb" id="mat-scrollbar-thumb"></div>
+    </div>
 
-    <!-- Нижняя панель перелистывания -->
-    <div class="mat-bottom-dock">
+    <!-- Непрозрачный бортик с капсулой строго по центру -->
+    <div class="mat-bottom-bar">
       <div class="mat-nav-pill">
         <button class="mat-nav-arrow" id="mat-prev-btn" onclick="changeMaterial(-1)" aria-label="Предыдущий текст">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -5022,13 +5022,16 @@ window.addEventListener('resize', alignGlassBackgrounds);
         countEl.textContent = q ? (matchTotal > 0 ? 'Найдено: ' + matchTotal : 'Нет совпадений') : '';
       }
 
-      if (q && matchTotal > 0) {
+          if (q && matchTotal > 0) {
         const firstMark = bodyEl.querySelector('.mat-highlight');
         if (firstMark) {
           firstMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       }
+
+      requestAnimationFrame(updateMaterialScrollbar);
     }
+    
     // --- Раздел "Полезные материалы" (Часть 2: Управление и кнопки) ---
     function changeMaterial(delta) {
       const nextIdx = currentMaterialIndex + delta;
@@ -5077,21 +5080,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
       renderCurrentMaterial();
     }
 
-    function openMaterialSource() {
-      haptic('select');
-      const item = MATERIALS_DATA[currentMaterialIndex];
-      if (!item || !item.sourceUrl) {
-        showMessage('Ссылка на источник для этого текста не указана.');
-        return;
-      }
-      if (tg && tg.openLink) {
-        tg.openLink(item.sourceUrl);
-      } else {
-        window.open(item.sourceUrl, '_blank');
-      }
-    }
-
-       function openMaterialSource() {
+        function openMaterialSource() {
       haptic('select');
       const item = MATERIALS_DATA[currentMaterialIndex];
       if (!item || !item.sourceUrl) {
@@ -5106,7 +5095,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
     }
 
     // Ссылка на твоё приложение / бота при отправке текста
-    const BOT_APP_LINK = 'https://t.me/Stop_fornication_bot';
+    const BOT_APP_LINK = 'https://t.me';
 
     function shareCurrentMaterial() {
       haptic('select');
@@ -5121,11 +5110,33 @@ window.addEventListener('resize', alignGlassBackgrounds);
       shareTextViaTelegram(text);
     }
 
-    // Мягкое пружинящее растяжение текста при прокрутке вниз до упора
+    // Обновление позиции статичного короткого ползунка
+    function updateMaterialScrollbar() {
+      const scroller = document.getElementById('mat-scroll-area');
+      const track = document.getElementById('mat-scrollbar-track');
+      const thumb = document.getElementById('mat-scrollbar-thumb');
+      if (!scroller || !track || !thumb) return;
+
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      if (maxScroll <= 4) {
+        track.classList.remove('visible');
+        return;
+      }
+
+      track.classList.add('visible');
+      const ratio = Math.max(0, Math.min(1, scroller.scrollTop / maxScroll));
+      const travel = Math.max(0, track.clientHeight - thumb.offsetHeight);
+      thumb.style.transform = 'translateY(' + (ratio * travel).toFixed(1) + 'px)';
+    }
+
+    // Мягкое пружинящее растяжение текста при прокрутке и привязка ползунка
     (function setupMaterialRubberScroll() {
       const scroller = document.getElementById('mat-scroll-area');
       const inner = document.getElementById('mat-stretch-inner');
       if (!scroller || !inner) return;
+
+      scroller.addEventListener('scroll', updateMaterialScrollbar, { passive: true });
+      window.addEventListener('resize', updateMaterialScrollbar);
 
       let startY = 0;
       let stretch = 0;
@@ -5167,6 +5178,6 @@ window.addEventListener('resize', alignGlassBackgrounds);
       showMessage('Текст ' + (currentMaterialIndex + 1) + ' из ' + MATERIALS_DATA.length + '. Листай стрелками по бокам.');
     }
 
-  </script>   
+  </script>
 </body>
 </html>
