@@ -2149,16 +2149,16 @@ body.in-subview .bg-tint {
 
     /* Прокручиваемая область чтения */
       /* Прокручиваемая область чтения */
-    .mat-scroll-area {
+  .mat-scroll-area {
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
       scrollbar-width: none;
-      /* ЗАМЕНИ СТАРЫЙ PADDING НА ЭТОТ: */
-      padding: 14px 26px calc(136px + max(24px, calc(16px + var(--tg-safe-area-inset-bottom, 0px)))) 24px;
+      padding: 14px 26px calc(148px + max(36px, calc(20px + var(--tg-safe-area-inset-bottom, 0px)))) 24px;
       transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
 
     .mat-scroll-area::-webkit-scrollbar {
       display: none;
@@ -2174,12 +2174,11 @@ body.in-subview .bg-tint {
       transform: translateX(14px);
     }
 
-    /* Интерактивный длинный ползунок */
-     .mat-scrollbar-track {
+   .mat-scrollbar-track {
       position: fixed;
       right: 0;
       top: calc(var(--app-top-offset, 86px) + 56px);
-      bottom: calc(92px + max(24px, calc(16px + var(--tg-safe-area-inset-bottom, 0px))));
+      bottom: calc(104px + max(36px, calc(20px + var(--tg-safe-area-inset-bottom, 0px))));
       width: 28px;
       z-index: 25;
       opacity: 0;
@@ -2284,14 +2283,13 @@ body.in-subview .bg-tint {
       padding: 0;
     }
 
-   /* Непрозрачный нижний бортик: универсально для кнопок и для жестов */
-    .mat-bottom-bar {
+      .mat-bottom-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       padding-top: 12px;
-      padding-bottom: max(24px, calc(16px + var(--tg-safe-area-inset-bottom, 0px)));
+      padding-bottom: max(36px, calc(20px + var(--tg-safe-area-inset-bottom, 0px)));
       background-color: #140F0C;
       border-top: 1px solid rgba(243, 234, 216, 0.08);
       display: flex;
@@ -2300,6 +2298,7 @@ body.in-subview .bg-tint {
       z-index: 30;
       transition: transform 0.2s ease, opacity 0.18s ease;
     }
+
     /* Когда открыта клавиатура — бортик не выпрыгивает наверх, а прячется под неё */
     body.keyboard-open .mat-bottom-bar {
       opacity: 0;
@@ -5036,19 +5035,17 @@ window.addEventListener('resize', alignGlassBackgrounds);
       });
     }
 
-    // Прокручивает ТОЛЬКО внутреннюю ленту чтения, не сдвигая шапку и весь экран вверх
+       // Прокручивает ТОЛЬКО внутреннюю ленту чтения, не сдвигая шапку и весь экран вверх
     function jumpToNextMaterialMatch() {
       const scroller = document.getElementById('mat-scroll-area');
       const bodyEl = document.getElementById('mat-article-body');
       const jumpBtn = document.getElementById('mat-search-jump-btn');
-      const inputEl = document.getElementById('mat-search-input');
       if (!scroller || !bodyEl) return;
 
       const marks = bodyEl.querySelectorAll('.mat-highlight');
       if (marks.length === 0) return;
 
       haptic('select');
-      if (inputEl) inputEl.blur();
       window.scrollTo(0, 0);
 
       currentMatchCursor = (currentMatchCursor + 1) % marks.length;
