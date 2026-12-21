@@ -2012,30 +2012,26 @@ body.in-subview .bg-tint {
       text-align: right;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
-          /* Экран: Полезные материалы (книжная читалка) */
+           /* Экран: Полезные материалы (книжная читалка) */
     #view-materials {
       background-color: #140F0C;
       margin-top: calc(-1 * var(--app-top-offset, 86px));
-      margin-bottom: calc(-40px - var(--tg-safe-area-inset-bottom, 0px));
+      margin-bottom: calc(-38px - var(--tg-safe-area-inset-bottom, 0px));
       margin-left: calc(-18px - var(--tg-safe-area-inset-left, 0px));
       margin-right: calc(-18px - var(--tg-safe-area-inset-right, 0px));
       padding-top: calc(var(--app-top-offset, 86px) + 2px);
       padding-bottom: 0;
       padding-left: 0;
       padding-right: 0;
-      height: var(--locked-screen-height, 100vh);
-      max-height: var(--locked-screen-height, 100vh);
+      height: 100vh;
+      height: 100dvh;
       position: relative;
       overflow: hidden;
     }
 
-    /* Зафиксированный фон, который не сжимается при появлении клавиатуры */
     .mat-bg-photo {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: var(--locked-screen-height, 100vh);
+      inset: 0;
       background:
         linear-gradient(180deg, rgba(20, 15, 12, 0.86) 0%, rgba(20, 15, 12, 0.78) 55%, rgba(20, 15, 12, 0.94) 100%),
         url('./daily_bg.jpg') center/cover no-repeat;
@@ -2056,6 +2052,7 @@ body.in-subview .bg-tint {
       justify-content: space-between;
       padding: 0 20px 10px;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .mat-top-actions {
@@ -2092,6 +2089,7 @@ body.in-subview .bg-tint {
     .mat-search-wrap {
       display: none;
       padding: 0 20px 10px;
+      flex-shrink: 0;
     }
 
     .mat-search-wrap.open {
@@ -2102,7 +2100,7 @@ body.in-subview .bg-tint {
       display: flex;
       align-items: center;
       gap: 8px;
-      background-color: rgba(24, 18, 14, 0.9);
+      background-color: rgba(24, 18, 14, 0.92);
       border: 1px solid rgba(243, 234, 216, 0.16);
       border-radius: 100px;
       padding: 0 14px;
@@ -2155,14 +2153,9 @@ body.in-subview .bg-tint {
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
-      scroll-behavior: smooth;
       scrollbar-width: none;
-      padding: 14px 26px calc(130px + var(--tg-safe-area-inset-bottom, 0px)) 24px;
+      padding: 14px 26px calc(120px + var(--tg-safe-area-inset-bottom, 0px)) 24px;
       transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .mat-scroll-area.is-dragging-scroll {
-      scroll-behavior: auto;
     }
 
     .mat-scroll-area::-webkit-scrollbar {
@@ -2184,7 +2177,7 @@ body.in-subview .bg-tint {
       position: fixed;
       right: 0;
       top: calc(var(--app-top-offset, 86px) + 56px);
-      bottom: calc(82px + var(--tg-safe-area-inset-bottom, 0px));
+      bottom: calc(84px + var(--tg-safe-area-inset-bottom, 0px));
       width: 28px;
       z-index: 25;
       opacity: 0;
@@ -2254,7 +2247,7 @@ body.in-subview .bg-tint {
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Большая цифра, автокалибруемая под 2 строки */
+    /* Большая цифра строго в диапазоне 2 строк */
     .mat-dropcap {
       float: left;
       font-family: 'Lora', Georgia, 'Times New Roman', serif;
@@ -2281,14 +2274,22 @@ body.in-subview .bg-tint {
       opacity: 0.85;
     }
 
-    /* Непрозрачный нижний бортик до самого края экрана */
+    /* Первичное выделение без разрыва слов и без скачков размера */
+    .mat-highlight {
+      background-color: rgba(204, 169, 126, 0.28);
+      color: inherit;
+      border-radius: 3px;
+      padding: 0;
+    }
+
+    /* Непрозрачный нижний бортик строго до низа экрана */
     .mat-bottom-bar {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: -8px;
-      height: calc(82px + var(--tg-safe-area-inset-bottom, 0px));
-      padding-bottom: calc(8px + var(--tg-safe-area-inset-bottom, 0px));
+      bottom: 0;
+      height: calc(76px + var(--tg-safe-area-inset-bottom, 0px));
+      padding-bottom: var(--tg-safe-area-inset-bottom, 0px);
       background-color: #140F0C;
       border-top: 1px solid rgba(243, 234, 216, 0.08);
       display: flex;
@@ -2759,7 +2760,7 @@ body.in-subview .bg-tint {
     <div class="mat-search-wrap" id="mat-search-wrap">
       <div class="mat-search-box">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--cream-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-               <input type="search" enterkeyhint="search" class="mat-search-input" id="mat-search-input" placeholder="Найти строки в тексте..." oninput="onMaterialSearchInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();jumpToNextMaterialMatch();}">
+               <input type="text" enterkeyhint="search" class="mat-search-input" id="mat-search-input" placeholder="Найти строки в тексте..." oninput="onMaterialSearchInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();jumpToNextMaterialMatch();}">
         <button type="button" class="mat-search-jump-btn" id="mat-search-jump-btn" onclick="jumpToNextMaterialMatch()">Найдено: 0</button>
       </div>
     </div>
@@ -4907,10 +4908,9 @@ body.in-subview .bg-tint {
 alignGlassBackgrounds();
 window.addEventListener('resize', alignGlassBackgrounds);
 
-        // --- Раздел "Полезные материалы" (Часть 1: Отрисовка, автокалибровка и поиск) ---
+            // --- Раздел "Полезные материалы" (Часть 1: Отрисовка, автокалибровка и поиск) ---
     let currentMaterialIndex = 0;
     let materialSearchQuery = '';
-    let matchedParagraphIndices = [];
     let currentMatchCursor = -1;
 
     function initMaterialsView() {
@@ -4922,7 +4922,10 @@ window.addEventListener('resize', alignGlassBackgrounds);
       renderCurrentMaterial();
     }
 
-    // Автоматическая калибровка высоты цифры строго под верх 1-й строки и низ 2-й строки
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
     function calibrateMaterialDropcap() {
       const bodyEl = document.getElementById('mat-article-body');
       if (!bodyEl) return;
@@ -4934,7 +4937,6 @@ window.addEventListener('resize', alignGlassBackgrounds);
       const fontSize = parseFloat(style.fontSize) || 19;
       const lineHeight = parseFloat(style.lineHeight) || (fontSize * 1.62);
 
-      // Расстояние от верха заглавной буквы 1-й строки до базовой линии 2-й строки
       const capHeight = fontSize * 0.72;
       const twoLinesSpan = lineHeight + capHeight;
 
@@ -4956,28 +4958,49 @@ window.addEventListener('resize', alignGlassBackgrounds);
       const navTitleEl = document.getElementById('mat-nav-title');
       const prevBtn = document.getElementById('mat-prev-btn');
       const nextBtn = document.getElementById('mat-next-btn');
+      const jumpBtn = document.getElementById('mat-search-jump-btn');
 
       titleEl.textContent = item.title;
       navTitleEl.textContent = item.num + '. ' + item.title;
       prevBtn.disabled = currentMaterialIndex === 0;
       nextBtn.disabled = currentMaterialIndex === MATERIALS_DATA.length - 1;
 
+      const q = materialSearchQuery.trim();
+      const regex = q ? new RegExp('(' + escapeRegExp(q) + ')', 'gi') : null;
+      let matchTotal = 0;
+      currentMatchCursor = -1;
+
       let html = '';
       item.paragraphs.forEach((pText, idx) => {
-        const escaped = pText
+        let formatted = pText
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;');
 
+        if (regex) {
+          formatted = formatted.replace(regex, (m) => {
+            matchTotal++;
+            return '<mark class="mat-highlight">' + m + '</mark>';
+          });
+        }
+
         if (idx === 0) {
-          html += '<p data-p-idx="0"><span class="mat-dropcap">' + item.num + '</span>' + escaped + '</p>';
+          html += '<p><span class="mat-dropcap">' + item.num + '</span>' + formatted + '</p>';
         } else {
-          html += '<p data-p-idx="' + idx + '"><span class="mat-verse-num">' + (idx + 1) + '</span>' + escaped + '</p>';
+          html += '<p><span class="mat-verse-num">' + (idx + 1) + '</span>' + formatted + '</p>';
         }
       });
 
       bodyEl.innerHTML = html;
-      updateMaterialMatches(false);
+
+      if (jumpBtn) {
+        if (!q) {
+          jumpBtn.classList.remove('visible');
+        } else {
+          jumpBtn.classList.add('visible');
+          jumpBtn.textContent = matchTotal > 0 ? 'Найдено: ' + matchTotal : 'Нет совпадений';
+        }
+      }
 
       requestAnimationFrame(() => {
         calibrateMaterialDropcap();
@@ -4985,60 +5008,36 @@ window.addEventListener('resize', alignGlassBackgrounds);
       });
     }
 
-    // Поиск без изменения DOM-текста (ничего не сбивает и не лагает)
-    function updateMaterialMatches(autoJump = false) {
-      if (typeof MATERIALS_DATA === 'undefined') return;
-      const item = MATERIALS_DATA[currentMaterialIndex];
-      const jumpBtn = document.getElementById('mat-search-jump-btn');
-      if (!item || !jumpBtn) return;
-
-      const q = materialSearchQuery.trim().toLowerCase();
-      matchedParagraphIndices = [];
-      currentMatchCursor = -1;
-
-      if (!q) {
-        jumpBtn.classList.remove('visible');
-        return;
-      }
-
-      item.paragraphs.forEach((pText, idx) => {
-        const lower = pText.toLowerCase();
-        let pos = lower.indexOf(q);
-        while (pos !== -1) {
-          matchedParagraphIndices.push(idx);
-          pos = lower.indexOf(q, pos + q.length);
-        }
-      });
-
-      jumpBtn.classList.add('visible');
-      if (matchedParagraphIndices.length > 0) {
-        jumpBtn.textContent = 'Найдено: ' + matchedParagraphIndices.length;
-        if (autoJump) jumpToNextMaterialMatch();
-      } else {
-        jumpBtn.textContent = 'Нет совпадений';
-      }
-    }
-
+    // Прокручивает ТОЛЬКО внутреннюю ленту чтения, не сдвигая шапку и весь экран вверх
     function jumpToNextMaterialMatch() {
+      const scroller = document.getElementById('mat-scroll-area');
       const bodyEl = document.getElementById('mat-article-body');
       const jumpBtn = document.getElementById('mat-search-jump-btn');
       const inputEl = document.getElementById('mat-search-input');
-      if (!bodyEl || matchedParagraphIndices.length === 0) return;
+      if (!scroller || !bodyEl) return;
+
+      const marks = bodyEl.querySelectorAll('.mat-highlight');
+      if (marks.length === 0) return;
 
       haptic('select');
       if (inputEl) inputEl.blur();
+      window.scrollTo(0, 0);
 
-      currentMatchCursor = (currentMatchCursor + 1) % matchedParagraphIndices.length;
-      const targetPIdx = matchedParagraphIndices[currentMatchCursor];
-      const targetEl = bodyEl.querySelector('p[data-p-idx="' + targetPIdx + '"]');
+      currentMatchCursor = (currentMatchCursor + 1) % marks.length;
+      const targetMark = marks[currentMatchCursor];
 
       if (jumpBtn) {
-        jumpBtn.textContent = 'Найдено ' + (currentMatchCursor + 1) + ' из ' + matchedParagraphIndices.length;
+        jumpBtn.textContent = 'Найдено ' + (currentMatchCursor + 1) + ' из ' + marks.length;
       }
 
-      if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      const scrollerRect = scroller.getBoundingClientRect();
+      const markRect = targetMark.getBoundingClientRect();
+      const targetTop = scroller.scrollTop + (markRect.top - scrollerRect.top) - (scroller.clientHeight * 0.35);
+
+      scroller.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: 'smooth'
+      });
     }
 
     function changeMaterial(delta) {
@@ -5076,18 +5075,18 @@ window.addEventListener('resize', alignGlassBackgrounds);
       btn.classList.toggle('active', willOpen);
 
       if (willOpen) {
-        setTimeout(() => input.focus(), 50);
+        setTimeout(() => input.focus(), 60);
       } else {
         input.blur();
         materialSearchQuery = '';
         input.value = '';
-        updateMaterialMatches(false);
+        renderCurrentMaterial();
       }
     }
 
     function onMaterialSearchInput(val) {
       materialSearchQuery = val;
-      updateMaterialMatches(false);
+      renderCurrentMaterial();
     }
     // --- Раздел "Полезные материалы" (Часть 2: Скроллбар, свайп капсулы и кнопки) ---
     document.addEventListener('keydown', (e) => {
