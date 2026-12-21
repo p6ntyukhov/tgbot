@@ -2005,7 +2005,285 @@ body.in-subview .bg-tint {
       text-align: right;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
-   
+
+        /* Экран: Полезные материалы (книжная читалка) */
+    #view-materials {
+      background-color: #140F0C;
+      margin-top: calc(-1 * var(--app-top-offset, 86px));
+      margin-bottom: calc(-20px - var(--tg-safe-area-inset-bottom, 0px));
+      margin-left: calc(-18px - var(--tg-safe-area-inset-left, 0px));
+      margin-right: calc(-18px - var(--tg-safe-area-inset-right, 0px));
+      padding-top: calc(var(--app-top-offset, 86px) + 2px);
+      padding-bottom: 0;
+      padding-left: 0;
+      padding-right: 0;
+      height: var(--tg-viewport-stable-height, 100vh);
+      max-height: var(--tg-viewport-stable-height, 100vh);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mat-bg-photo {
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(20, 15, 12, 0.86) 0%, rgba(20, 15, 12, 0.78) 55%, rgba(20, 15, 12, 0.92) 100%),
+        url('./daily_bg.jpg') center/cover no-repeat;
+      transform: scale(1.03);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #view-materials > *:not(.mat-bg-photo) {
+      position: relative;
+      z-index: 3;
+    }
+
+    /* Верхняя панель: заголовок + иконки (Поиск, Источник, Поделиться) */
+    .mat-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px 10px;
+      gap: 10px;
+    }
+
+    .mat-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mat-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(243, 234, 216, 0.06);
+      border: 1px solid rgba(243, 234, 216, 0.1);
+      color: var(--cream-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mat-icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    .mat-icon-btn.active {
+      background-color: rgba(204, 169, 126, 0.22);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    /* Выдвижная строка поиска по строкам текста */
+    .mat-search-wrap {
+      display: none;
+      padding: 0 20px 12px;
+    }
+
+    .mat-search-wrap.open {
+      display: block;
+    }
+
+    .mat-search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: rgba(24, 18, 14, 0.82);
+      border: 1px solid rgba(204, 169, 126, 0.35);
+      border-radius: 14px;
+      padding: 0 12px;
+      height: 40px;
+    }
+
+    .mat-search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--cream-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .mat-search-input::placeholder {
+      color: var(--cream-muted);
+    }
+
+    .mat-search-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-gold);
+      white-space: nowrap;
+    }
+
+    /* Прокручиваемая область чтения */
+    .mat-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 24px calc(105px + var(--tg-safe-area-inset-bottom, 0px));
+      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mat-scroll-area.switching-out {
+      opacity: 0;
+      transform: translateX(-14px);
+    }
+
+    .mat-scroll-area.switching-in {
+      opacity: 0;
+      transform: translateX(14px);
+    }
+
+    /* Крупное название статьи (стандартный жирный шрифт) */
+    .mat-article-title {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+      color: #FFFDF9;
+      text-align: center;
+      padding: 6px 8px 18px;
+    }
+
+    .mat-divider {
+      width: 28px;
+      height: 2px;
+      border-radius: 2px;
+      background-color: rgba(204, 169, 126, 0.45);
+      margin: 0 auto 24px;
+    }
+
+    /* Основной текст как в "Слово на каждый день" (Lora) */
+    .mat-article-body {
+      font-family: 'Lora', Georgia, 'Times New Roman', serif;
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.62;
+      color: #F3EAD8;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Большая цифра на две первые строки (Drop Cap как на скриншоте) */
+    .mat-dropcap {
+      float: left;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 54px;
+      font-weight: 700;
+      line-height: 0.84;
+      color: rgba(204, 169, 126, 0.65);
+      padding-right: 13px;
+      padding-top: 4px;
+      padding-bottom: 2px;
+    }
+
+    .mat-article-body p {
+      margin-bottom: 16px;
+    }
+
+    .mat-verse-num {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      vertical-align: super;
+      margin-right: 4px;
+      opacity: 0.85;
+    }
+
+    .mat-highlight {
+      background-color: rgba(204, 169, 126, 0.34);
+      color: #FFFFFF;
+      border-radius: 4px;
+      padding: 1px 3px;
+    }
+
+    /* Нижняя капсула перелистывания (как на скрине, без кнопки Play) */
+    .mat-bottom-dock {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: max(16px, calc(12px + var(--tg-safe-area-inset-bottom, 0px)));
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .mat-nav-pill {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 420px;
+      height: 50px;
+      border-radius: 100px;
+      background-color: rgba(28, 22, 18, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(243, 234, 216, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+    }
+
+    .mat-nav-arrow {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--cream-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .mat-nav-arrow:active:not(:disabled) {
+      transform: scale(0.88);
+      background-color: rgba(243, 234, 216, 0.08);
+    }
+
+    .mat-nav-arrow:disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+
+    .mat-nav-center {
+      flex: 1;
+      height: 36px;
+      border-left: 1px solid rgba(243, 234, 216, 0.12);
+      border-right: 1px solid rgba(243, 234, 216, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .mat-nav-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--cream-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
   </style>
 </head>
 <body>
@@ -2366,6 +2644,67 @@ body.in-subview .bg-tint {
     <!-- Экран: Секретная комната -->
   <div class="subview" id="view-secret">
     <div class="secret-message">ПРИВЕТ</div>
+  </div>
+    <!-- Экран: Полезные материалы -->
+  <div class="subview" id="view-materials">
+    <div class="mat-bg-photo"></div>
+
+    <div class="mat-top-bar">
+      <div class="sub-title">Материалы</div>
+      <div class="mat-top-actions">
+        <!-- Поиск по строкам -->
+        <button class="mat-icon-btn" id="mat-search-toggle" onclick="toggleMaterialSearch()" aria-label="Поиск по тексту">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </button>
+        <!-- Перейти по ссылке к источнику -->
+        <button class="mat-icon-btn" id="mat-source-btn" onclick="openMaterialSource()" aria-label="Источник">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </button>
+        <!-- Поделиться -->
+        <button class="mat-icon-btn" onclick="shareCurrentMaterial()" aria-label="Поделиться">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Строка поиска по тексту -->
+    <div class="mat-search-wrap" id="mat-search-wrap">
+      <div class="mat-search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--cream-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="mat-search-input" id="mat-search-input" placeholder="Найти строки в тексте..." oninput="onMaterialSearchInput(this.value)">
+        <span class="mat-search-count" id="mat-search-count"></span>
+      </div>
+    </div>
+
+    <!-- Прокручиваемый текст -->
+    <div class="mat-scroll-area" id="mat-scroll-area">
+      <div class="mat-article-title" id="mat-article-title">Загрузка...</div>
+      <div class="mat-divider"></div>
+      <div class="mat-article-body" id="mat-article-body"></div>
+    </div>
+
+    <!-- Нижняя панель перелистывания (без Play слева) -->
+    <div class="mat-bottom-dock">
+      <div class="mat-nav-pill">
+        <button class="mat-nav-arrow" id="mat-prev-btn" onclick="changeMaterial(-1)" aria-label="Предыдущий текст">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="mat-nav-center" onclick="showMaterialIndexHint()">
+          <span class="mat-nav-title" id="mat-nav-title">1. Название</span>
+        </div>
+        <button class="mat-nav-arrow" id="mat-next-btn" onclick="changeMaterial(1)" aria-label="Следующий текст">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -2856,6 +3195,8 @@ body.in-subview .bg-tint {
         initDailyView();
       } else if (name === 'stats' && typeof renderStatsView === 'function') {
         renderStatsView();
+      } else if (name === 'materials') {
+        initMaterialsView();
       }
     }
 
@@ -4472,7 +4813,249 @@ body.in-subview .bg-tint {
 
 alignGlassBackgrounds();
 window.addEventListener('resize', alignGlassBackgrounds);
+    // --- Раздел "Полезные материалы" (Часть 1: Данные и отрисовка) ---
+    const MATERIALS_DATA = [
+      {
+        num: 1,
+        title: 'Слово о блудном сыне',
+        sourceUrl: 'https://azbyka.ru',
+        paragraphs: [
+          'У некоторого человека было два сына; и сказал младший из них отцу: отче! дай мне следующую мне часть имения. И отец разделил им имение.',
+          'По прошествии немногих дней младший сын, собрав всё, пошёл в дальнюю сторону и там расточил имение своё, живя распутно.',
+          'Когда же он прожил всё, настал великий голод в той стране, и он начал нуждаться; и пошёл, пристал к одному из жителей страны той, а тот послал его на поля свои пасти свиней.',
+          'Придя же в себя, сказал: сколько наёмников у отца моего избыточествуют хлебом, а я умираю от голода; встану, пойду к отцу моему и скажу ему: отче! я согрешил против неба и пред тобою и уже недостоин называться сыном твоим.',
+          'Встал и пошёл к отцу своему. И когда он был ещё далеко, увидел его отец его и сжалился; и, побежав, пал ему на шею и целовал его.'
+        ]
+      },
+      {
+        num: 2,
+        title: 'Брак в Кане Галилейской',
+        sourceUrl: 'https://azbyka.ru',
+        paragraphs: [
+          'На третий день был брак в Кане Галилейской, и Матерь Иисуса была там. Был также зван Иисус и ученики Его на брак.',
+          'И как недоставало вина, то Матерь Иисуса говорит Ему: вина нет у них. Иисус говорит Ей: что Мне и Тебе, Жёно? ещё не пришел час Мой.',
+          'Матерь Его сказала служителям: что скажет Он вам, то сделайте. Было же тут шесть каменных водоносов, стоявших по обычаю очищения Иудейского, вмещавших по две или по три меры.',
+          'Иисус говорит им: наполните сосуды водою. И наполнили их до верха. И говорит им: теперь почерпните и несите к распорядителю пира. И понесли.'
+        ]
+      },
+      {
+        num: 3,
+        title: 'О заблудшей овце',
+        sourceUrl: 'https://azbyka.ru',
+        paragraphs: [
+          'Кто из вас, имея сто овец и потеряв одну из них, не оставит девяноста девяти в пустыне и не пойдёт за пропавшею, пока не найдёт её?',
+          'А найдя, возьмёт её на плечи свои с радостью и, придя домой, созовёт друзей и соседей и скажет им: порадуйтесь со мною: я нашёл мою пропавшую овцу.',
+          'Сказываю вам, что так на небесах более радости будет об одном грешнике кающемся, нежели о девяноста девяти праведниках, не имеющих нужды в покаянии.'
+        ]
+      },
+      {
+        num: 4,
+        title: 'Укрощение бури на море',
+        sourceUrl: 'https://azbyka.ru',
+        paragraphs: [
+          'Вечером того дня сказал им: переправимся на ту сторону. И они, отпустив народ, взяли Его с собою, как Он был в лодке; с Ним были и другие лодки.',
+          'И поднялась великая буря; волны били в лодку, так что она уже наполнялась водою. А Он спал на корме на возглавии. Его будят и говорят Ему: Учитель! неужели Тебе нужды нет, что мы погибаем?',
+          'И, встав, Он запретил ветру и сказал морю: умолкни, перестань. И ветер утих, и сделалась великая тишина.'
+        ]
+      },
+      {
+        num: 5,
+        title: 'Псалом покаяния (Псалом 50)',
+        sourceUrl: 'https://azbyka.ru',
+        paragraphs: [
+          'Помилуй меня, Боже, по великой милости Твоей, и по множеству щедрот Твоих изгладь беззакония мои. Многократно омой меня от беззакония моего, и от греха моего очисти меня.',
+          'Сердце чистое сотвори во мне, Боже, и дух правый обнови внутри меня. Не отвергни меня от лица Твоего и Духа Твоего Святого не отними от меня.',
+          'Возврати мне радость спасения Твоего и Духом владычественным утверди меня. Жертва Богу — дух сокрушённый; сердца сокрушённого и смиренного Ты не презришь, Боже.'
+        ]
+      },
+      {
+        num: 6,
+        title: 'Свет мира и соль земли',
+        sourceUrl: 'https://azbyka.ru',
+        paragraphs: [
+          'Вы — соль земли. Если же соль потеряет силу, то чем сделаешь её солёною? Она уже ни к чему негодна, как разве выбросить её вон на попрание людям.',
+          'Вы — свет мира. Не может укрыться город, стоящий на верху горы. И, зажегши свечу, не ставят её под сосудом, но на подсвечнике, и светит всем в доме.',
+          'Так да светит свет ваш пред людьми, чтобы они видели ваши добрые дела и прославляли Отца вашего Небесного.'
+        ]
+      },
+      {
+        num: 7,
+        title: 'О победе над искушением',
+        sourceUrl: 'https://azbyka.ru',
+        paragraphs: [
+          'Посему, кто думает, что он стоит, берегись, чтобы не упасть.',
+          'Вас постигло искушение не иное, как человеческое; и верен Бог, Который не попустит вам быть искушаемыми сверх сил, но при искушении даст и облегчение, так чтобы вы могли перенести.'
+        ]
+      },
+      {
+        num: 8,
+        title: 'О мытаре и фарисее',
+        sourceUrl: 'https://azbyka.ru',
+        paragraphs: [
+          'Два человека вошли в храм помолиться: один фарисей, а другой мытарь. Фарисей, став, молился сам в себе так: Боже! благодарю Тебя, что я не таков, как прочие люди, грабители, обидчики, прелюбодеи, или как этот мытарь.',
+          'Мытарь же, стоя вдали, не смел даже поднять глаз на небо; но, ударяя себя в грудь, говорил: Боже! будь милостив ко мне грешнику!',
+          'Сказываю вам, что сей пошёл оправданным в дом свой более, нежели тот: ибо всякий, возвышающий сам себя, унижен будет, а унижающий себя возвысится.'
+        ]
+      },
+      {
+        num: 9,
+        title: 'Надежда в скорбях и усталости',
+        sourceUrl: 'https://azbyka.ru',
+        paragraphs: [
+          'Придите ко Мне все труждающиеся и обременённые, и Я успокою вас.',
+          'Возьмите иго Моё на себя и научитесь от Меня, ибо Я кроток и смирён сердцем, и найдёте покой душам вашим; ибо иго Моё благо, и бремя Моё легко.'
+        ]
+      },
+      {
+        num: 10,
+        title: 'Новая жизнь во Христе',
+        sourceUrl: 'https://azbyka.ru',
+        paragraphs: [
+          'Итак, кто во Христе, тот новая тварь; древнее прошло, теперь всё новое.',
+          'Не сообразуйтесь с веком сим, но преобразуйтесь обновлением ума вашего, чтобы вам познавать, что есть воля Божия, благая, угодная и совершенная.'
+        ]
+      }
+    ];
 
+    let currentMaterialIndex = 0;
+    let materialSearchQuery = '';
+
+    function initMaterialsView() {
+      renderCurrentMaterial();
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function renderCurrentMaterial() {
+      const item = MATERIALS_DATA[currentMaterialIndex];
+      if (!item) return;
+
+      const titleEl = document.getElementById('mat-article-title');
+      const bodyEl = document.getElementById('mat-article-body');
+      const navTitleEl = document.getElementById('mat-nav-title');
+      const prevBtn = document.getElementById('mat-prev-btn');
+      const nextBtn = document.getElementById('mat-next-btn');
+      const countEl = document.getElementById('mat-search-count');
+
+      titleEl.textContent = item.title;
+      navTitleEl.textContent = item.num + '. ' + item.title;
+      prevBtn.disabled = currentMaterialIndex === 0;
+      nextBtn.disabled = currentMaterialIndex === MATERIALS_DATA.length - 1;
+
+      const q = materialSearchQuery.trim();
+      const regex = q ? new RegExp('(' + escapeRegExp(q) + ')', 'gi') : null;
+      let matchTotal = 0;
+
+      let html = '';
+      item.paragraphs.forEach((pText, idx) => {
+        let formatted = pText
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+
+        if (regex) {
+          formatted = formatted.replace(regex, (m) => {
+            matchTotal++;
+            return '<mark class="mat-highlight">' + m + '</mark>';
+          });
+        }
+
+        if (idx === 0) {
+          html += '<p><span class="mat-dropcap">' + item.num + '</span>' + formatted + '</p>';
+        } else {
+          html += '<p><span class="mat-verse-num">' + (idx + 1) + '</span>' + formatted + '</p>';
+        }
+      });
+
+      bodyEl.innerHTML = html;
+
+      if (countEl) {
+        countEl.textContent = q ? (matchTotal > 0 ? 'Найдено: ' + matchTotal : 'Нет совпадений') : '';
+      }
+
+      if (q && matchTotal > 0) {
+        const firstMark = bodyEl.querySelector('.mat-highlight');
+        if (firstMark) {
+          firstMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+    // --- Раздел "Полезные материалы" (Часть 2: Управление и кнопки) ---
+    function changeMaterial(delta) {
+      const nextIdx = currentMaterialIndex + delta;
+      if (nextIdx < 0 || nextIdx >= MATERIALS_DATA.length) return;
+      haptic('select');
+
+      const area = document.getElementById('mat-scroll-area');
+      area.classList.add('switching-out');
+
+      setTimeout(() => {
+        currentMaterialIndex = nextIdx;
+        renderCurrentMaterial();
+        area.scrollTop = 0;
+        area.classList.remove('switching-out');
+        area.classList.add('switching-in');
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            area.classList.remove('switching-in');
+          });
+        });
+      }, 160);
+    }
+
+    function toggleMaterialSearch() {
+      haptic('select');
+      const wrap = document.getElementById('mat-search-wrap');
+      const btn = document.getElementById('mat-search-toggle');
+      const input = document.getElementById('mat-search-input');
+
+      const willOpen = !wrap.classList.contains('open');
+      wrap.classList.toggle('open', willOpen);
+      btn.classList.toggle('active', willOpen);
+
+      if (willOpen) {
+        setTimeout(() => input.focus(), 50);
+      } else {
+        materialSearchQuery = '';
+        input.value = '';
+        renderCurrentMaterial();
+      }
+    }
+
+    function onMaterialSearchInput(val) {
+      materialSearchQuery = val;
+      renderCurrentMaterial();
+    }
+
+    function openMaterialSource() {
+      haptic('select');
+      const item = MATERIALS_DATA[currentMaterialIndex];
+      if (!item || !item.sourceUrl) {
+        showMessage('Ссылка на источник для этого текста не указана.');
+        return;
+      }
+      if (tg && tg.openLink) {
+        tg.openLink(item.sourceUrl);
+      } else {
+        window.open(item.sourceUrl, '_blank');
+      }
+    }
+
+    function shareCurrentMaterial() {
+      haptic('select');
+      const item = MATERIALS_DATA[currentMaterialIndex];
+      if (!item) return;
+      const text = item.title + '\n\n' + item.paragraphs.join('\n\n');
+      shareTextViaTelegram(text);
+    }
+
+    function showMaterialIndexHint() {
+      haptic('select');
+      showMessage('Текст ' + (currentMaterialIndex + 1) + ' из ' + MATERIALS_DATA.length + '. Листай стрелками по бокам.');
+    }
   </script>   
 </body>
 </html>
