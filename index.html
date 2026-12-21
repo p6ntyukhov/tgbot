@@ -2865,14 +2865,15 @@ body.in-subview .bg-tint {
         window.addEventListener('resize', checkKeyboard);
       })();
 
-      if (tg.onEvent) {
+            if (tg.onEvent) {
         tg.onEvent('fullscreenChanged', syncSafeAreas);
         tg.onEvent('safeAreaChanged', syncSafeAreas);
         tg.onEvent('contentSafeAreaChanged', syncSafeAreas);
         tg.onEvent('viewportChanged', syncSafeAreas);
       }
+    }
 
-        let activeBackHandler = null;
+    let activeBackHandler = null;
     if (tg && tg.BackButton) {
       tg.BackButton.onClick(() => {
         if (typeof activeBackHandler === 'function') activeBackHandler();
