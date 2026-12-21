@@ -7,9 +7,11 @@
       <script>
     document.write('<scr' + 'ipt src="https://telegram.org' + '/js/telegram-web-app.js"></scr' + 'ipt>');
   </script>
-  <script src="./daily_data.js"></script>
+   <script src="./daily_data.js"></script>
+  <script src="./materials_data.js"></script>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
         :root {
       --bg-chocolate: #18120E;
@@ -2005,7 +2007,7 @@ body.in-subview .bg-tint {
       text-align: right;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
-       /* Экран: Полезные материалы (книжная читалка) */
+        /* Экран: Полезные материалы (книжная читалка) */
     #view-materials {
       background-color: #140F0C;
       margin-top: calc(-1 * var(--app-top-offset, 86px));
@@ -2077,10 +2079,10 @@ body.in-subview .bg-tint {
       color: var(--accent-gold);
     }
 
-    /* Выдвижная строка поиска */
+    /* Минималистичное закруглённое окно поиска */
     .mat-search-wrap {
       display: none;
-      padding: 0 20px 12px;
+      padding: 0 20px 10px;
     }
 
     .mat-search-wrap.open {
@@ -2091,21 +2093,22 @@ body.in-subview .bg-tint {
       display: flex;
       align-items: center;
       gap: 8px;
-      background-color: rgba(24, 18, 14, 0.82);
-      border: 1px solid rgba(204, 169, 126, 0.35);
-      border-radius: 14px;
-      padding: 0 12px;
-      height: 40px;
+      background-color: rgba(24, 18, 14, 0.88);
+      border: 1px solid rgba(204, 169, 126, 0.28);
+      border-radius: 100px;
+      padding: 0 6px 0 14px;
+      height: 36px;
     }
 
     .mat-search-input {
       flex: 1;
+      min-width: 0;
       background: transparent;
       border: none;
       outline: none;
       color: var(--cream-main);
       font-family: 'Inter', sans-serif;
-      font-size: 13.5px;
+      font-size: 13px;
       user-select: text;
       -webkit-user-select: text;
     }
@@ -2114,22 +2117,48 @@ body.in-subview .bg-tint {
       color: var(--cream-muted);
     }
 
-    .mat-search-count {
-      font-size: 11px;
-      font-weight: 600;
+    /* Кликабельная кнопка "Найдено" для перелистывания к совпадению */
+    .mat-search-jump-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 100px;
+      background-color: rgba(204, 169, 126, 0.18);
+      border: 1px solid rgba(204, 169, 126, 0.35);
       color: var(--accent-gold);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
       white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
     }
 
-    /* Прокручиваемая область чтения (нативный ползунок скрыт, работает кастомный) */
+    .mat-search-jump-btn.visible {
+      display: inline-flex;
+    }
+
+    .mat-search-jump-btn:active {
+      transform: scale(0.94);
+      background-color: rgba(204, 169, 126, 0.32);
+    }
+
+    /* Прокручиваемая область чтения с плавным ходом */
     .mat-scroll-area {
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
+      scroll-behavior: smooth;
       scrollbar-width: none;
-      padding: 14px 24px calc(116px + var(--tg-safe-area-inset-bottom, 0px)) 24px;
-      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 14px 26px calc(120px + var(--tg-safe-area-inset-bottom, 0px)) 24px;
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mat-scroll-area.is-dragging-scroll {
+      scroll-behavior: auto;
     }
 
     .mat-scroll-area::-webkit-scrollbar {
@@ -2146,30 +2175,41 @@ body.in-subview .bg-tint {
       transform: translateX(14px);
     }
 
-    /* Кастомный короткий ползунок постоянного размера */
+    /* Интерактивный длинный ползунок (в 3.5 раза длиннее, легко захватить пальцем) */
     .mat-scrollbar-track {
       position: fixed;
-      right: 5px;
+      right: 0;
       top: calc(var(--app-top-offset, 86px) + 56px);
-      bottom: calc(88px + var(--tg-safe-area-inset-bottom, 0px));
-      width: 4.5px;
-      pointer-events: none;
-      z-index: 20;
+      bottom: calc(84px + var(--tg-safe-area-inset-bottom, 0px));
+      width: 28px;
+      z-index: 25;
       opacity: 0;
+      pointer-events: none;
+      touch-action: none;
       transition: opacity 0.25s ease;
     }
 
     .mat-scrollbar-track.visible {
       opacity: 1;
+      pointer-events: auto;
     }
 
     .mat-scrollbar-thumb {
-      width: 4.5px;
-      height: 26px;
+      position: absolute;
+      right: 5px;
+      top: 0;
+      width: 5px;
+      height: 92px;
       border-radius: 99px;
-      background-color: rgba(204, 169, 126, 0.55);
+      background-color: rgba(204, 169, 126, 0.58);
       will-change: transform;
       transform: translateY(0px);
+      transition: width 0.15s ease, background-color 0.15s ease;
+    }
+
+    .mat-scrollbar-track.dragging .mat-scrollbar-thumb {
+      width: 7px;
+      background-color: var(--accent-gold);
     }
 
     .mat-stretch-inner {
@@ -2207,19 +2247,20 @@ body.in-subview .bg-tint {
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
       user-select: text;
       -webkit-user-select: text;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Большая цифра точно по высоте 1-й (верх заглавной) и 2-й (низ) строк */
+    /* Большая цифра строго в диапазоне 1-й (верх заглавной) и 2-й (низ) строк */
     .mat-dropcap {
       float: left;
       font-family: 'Lora', Georgia, 'Times New Roman', serif;
-      font-size: 51px;
+      font-size: 46px;
       font-weight: 500;
-      line-height: 0.78;
-      color: rgba(204, 169, 126, 0.72);
-      padding-right: 12px;
-      margin-top: 5px;
-      margin-bottom: 0;
+      line-height: 0.82;
+      color: rgba(204, 169, 126, 0.75);
+      padding-right: 11px;
+      margin-top: 4px;
+      margin-bottom: -2px;
     }
 
     .mat-article-body p {
@@ -2237,13 +2278,20 @@ body.in-subview .bg-tint {
     }
 
     .mat-highlight {
-      background-color: rgba(204, 169, 126, 0.34);
+      background-color: rgba(204, 169, 126, 0.28);
       color: #FFFFFF;
       border-radius: 4px;
       padding: 1px 3px;
+      transition: background-color 0.2s ease;
     }
 
-    /* Непрозрачный нижний бортик с капсулой строго по вертикальному и горизонтальному центру */
+    .mat-highlight.current-match {
+      background-color: #CCA97E;
+      color: #140F0C;
+      font-weight: 700;
+    }
+
+    /* Непрозрачный нижний бортик с капсулой строго по центру */
     .mat-bottom-bar {
       position: fixed;
       left: 0;
@@ -2272,6 +2320,9 @@ body.in-subview .bg-tint {
       justify-content: space-between;
       padding: 0 6px;
       box-sizing: border-box;
+      touch-action: pan-y;
+      will-change: transform;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .mat-nav-arrow {
@@ -2322,7 +2373,6 @@ body.in-subview .bg-tint {
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     
   </style>
 </head>
@@ -2715,12 +2765,12 @@ body.in-subview .bg-tint {
       </div>
     </div>
 
-    <!-- Строка поиска по тексту -->
+        <!-- Строка поиска по тексту -->
     <div class="mat-search-wrap" id="mat-search-wrap">
       <div class="mat-search-box">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--cream-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--cream-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" class="mat-search-input" id="mat-search-input" placeholder="Найти строки в тексте..." oninput="onMaterialSearchInput(this.value)">
-        <span class="mat-search-count" id="mat-search-count"></span>
+        <button type="button" class="mat-search-jump-btn" id="mat-search-jump-btn" onclick="jumpToNextMaterialMatch()">Найдено: 0</button>
       </div>
     </div>
 
@@ -4860,114 +4910,18 @@ body.in-subview .bg-tint {
 
 alignGlassBackgrounds();
 window.addEventListener('resize', alignGlassBackgrounds);
-    // --- Раздел "Полезные материалы" (Часть 1: Данные и отрисовка) ---
-    const MATERIALS_DATA = [
-      {
-        num: 1,
-        title: 'Слово о блудном сыне',
-        sourceUrl: 'https://azbyka.ru',
-        paragraphs: [
-          'У некоторого человека было два сына; и сказал младший из них отцу: отче! дай мне следующую мне часть имения. И отец разделил им имение.',
-          'По прошествии немногих дней младший сын, собрав всё, пошёл в дальнюю сторону и там расточил имение своё, живя распутно.',
-          'Когда же он прожил всё, настал великий голод в той стране, и он начал нуждаться; и пошёл, пристал к одному из жителей страны той, а тот послал его на поля свои пасти свиней.',
-          'Придя же в себя, сказал: сколько наёмников у отца моего избыточествуют хлебом, а я умираю от голода; встану, пойду к отцу моему и скажу ему: отче! я согрешил против неба и пред тобою и уже недостоин называться сыном твоим.',
-          'Встал и пошёл к отцу своему. И когда он был ещё далеко, увидел его отец его и сжалился; и, побежав, пал ему на шею и целовал его.'
-        ]
-      },
-      {
-        num: 2,
-        title: 'Брак в Кане Галилейской',
-        sourceUrl: 'https://azbyka.ru',
-        paragraphs: [
-          'На третий день был брак в Кане Галилейской, и Матерь Иисуса была там. Был также зван Иисус и ученики Его на брак.',
-          'И как недоставало вина, то Матерь Иисуса говорит Ему: вина нет у них. Иисус говорит Ей: что Мне и Тебе, Жёно? ещё не пришел час Мой.',
-          'Матерь Его сказала служителям: что скажет Он вам, то сделайте. Было же тут шесть каменных водоносов, стоявших по обычаю очищения Иудейского, вмещавших по две или по три меры.',
-          'Иисус говорит им: наполните сосуды водою. И наполнили их до верха. И говорит им: теперь почерпните и несите к распорядителю пира. И понесли.'
-        ]
-      },
-      {
-        num: 3,
-        title: 'О заблудшей овце',
-        sourceUrl: 'https://azbyka.ru',
-        paragraphs: [
-          'Кто из вас, имея сто овец и потеряв одну из них, не оставит девяноста девяти в пустыне и не пойдёт за пропавшею, пока не найдёт её?',
-          'А найдя, возьмёт её на плечи свои с радостью и, придя домой, созовёт друзей и соседей и скажет им: порадуйтесь со мною: я нашёл мою пропавшую овцу.',
-          'Сказываю вам, что так на небесах более радости будет об одном грешнике кающемся, нежели о девяноста девяти праведниках, не имеющих нужды в покаянии.'
-        ]
-      },
-      {
-        num: 4,
-        title: 'Укрощение бури на море',
-        sourceUrl: 'https://azbyka.ru',
-        paragraphs: [
-          'Вечером того дня сказал им: переправимся на ту сторону. И они, отпустив народ, взяли Его с собою, как Он был в лодке; с Ним были и другие лодки.',
-          'И поднялась великая буря; волны били в лодку, так что она уже наполнялась водою. А Он спал на корме на возглавии. Его будят и говорят Ему: Учитель! неужели Тебе нужды нет, что мы погибаем?',
-          'И, встав, Он запретил ветру и сказал морю: умолкни, перестань. И ветер утих, и сделалась великая тишина.'
-        ]
-      },
-      {
-        num: 5,
-        title: 'Псалом покаяния (Псалом 50)',
-        sourceUrl: 'https://azbyka.ru',
-        paragraphs: [
-          'Помилуй меня, Боже, по великой милости Твоей, и по множеству щедрот Твоих изгладь беззакония мои. Многократно омой меня от беззакония моего, и от греха моего очисти меня.',
-          'Сердце чистое сотвори во мне, Боже, и дух правый обнови внутри меня. Не отвергни меня от лица Твоего и Духа Твоего Святого не отними от меня.',
-          'Возврати мне радость спасения Твоего и Духом владычественным утверди меня. Жертва Богу — дух сокрушённый; сердца сокрушённого и смиренного Ты не презришь, Боже.'
-        ]
-      },
-      {
-        num: 6,
-        title: 'Свет мира и соль земли',
-        sourceUrl: 'https://azbyka.ru',
-        paragraphs: [
-          'Вы — соль земли. Если же соль потеряет силу, то чем сделаешь её солёною? Она уже ни к чему негодна, как разве выбросить её вон на попрание людям.',
-          'Вы — свет мира. Не может укрыться город, стоящий на верху горы. И, зажегши свечу, не ставят её под сосудом, но на подсвечнике, и светит всем в доме.',
-          'Так да светит свет ваш пред людьми, чтобы они видели ваши добрые дела и прославляли Отца вашего Небесного.'
-        ]
-      },
-      {
-        num: 7,
-        title: 'О победе над искушением',
-        sourceUrl: 'https://azbyka.ru',
-        paragraphs: [
-          'Посему, кто думает, что он стоит, берегись, чтобы не упасть.',
-          'Вас постигло искушение не иное, как человеческое; и верен Бог, Который не попустит вам быть искушаемыми сверх сил, но при искушении даст и облегчение, так чтобы вы могли перенести.'
-        ]
-      },
-      {
-        num: 8,
-        title: 'О мытаре и фарисее',
-        sourceUrl: 'https://azbyka.ru',
-        paragraphs: [
-          'Два человека вошли в храм помолиться: один фарисей, а другой мытарь. Фарисей, став, молился сам в себе так: Боже! благодарю Тебя, что я не таков, как прочие люди, грабители, обидчики, прелюбодеи, или как этот мытарь.',
-          'Мытарь же, стоя вдали, не смел даже поднять глаз на небо; но, ударяя себя в грудь, говорил: Боже! будь милостив ко мне грешнику!',
-          'Сказываю вам, что сей пошёл оправданным в дом свой более, нежели тот: ибо всякий, возвышающий сам себя, унижен будет, а унижающий себя возвысится.'
-        ]
-      },
-      {
-        num: 9,
-        title: 'Надежда в скорбях и усталости',
-        sourceUrl: 'https://azbyka.ru',
-        paragraphs: [
-          'Придите ко Мне все труждающиеся и обременённые, и Я успокою вас.',
-          'Возьмите иго Моё на себя и научитесь от Меня, ибо Я кроток и смирён сердцем, и найдёте покой душам вашим; ибо иго Моё благо, и бремя Моё легко.'
-        ]
-      },
-      {
-        num: 10,
-        title: 'Новая жизнь во Христе',
-        sourceUrl: 'https://azbyka.ru',
-        paragraphs: [
-          'Итак, кто во Христе, тот новая тварь; древнее прошло, теперь всё новое.',
-          'Не сообразуйтесь с веком сим, но преобразуйтесь обновлением ума вашего, чтобы вам познавать, что есть воля Божия, благая, угодная и совершенная.'
-        ]
-      }
-    ];
-
+    
+      // --- Раздел "Полезные материалы" (Часть 1: Отрисовка, поиск и навигация) ---
     let currentMaterialIndex = 0;
     let materialSearchQuery = '';
+    let currentMatchIdx = -1;
 
     function initMaterialsView() {
+      if (typeof MATERIALS_DATA === 'undefined' || !Array.isArray(MATERIALS_DATA) || MATERIALS_DATA.length === 0) {
+        document.getElementById('mat-article-title').textContent = 'Ошибка загрузки';
+        document.getElementById('mat-article-body').innerHTML = '<p>Проверь файл materials_data.js в репозитории.</p>';
+        return;
+      }
       renderCurrentMaterial();
     }
 
@@ -4976,6 +4930,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
     }
 
     function renderCurrentMaterial() {
+      if (typeof MATERIALS_DATA === 'undefined') return;
       const item = MATERIALS_DATA[currentMaterialIndex];
       if (!item) return;
 
@@ -4984,7 +4939,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
       const navTitleEl = document.getElementById('mat-nav-title');
       const prevBtn = document.getElementById('mat-prev-btn');
       const nextBtn = document.getElementById('mat-next-btn');
-      const countEl = document.getElementById('mat-search-count');
+      const jumpBtn = document.getElementById('mat-search-jump-btn');
 
       titleEl.textContent = item.title;
       navTitleEl.textContent = item.num + '. ' + item.title;
@@ -4994,6 +4949,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
       const q = materialSearchQuery.trim();
       const regex = q ? new RegExp('(' + escapeRegExp(q) + ')', 'gi') : null;
       let matchTotal = 0;
+      currentMatchIdx = -1;
 
       let html = '';
       item.paragraphs.forEach((pText, idx) => {
@@ -5018,22 +4974,44 @@ window.addEventListener('resize', alignGlassBackgrounds);
 
       bodyEl.innerHTML = html;
 
-      if (countEl) {
-        countEl.textContent = q ? (matchTotal > 0 ? 'Найдено: ' + matchTotal : 'Нет совпадений') : '';
-      }
-
-          if (q && matchTotal > 0) {
-        const firstMark = bodyEl.querySelector('.mat-highlight');
-        if (firstMark) {
-          firstMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (jumpBtn) {
+        if (!q) {
+          jumpBtn.classList.remove('visible');
+        } else {
+          jumpBtn.classList.add('visible');
+          jumpBtn.textContent = matchTotal > 0 ? 'Найдено: ' + matchTotal : 'Нет совпадений';
         }
       }
 
       requestAnimationFrame(updateMaterialScrollbar);
     }
-    
-    // --- Раздел "Полезные материалы" (Часть 2: Управление и кнопки) ---
+
+    function jumpToNextMaterialMatch() {
+      const bodyEl = document.getElementById('mat-article-body');
+      const jumpBtn = document.getElementById('mat-search-jump-btn');
+      const inputEl = document.getElementById('mat-search-input');
+      if (!bodyEl) return;
+
+      const marks = bodyEl.querySelectorAll('.mat-highlight');
+      if (marks.length === 0) return;
+
+      haptic('select');
+      if (inputEl) inputEl.blur();
+
+      marks.forEach(m => m.classList.remove('current-match'));
+      currentMatchIdx = (currentMatchIdx + 1) % marks.length;
+      const targetMark = marks[currentMatchIdx];
+      targetMark.classList.add('current-match');
+
+      if (jumpBtn) {
+        jumpBtn.textContent = 'Найдено: ' + (currentMatchIdx + 1) + '/' + marks.length;
+      }
+
+      targetMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
     function changeMaterial(delta) {
+      if (typeof MATERIALS_DATA === 'undefined') return;
       const nextIdx = currentMaterialIndex + delta;
       if (nextIdx < 0 || nextIdx >= MATERIALS_DATA.length) return;
       haptic('select');
@@ -5079,9 +5057,10 @@ window.addEventListener('resize', alignGlassBackgrounds);
       materialSearchQuery = val;
       renderCurrentMaterial();
     }
-
-        function openMaterialSource() {
+    // --- Раздел "Полезные материалы" (Часть 2: Скроллбар, свайп капсулы и кнопки) ---
+    function openMaterialSource() {
       haptic('select');
+      if (typeof MATERIALS_DATA === 'undefined') return;
       const item = MATERIALS_DATA[currentMaterialIndex];
       if (!item || !item.sourceUrl) {
         showMessage('Ссылка на источник для этого текста не указана.');
@@ -5094,11 +5073,11 @@ window.addEventListener('resize', alignGlassBackgrounds);
       }
     }
 
-    // Ссылка на твоё приложение / бота при отправке текста
     const BOT_APP_LINK = 'https://t.me';
 
     function shareCurrentMaterial() {
       haptic('select');
+      if (typeof MATERIALS_DATA === 'undefined') return;
       const item = MATERIALS_DATA[currentMaterialIndex];
       if (!item) return;
       const text =
@@ -5110,7 +5089,6 @@ window.addEventListener('resize', alignGlassBackgrounds);
       shareTextViaTelegram(text);
     }
 
-    // Обновление позиции статичного короткого ползунка
     function updateMaterialScrollbar() {
       const scroller = document.getElementById('mat-scroll-area');
       const track = document.getElementById('mat-scrollbar-track');
@@ -5129,7 +5107,100 @@ window.addEventListener('resize', alignGlassBackgrounds);
       thumb.style.transform = 'translateY(' + (ratio * travel).toFixed(1) + 'px)';
     }
 
-    // Мягкое пружинящее растяжение текста при прокрутке и привязка ползунка
+    (function setupDraggableMaterialScrollbar() {
+      const scroller = document.getElementById('mat-scroll-area');
+      const track = document.getElementById('mat-scrollbar-track');
+      const thumb = document.getElementById('mat-scrollbar-thumb');
+      if (!scroller || !track || !thumb) return;
+
+      let isDraggingThumb = false;
+      let grabOffsetY = 0;
+
+      function scrubToClientY(clientY) {
+        const trackRect = track.getBoundingClientRect();
+        const travel = Math.max(1, trackRect.height - thumb.offsetHeight);
+        const topPos = Math.max(0, Math.min(travel, clientY - trackRect.top - grabOffsetY));
+        const ratio = topPos / travel;
+        const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+        scroller.scrollTop = ratio * maxScroll;
+        thumb.style.transform = 'translateY(' + topPos.toFixed(1) + 'px)';
+      }
+
+      track.addEventListener('pointerdown', (e) => {
+        isDraggingThumb = true;
+        track.classList.add('dragging');
+        scroller.classList.add('is-dragging-scroll');
+        track.setPointerCapture(e.pointerId);
+
+        const thumbRect = thumb.getBoundingClientRect();
+        if (e.clientY >= thumbRect.top && e.clientY <= thumbRect.bottom) {
+          grabOffsetY = e.clientY - thumbRect.top;
+        } else {
+          grabOffsetY = thumb.offsetHeight / 2;
+        }
+        haptic('select');
+        scrubToClientY(e.clientY);
+      });
+
+      track.addEventListener('pointermove', (e) => {
+        if (!isDraggingThumb) return;
+        scrubToClientY(e.clientY);
+      });
+
+      function endThumbDrag() {
+        if (!isDraggingThumb) return;
+        isDraggingThumb = false;
+        track.classList.remove('dragging');
+        scroller.classList.remove('is-dragging-scroll');
+        haptic('select');
+      }
+
+      track.addEventListener('pointerup', endThumbDrag);
+      track.addEventListener('pointercancel', endThumbDrag);
+    })();
+
+    (function setupPillSwipe() {
+      const pill = document.querySelector('.mat-nav-pill');
+      if (!pill) return;
+
+      let startX = 0;
+      let startY = 0;
+      let swiping = false;
+
+      pill.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        swiping = false;
+        pill.style.transition = 'none';
+      }, { passive: true });
+
+      pill.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+          swiping = true;
+          const clamped = Math.max(-36, Math.min(36, dx * 0.45));
+          pill.style.transform = 'translateX(' + clamped.toFixed(1) + 'px)';
+        }
+      }, { passive: true });
+
+      pill.addEventListener('touchend', (e) => {
+        pill.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)';
+        pill.style.transform = 'translateX(0px)';
+
+        if (!swiping) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (dx < -32) {
+          changeMaterial(1);
+        } else if (dx > 32) {
+          changeMaterial(-1);
+        }
+      }, { passive: true });
+    })();
+
     (function setupMaterialRubberScroll() {
       const scroller = document.getElementById('mat-scroll-area');
       const inner = document.getElementById('mat-stretch-inner');
@@ -5154,10 +5225,10 @@ window.addEventListener('resize', alignGlassBackgrounds);
         const atTop = scroller.scrollTop <= 0;
 
         if (atBottom && dy < 0) {
-          stretch = Math.max(-34, dy * 0.28);
+          stretch = Math.max(-44, dy * 0.32);
           inner.style.transform = 'translateY(' + stretch.toFixed(1) + 'px)';
         } else if (atTop && dy > 0) {
-          stretch = Math.min(28, dy * 0.24);
+          stretch = Math.min(36, dy * 0.28);
           inner.style.transform = 'translateY(' + stretch.toFixed(1) + 'px)';
         }
       }, { passive: true });
@@ -5165,7 +5236,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
       function releaseStretch() {
         if (stretch === 0) return;
         stretch = 0;
-        inner.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+        inner.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1)';
         inner.style.transform = 'translateY(0px)';
       }
 
@@ -5175,7 +5246,8 @@ window.addEventListener('resize', alignGlassBackgrounds);
 
     function showMaterialIndexHint() {
       haptic('select');
-      showMessage('Текст ' + (currentMaterialIndex + 1) + ' из ' + MATERIALS_DATA.length + '. Листай стрелками по бокам.');
+      if (typeof MATERIALS_DATA === 'undefined') return;
+      showMessage('Текст ' + (currentMaterialIndex + 1) + ' из ' + MATERIALS_DATA.length + '. Листай стрелками или свайпом по капсуле.');
     }
 
   </script>
