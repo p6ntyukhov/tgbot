@@ -2005,8 +2005,7 @@ body.in-subview .bg-tint {
       text-align: right;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
-
-        /* Экран: Полезные материалы (книжная читалка) */
+    /* Экран: Полезные материалы (книжная читалка) */
     #view-materials {
       background-color: #140F0C;
       margin-top: calc(-1 * var(--app-top-offset, 86px));
@@ -2034,12 +2033,12 @@ body.in-subview .bg-tint {
       pointer-events: none;
     }
 
-    #view-materials > *:not(.mat-bg-photo) {
+    #view-materials > *:not(.mat-bg-photo):not(.mat-bottom-fade):not(.mat-bottom-dock) {
       position: relative;
       z-index: 3;
     }
 
-    /* Верхняя панель: заголовок + иконки (Поиск, Источник, Поделиться) */
+    /* Верхняя панель: заголовок + иконки */
     .mat-top-bar {
       display: flex;
       align-items: center;
@@ -2078,7 +2077,7 @@ body.in-subview .bg-tint {
       color: var(--accent-gold);
     }
 
-    /* Выдвижная строка поиска по строкам текста */
+    /* Выдвижная строка поиска */
     .mat-search-wrap {
       display: none;
       padding: 0 20px 12px;
@@ -2122,13 +2121,29 @@ body.in-subview .bg-tint {
       white-space: nowrap;
     }
 
-    /* Прокручиваемая область чтения */
+    /* Прокручиваемая область чтения с заметным ползунком и буфером снизу */
     .mat-scroll-area {
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 14px 24px calc(105px + var(--tg-safe-area-inset-bottom, 0px));
+      overscroll-behavior-y: contain;
+      padding: 14px 22px calc(135px + var(--tg-safe-area-inset-bottom, 0px)) 24px;
       transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mat-scroll-area::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .mat-scroll-area::-webkit-scrollbar-track {
+      background: transparent;
+      margin-top: 8px;
+      margin-bottom: 92px;
+    }
+
+    .mat-scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(204, 169, 126, 0.42);
+      border-radius: 10px;
     }
 
     .mat-scroll-area.switching-out {
@@ -2141,16 +2156,21 @@ body.in-subview .bg-tint {
       transform: translateX(14px);
     }
 
+    .mat-stretch-inner {
+      will-change: transform;
+      transform-origin: 50% 100%;
+    }
+
     /* Крупное название статьи (стандартный жирный шрифт) */
     .mat-article-title {
       font-family: 'Inter', -apple-system, sans-serif;
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
-      line-height: 1.16;
+      line-height: 1.18;
       letter-spacing: -0.02em;
       color: #FFFDF9;
       text-align: center;
-      padding: 6px 8px 18px;
+      padding: 6px 8px 16px;
     }
 
     .mat-divider {
@@ -2158,10 +2178,10 @@ body.in-subview .bg-tint {
       height: 2px;
       border-radius: 2px;
       background-color: rgba(204, 169, 126, 0.45);
-      margin: 0 auto 24px;
+      margin: 0 auto 22px;
     }
 
-    /* Основной текст как в "Слово на каждый день" (Lora) */
+    /* Основной текст (Lora) */
     .mat-article-body {
       font-family: 'Lora', Georgia, 'Times New Roman', serif;
       font-size: 19px;
@@ -2173,16 +2193,16 @@ body.in-subview .bg-tint {
       -webkit-user-select: text;
     }
 
-    /* Большая цифра на две первые строки (Drop Cap как на скриншоте) */
+    /* Большая цифра тем же шрифтом Lora, что и основной текст */
     .mat-dropcap {
       float: left;
-      font-family: 'Inter', -apple-system, sans-serif;
+      font-family: 'Lora', Georgia, 'Times New Roman', serif;
       font-size: 54px;
-      font-weight: 700;
-      line-height: 0.84;
-      color: rgba(204, 169, 126, 0.65);
+      font-weight: 500;
+      line-height: 0.86;
+      color: rgba(204, 169, 126, 0.72);
       padding-right: 13px;
-      padding-top: 4px;
+      padding-top: 3px;
       padding-bottom: 2px;
     }
 
@@ -2207,42 +2227,63 @@ body.in-subview .bg-tint {
       padding: 1px 3px;
     }
 
-    /* Нижняя капсула перелистывания (как на скрине, без кнопки Play) */
+    /* Мягкий бортик-затемнение перед нижней капсулой */
+    .mat-bottom-fade {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(105px + var(--tg-safe-area-inset-bottom, 0px));
+      background: linear-gradient(
+        180deg,
+        rgba(20, 15, 12, 0) 0%,
+        rgba(20, 15, 12, 0.84) 48%,
+        rgba(20, 15, 12, 0.98) 100%
+      );
+      border-top: 1px solid rgba(243, 234, 216, 0.05);
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Нижняя минималистичная капсула строго по центру экрана */
     .mat-bottom-dock {
       position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: max(16px, calc(12px + var(--tg-safe-area-inset-bottom, 0px)));
+      left: 0;
+      right: 0;
+      bottom: max(18px, calc(12px + var(--tg-safe-area-inset-bottom, 0px)));
       z-index: 30;
       display: flex;
+      align-items: center;
       justify-content: center;
+      padding: 0 20px;
       pointer-events: none;
     }
 
     .mat-nav-pill {
       pointer-events: auto;
       width: 100%;
-      max-width: 420px;
-      height: 50px;
+      max-width: 288px;
+      height: 46px;
       border-radius: 100px;
-      background-color: rgba(28, 22, 18, 0.92);
+      background-color: rgba(30, 23, 18, 0.94);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(243, 234, 216, 0.14);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.78);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 6px;
+      box-sizing: border-box;
     }
 
     .mat-nav-arrow {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: none;
       background: transparent;
-      color: var(--cream-bright);
+      color: var(--cream-main);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2257,26 +2298,27 @@ body.in-subview .bg-tint {
     }
 
     .mat-nav-arrow:disabled {
-      opacity: 0.28;
+      opacity: 0.42;
       cursor: default;
     }
 
     .mat-nav-center {
       flex: 1;
-      height: 36px;
-      border-left: 1px solid rgba(243, 234, 216, 0.12);
-      border-right: 1px solid rgba(243, 234, 216, 0.12);
+      min-width: 0;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 12px;
-      overflow: hidden;
+      text-align: center;
+      padding: 0 4px;
       cursor: pointer;
     }
 
     .mat-nav-title {
+      width: 100%;
+      text-align: center;
       font-family: 'Inter', sans-serif;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--cream-main);
       white-space: nowrap;
@@ -2684,24 +2726,29 @@ body.in-subview .bg-tint {
       </div>
     </div>
 
-    <!-- Прокручиваемый текст -->
+       <!-- Прокручиваемый текст -->
     <div class="mat-scroll-area" id="mat-scroll-area">
-      <div class="mat-article-title" id="mat-article-title">Загрузка...</div>
-      <div class="mat-divider"></div>
-      <div class="mat-article-body" id="mat-article-body"></div>
+      <div class="mat-stretch-inner" id="mat-stretch-inner">
+        <div class="mat-article-title" id="mat-article-title">Загрузка...</div>
+        <div class="mat-divider"></div>
+        <div class="mat-article-body" id="mat-article-body"></div>
+      </div>
     </div>
 
-    <!-- Нижняя панель перелистывания (без Play слева) -->
+    <!-- Мягкий бортик перед капсулой -->
+    <div class="mat-bottom-fade"></div>
+
+    <!-- Нижняя панель перелистывания -->
     <div class="mat-bottom-dock">
       <div class="mat-nav-pill">
         <button class="mat-nav-arrow" id="mat-prev-btn" onclick="changeMaterial(-1)" aria-label="Предыдущий текст">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
         <div class="mat-nav-center" onclick="showMaterialIndexHint()">
           <span class="mat-nav-title" id="mat-nav-title">1. Название</span>
         </div>
         <button class="mat-nav-arrow" id="mat-next-btn" onclick="changeMaterial(1)" aria-label="Следующий текст">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       </div>
     </div>
@@ -5044,18 +5091,82 @@ window.addEventListener('resize', alignGlassBackgrounds);
       }
     }
 
+       function openMaterialSource() {
+      haptic('select');
+      const item = MATERIALS_DATA[currentMaterialIndex];
+      if (!item || !item.sourceUrl) {
+        showMessage('Ссылка на источник для этого текста не указана.');
+        return;
+      }
+      if (tg && tg.openLink) {
+        tg.openLink(item.sourceUrl);
+      } else {
+        window.open(item.sourceUrl, '_blank');
+      }
+    }
+
+    // Ссылка на твоё приложение / бота при отправке текста
+    const BOT_APP_LINK = 'https://t.me/Stop_fornication_bot';
+
     function shareCurrentMaterial() {
       haptic('select');
       const item = MATERIALS_DATA[currentMaterialIndex];
       if (!item) return;
-      const text = item.title + '\n\n' + item.paragraphs.join('\n\n');
+      const text =
+        item.title +
+        '\n\n' +
+        item.paragraphs.join('\n\n') +
+        '\n\n— Читать в приложении Free & Forever:\n' +
+        BOT_APP_LINK;
       shareTextViaTelegram(text);
     }
+
+    // Мягкое пружинящее растяжение текста при прокрутке вниз до упора
+    (function setupMaterialRubberScroll() {
+      const scroller = document.getElementById('mat-scroll-area');
+      const inner = document.getElementById('mat-stretch-inner');
+      if (!scroller || !inner) return;
+
+      let startY = 0;
+      let stretch = 0;
+
+      scroller.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startY = e.touches[0].clientY;
+        inner.style.transition = 'none';
+      }, { passive: true });
+
+      scroller.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - startY;
+        const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+        const atTop = scroller.scrollTop <= 0;
+
+        if (atBottom && dy < 0) {
+          stretch = Math.max(-34, dy * 0.28);
+          inner.style.transform = 'translateY(' + stretch.toFixed(1) + 'px)';
+        } else if (atTop && dy > 0) {
+          stretch = Math.min(28, dy * 0.24);
+          inner.style.transform = 'translateY(' + stretch.toFixed(1) + 'px)';
+        }
+      }, { passive: true });
+
+      function releaseStretch() {
+        if (stretch === 0) return;
+        stretch = 0;
+        inner.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+        inner.style.transform = 'translateY(0px)';
+      }
+
+      scroller.addEventListener('touchend', releaseStretch, { passive: true });
+      scroller.addEventListener('touchcancel', releaseStretch, { passive: true });
+    })();
 
     function showMaterialIndexHint() {
       haptic('select');
       showMessage('Текст ' + (currentMaterialIndex + 1) + ' из ' + MATERIALS_DATA.length + '. Листай стрелками по бокам.');
     }
+
   </script>   
 </body>
 </html>
