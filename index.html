@@ -2148,13 +2148,15 @@ body.in-subview .bg-tint {
     }
 
     /* Прокручиваемая область чтения */
+      /* Прокручиваемая область чтения */
     .mat-scroll-area {
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
       scrollbar-width: none;
-      padding: 14px 26px calc(120px + var(--tg-safe-area-inset-bottom, 0px)) 24px;
+      /* ЗАМЕНИ СТАРЫЙ PADDING НА ЭТОТ: */
+      padding: 14px 26px calc(136px + max(24px, calc(16px + var(--tg-safe-area-inset-bottom, 0px)))) 24px;
       transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -2173,11 +2175,11 @@ body.in-subview .bg-tint {
     }
 
     /* Интерактивный длинный ползунок */
-    .mat-scrollbar-track {
+     .mat-scrollbar-track {
       position: fixed;
       right: 0;
       top: calc(var(--app-top-offset, 86px) + 56px);
-      bottom: calc(84px + var(--tg-safe-area-inset-bottom, 0px));
+      bottom: calc(92px + max(24px, calc(16px + var(--tg-safe-area-inset-bottom, 0px))));
       width: 28px;
       z-index: 25;
       opacity: 0;
@@ -2282,20 +2284,27 @@ body.in-subview .bg-tint {
       padding: 0;
     }
 
-    /* Непрозрачный нижний бортик строго до низа экрана */
+   /* Непрозрачный нижний бортик: универсально для кнопок и для жестов */
     .mat-bottom-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      height: calc(76px + var(--tg-safe-area-inset-bottom, 0px));
-      padding-bottom: var(--tg-safe-area-inset-bottom, 0px);
+      padding-top: 12px;
+      padding-bottom: max(24px, calc(16px + var(--tg-safe-area-inset-bottom, 0px)));
       background-color: #140F0C;
       border-top: 1px solid rgba(243, 234, 216, 0.08);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 30;
+      transition: transform 0.2s ease, opacity 0.18s ease;
+    }
+    /* Когда открыта клавиатура — бортик не выпрыгивает наверх, а прячется под неё */
+    body.keyboard-open .mat-bottom-bar {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(100%);
     }
 
     .mat-nav-pill {
@@ -2831,12 +2840,30 @@ body.in-subview .bg-tint {
         tg.expand();
       }
 
-      if (tg.disableVerticalSwipes) {
+           if (tg.disableVerticalSwipes) {
         try { tg.disableVerticalSwipes(); } catch (e) {}
       }
 
-         syncSafeAreas();
+      syncSafeAreas();
       setTimeout(syncSafeAreas, 200);
+
+      (function setupKeyboardGuard() {
+        let baseViewportH = window.innerHeight;
+
+        function checkKeyboard() {
+          const currentH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+          if (currentH > baseViewportH) {
+            baseViewportH = currentH;
+          }
+          const isKbOpen = (baseViewportH - currentH) > 140;
+          document.body.classList.toggle('keyboard-open', isKbOpen);
+        }
+
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', checkKeyboard);
+        }
+        window.addEventListener('resize', checkKeyboard);
+      })();
 
       if (tg.onEvent) {
         tg.onEvent('fullscreenChanged', syncSafeAreas);
@@ -2844,7 +2871,7 @@ body.in-subview .bg-tint {
         tg.onEvent('contentSafeAreaChanged', syncSafeAreas);
         tg.onEvent('viewportChanged', syncSafeAreas);
       }
-    }
+
         let activeBackHandler = null;
     if (tg && tg.BackButton) {
       tg.BackButton.onClick(() => {
