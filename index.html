@@ -2545,7 +2545,27 @@ body.in-subview .bg-tint {
       font-weight: 600;
       color: var(--cream-muted);
     } 
-    
+        /* Режим «Ночного стража» (02:00 – 04:00) */
+    @keyframes nightWatchBreathe {
+      0%, 100% {
+        transform: translateZ(1px) scale(1);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(143, 38, 34, 0);
+      }
+      40% {
+        transform: translateZ(1px) scale(1.045);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 26px 4px rgba(143, 38, 34, 0.45);
+      }
+    }
+
+    body.night-watch .sos-flipper:not(.roulette-mode):not(.flipped) .sos-front {
+      animation: nightWatchBreathe 10s ease-in-out infinite;
+    }
+
+    body.night-watch .header p {
+      color: #E6CFAF;
+      text-shadow: 0 0 12px rgba(230, 207, 175, 0.35);
+    }
+
   </style>
 </head>
 <body>
@@ -3405,13 +3425,31 @@ body.in-subview .bg-tint {
         tg.setBackgroundColor(t.bg);
       }
     }
-      function updateDashboard() {
+         function isNightWatchTime() {
+      const hour = new Date().getHours();
+      return hour >= 2 && hour < 4;
+    }
+
+    function updateDashboard() {
       const wholeDays = calculateStreakDays();
       applyStreakTheme(wholeDays);
       const risk = calculateDynamicRisk(Date.now(), wholeDays);
-      currentRiskAdvice = risk.advice;
+      const isNight = isNightWatchTime();
 
-           const numEl = document.getElementById('days-number');
+      document.body.classList.toggle('night-watch', isNight);
+
+      const subtitleEl = document.querySelector('.header p');
+      if (subtitleEl) {
+        subtitleEl.textContent = isNight
+          ? 'ТЫ НЕ ОДИН В ЭТУ НОЧЬ'
+          : 'ПУТЬ К СВОБОДЕ И ЧИСТОТЕ';
+      }
+
+      currentRiskAdvice = isNight
+        ? 'Ночной страж: глубокая ночь — время самых сильных искушений, но ты не один. Отложи телефон, выпей стакан воды и просто дождись утра.'
+        : risk.advice;
+
+      const numEl = document.getElementById('days-number');
       numEl.classList.remove('zero-pop');
       numEl.textContent = wholeDays;
       document.getElementById('days-top-word').textContent = pluralizeDayWord(wholeDays);
@@ -4953,11 +4991,78 @@ body.in-subview .bg-tint {
       }, 3000);
     }
 
-             // --- 2. Гладкая гитарная струна-пружина для графика молитвы ---
+        // --- 2. Гладкая гитарная струна-пружина со звуком и пасхалкой ---
     (function setupPrayerStringPhysics() {
       const svgEl = document.getElementById('stat-prayer-svg');
       if (!svgEl) return;
 
+      let audioCtx = null;
+      const HARP_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
+      let noteHistory = [];
+
+      function playHarpPluck(noteIdx, tensionRatio) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const freq = HARP_NOTES[noteIdx] || 329.63;
+          const now = audioCtx.currentTime;
+          const volume = Math.min(0.28, 0.07 + tensionRatio * 0.21);
+
+          const oscMain = audioCtx.createOscillator();
+          const oscHarmonic = audioCtx.createOscillator();
+          const gainMain = audioCtx.createGain();
+          const gainHarmonic = audioCtx.createGain();
+
+          oscMain.type = 'triangle';
+          oscMain.frequency.setValueAtTime(freq, now);
+
+          oscHarmonic.type = 'sine';
+          oscHarmonic.frequency.setValueAtTime(freq * 2, now);
+
+          gainMain.gain.setValueAtTime(0.001, now);
+          gainMain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+          gainMain.gain.exponentialRampToValueAtTime(0.0008, now + 1.45);
+
+          gainHarmonic.gain.setValueAtTime(0.001, now);
+          gainHarmonic.gain.exponentialRampToValueAtTime(volume * 0.35, now + 0.01);
+          gainHarmonic.gain.exponentialRampToValueAtTime(0.0005, now + 0.65);
+
+          oscMain.connect(gainMain);
+          oscHarmonic.connect(gainHarmonic);
+          gainMain.connect(audioCtx.destination);
+          gainHarmonic.connect(audioCtx.destination);
+
+          oscMain.start(now);
+          oscHarmonic.start(now);
+          oscMain.stop(now + 1.5);
+          oscHarmonic.stop(now + 0.7);
+        } catch (e) {}
+      }
+
+      function triggerMelodyEasterEgg() {
+        haptic('heavy');
+        setTimeout(() => haptic('heavy'), 150);
+
+        [0, 2, 4, 6].forEach((nIdx, i) => {
+          setTimeout(() => playHarpPluck(nIdx, 0.9), i * 85);
+        });
+
+        const linePath = svgEl.querySelectorAll('path')[1];
+        if (linePath) {
+          linePath.style.filter = 'drop-shadow(0 0 10px rgba(242, 201, 107, 0.95))';
+          setTimeout(() => { linePath.style.filter = ''; }, 1800);
+        }
+
+        setTimeout(() => {
+          openUniversalFocus(
+            '«Пойте Господу новую песнь, пойте Господу, вся земля... Ибо велик Господь и достохвален»',
+            'Пс. 95:1, 4 — Тайная мелодия открыта'
+          );
+        }, 420);
+      }
       let isPulling = false;
       let pullX = 140;
       let pullY = 0;
@@ -5038,7 +5143,6 @@ body.in-subview .bg-tint {
 
       function computeYAt(x, targetX, offsetY) {
         const rawBaseY = getBaseYAtX(x);
-        // При сильном натяжении струны исходные горбики сглаживаются, чтобы линия была ровной без бугров
         const tension = Math.min(0.85, Math.abs(offsetY) / 140);
         const flatBaseY = 60;
         const effectiveBaseY = rawBaseY * (1 - tension) + flatBaseY * tension;
@@ -5052,7 +5156,6 @@ body.in-subview .bg-tint {
         const paths = svgEl.querySelectorAll('path');
         if (paths.length < 2 || !baseLineD || baseCurveSample.length === 0) return;
 
-        // В покое возвращаем строго исходные пути и координаты
         if (offsetY === 0) {
           paths[0].setAttribute('d', baseAreaD);
           paths[1].setAttribute('d', baseLineD);
@@ -5062,7 +5165,6 @@ body.in-subview .bg-tint {
           return;
         }
 
-        // Обновляем градиент так, чтобы он растягивался по всей высоте вытягивания (и вверх, и вниз)
         const grad = svgEl.querySelector('#prayerGrad');
         if (grad) {
           grad.setAttribute('gradientUnits', 'userSpaceOnUse');
@@ -5074,7 +5176,6 @@ body.in-subview .bg-tint {
           grad.setAttribute('y2', botY.toFixed(1));
         }
 
-        // Строим линию строго от minX до maxX — длина по бокам не меняется
         const steps = 100;
         const span = maxX - minX;
         const topPts = [];
@@ -5090,13 +5191,11 @@ body.in-subview .bg-tint {
           newLine += ' L ' + topPts[i].x.toFixed(2) + ' ' + topPts[i].y.toFixed(2);
         }
 
-        // Заливка идёт от линии до базовой оси (y = 60) по всей ширине графика
         const newArea = newLine + ' L ' + maxX.toFixed(2) + ' 60 L ' + minX.toFixed(2) + ' 60 Z';
 
         paths[0].setAttribute('d', newArea);
         paths[1].setAttribute('d', newLine);
 
-        // Двигаем кружки и цифры синхронно с новой линией
         for (const item of basePts) {
           const lineY = computeYAt(item.cx, targetX, offsetY);
           const finalY = item.isText ? (lineY - 7) : lineY;
@@ -5152,12 +5251,30 @@ body.in-subview .bg-tint {
         if (!isPulling) return;
         isPulling = false;
         haptic('heavy');
+
+        const pullMagnitude = Math.abs(pullY);
+        if (pullMagnitude > 6) {
+          const ratioX = Math.max(0, Math.min(0.999, (pullX - minX) / Math.max(1, maxX - minX)));
+          const noteIndex = Math.floor(ratioX * HARP_NOTES.length);
+          const tensionRatio = Math.min(1, pullMagnitude / 120);
+
+          playHarpPluck(noteIndex, tensionRatio);
+
+          noteHistory.push(noteIndex);
+          if (noteHistory.length > 7) noteHistory.shift();
+          if (noteHistory.length === 7 && noteHistory.every((val, idx) => val === idx)) {
+            noteHistory = [];
+            triggerMelodyEasterEgg();
+          }
+        }
+
         animFrame = requestAnimationFrame(springBackLoop);
       }
 
       svgEl.addEventListener('pointerup', releaseString);
       svgEl.addEventListener('pointercancel', releaseString);
     })();
+    
          // Пасхалка: 7 нажатий -> Генерация одноразового шифра, 40 нажатий -> Ввод пароля
     let activeVaultCode = null;
     let vaultBuffer = '';
