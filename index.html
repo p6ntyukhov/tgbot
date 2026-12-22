@@ -2399,6 +2399,106 @@ body.in-subview .bg-tint {
       overflow: hidden;
       text-overflow: ellipsis;
     }
+       /* Комната шифра (7 тапов) и Кодовый замок (40 тапов) */
+    #view-cipher,
+    #view-vault {
+      position: fixed;
+      inset: 0;
+      background-color: #000000;
+      z-index: 8900;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #view-cipher.active,
+    #view-vault.active {
+      display: flex;
+      animation: viewSlideBack 0.3s ease forwards;
+    }
+
+    .cipher-single-digit {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 96px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--cream-main);
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+    }
+
+    .cipher-single-digit.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .vault-dots {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+
+    .vault-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(243, 234, 216, 0.32);
+      background-color: transparent;
+      transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .vault-dot.filled {
+      background-color: var(--cream-main);
+      border-color: var(--cream-main);
+      transform: scale(1.12);
+    }
+
+    .vault-dot.error {
+      background-color: #EB5757;
+      border-color: #EB5757;
+    }
+
+    .vault-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 66px);
+      gap: 14px;
+    }
+
+    .vault-key {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background-color: rgba(243, 234, 216, 0.05);
+      border: 1px solid rgba(243, 234, 216, 0.12);
+      color: var(--cream-main);
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 23px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .vault-key:active {
+      transform: scale(0.92);
+      background-color: rgba(243, 234, 216, 0.16);
+    }
+
+    .vault-key.ghost {
+      background: transparent;
+      border-color: transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--cream-muted);
+    } 
     
   </style>
 </head>
@@ -2757,6 +2857,36 @@ body.in-subview .bg-tint {
     </div>
   </div>
 </div>
+    <!-- Комната шифра (7 нажатий) -->
+  <div class="subview" id="view-cipher">
+    <div class="cipher-single-digit" id="cipher-single-digit"></div>
+  </div>
+
+  <!-- Кодовый замок (40 нажатий) -->
+  <div class="subview" id="view-vault">
+    <div class="vault-dots" id="vault-dots">
+      <div class="vault-dot"></div>
+      <div class="vault-dot"></div>
+      <div class="vault-dot"></div>
+      <div class="vault-dot"></div>
+      <div class="vault-dot"></div>
+      <div class="vault-dot"></div>
+    </div>
+    <div class="vault-keypad">
+      <button type="button" class="vault-key" onclick="pressVaultKey('1')">1</button>
+      <button type="button" class="vault-key" onclick="pressVaultKey('2')">2</button>
+      <button type="button" class="vault-key" onclick="pressVaultKey('3')">3</button>
+      <button type="button" class="vault-key" onclick="pressVaultKey('4')">4</button>
+      <button type="button" class="vault-key" onclick="pressVaultKey('5')">5</button>
+      <button type="button" class="vault-key" onclick="pressVaultKey('6')">6</button>
+      <button type="button" class="vault-key" onclick="pressVaultKey('7')">7</button>
+      <button type="button" class="vault-key" onclick="pressVaultKey('8')">8</button>
+      <button type="button" class="vault-key" onclick="pressVaultKey('9')">9</button>
+      <button type="button" class="vault-key ghost" onclick="goHome()">Выход</button>
+      <button type="button" class="vault-key" onclick="pressVaultKey('0')">0</button>
+      <button type="button" class="vault-key ghost" onclick="clearVaultInput()">⌫</button>
+    </div>
+  </div>
     <!-- Экран: Секретная комната -->
   <div class="subview" id="view-secret">
     <div class="secret-message">ПРИВЕТ</div>
@@ -3351,8 +3481,9 @@ body.in-subview .bg-tint {
       }
     }
 
-        function goHome() {
+               function goHome() {
   haptic('select');
+  stopCipherStream();
   toggleVerseFocus(false);
   toggleSavedCardFocus(null);
   const subviews = document.querySelectorAll('.subview');
@@ -4921,37 +5052,142 @@ body.in-subview .bg-tint {
       svgEl.addEventListener('pointerup', releaseString);
       svgEl.addEventListener('pointercancel', releaseString);
     })();
-    // Пасхалка: 40 нажатий на FREE & FOREVER
-(function setupSecretEasterEgg() {
-  const titleEl = document.getElementById('app-title');
-  if (!titleEl) return;
+       // Пасхалка: 7 нажатий -> Бегущие по одной цифры шифра, 40 нажатий -> Ввод пароля
+    const SECRET_VAULT_CODE = '739418';
+    let vaultBuffer = '';
+    let cipherLoopTimer = null;
+    let cipherFadeTimer = null;
 
-  let tapCount = 0;
-  let resetTimer = null;
+    function stopCipherStream() {
+      clearTimeout(cipherLoopTimer);
+      clearTimeout(cipherFadeTimer);
+      const digitEl = document.getElementById('cipher-single-digit');
+      if (digitEl) {
+        digitEl.classList.remove('show');
+        digitEl.textContent = '';
+      }
+    }
 
-  titleEl.style.cursor = 'pointer';
-  titleEl.addEventListener('click', () => {
-    tapCount++;
-    clearTimeout(resetTimer);
+    function startCipherStream() {
+      stopCipherStream();
+      const digitEl = document.getElementById('cipher-single-digit');
+      if (!digitEl) return;
 
-    // Лёгкая вибрация ближе к цели (с 30-го нажатия)
-    if (tapCount >= 30 && tapCount < 40) {
+      let step = 0;
+
+      function showNextDigit() {
+        const cipherView = document.getElementById('view-cipher');
+        if (!cipherView || !cipherView.classList.contains('active')) {
+          stopCipherStream();
+          return;
+        }
+
+        if (step >= SECRET_VAULT_CODE.length) {
+          step = 0;
+          digitEl.classList.remove('show');
+          cipherLoopTimer = setTimeout(showNextDigit, 1400);
+          return;
+        }
+
+        digitEl.textContent = SECRET_VAULT_CODE[step];
+        digitEl.classList.add('show');
+        haptic('select');
+        step++;
+
+        cipherFadeTimer = setTimeout(() => {
+          digitEl.classList.remove('show');
+        }, 320);
+
+        cipherLoopTimer = setTimeout(showNextDigit, 480);
+      }
+
+      cipherLoopTimer = setTimeout(showNextDigit, 350);
+    }
+
+    function updateVaultDots(isError = false) {
+      const dots = document.querySelectorAll('#vault-dots .vault-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('filled', idx < vaultBuffer.length);
+        dot.classList.toggle('error', isError);
+      });
+    }
+
+    function clearVaultInput() {
       haptic('select');
+      vaultBuffer = vaultBuffer.slice(0, -1);
+      updateVaultDots(false);
     }
 
-    if (tapCount >= 40) {
-      tapCount = 0;
-      haptic('heavy');
-      openSection('secret');
-      return;
+    function pressVaultKey(digit) {
+      if (vaultBuffer.length >= 6) return;
+      haptic('select');
+      vaultBuffer += digit;
+      updateVaultDots(false);
+
+      if (vaultBuffer.length === 6) {
+        if (vaultBuffer === SECRET_VAULT_CODE) {
+          haptic('heavy');
+          setTimeout(() => haptic('heavy'), 140);
+          setTimeout(() => {
+            vaultBuffer = '';
+            updateVaultDots(false);
+            openSection('secret');
+          }, 220);
+        } else {
+          haptic('heavy');
+          updateVaultDots(true);
+          setTimeout(() => {
+            vaultBuffer = '';
+            updateVaultDots(false);
+          }, 480);
+        }
+      }
     }
 
-    // Сброс счётчика через 1.5 секунды бездействия
-    resetTimer = setTimeout(() => {
-      tapCount = 0;
-    }, 1500);
-  });
-})();
+    (function setupSecretEasterEgg() {
+      const titleEl = document.getElementById('app-title');
+      if (!titleEl) return;
+
+      let tapCount = 0;
+      let resetTimer = null;
+      let sevenTriggerTimer = null;
+
+      titleEl.style.cursor = 'pointer';
+      titleEl.addEventListener('click', () => {
+        tapCount++;
+        clearTimeout(resetTimer);
+        clearTimeout(sevenTriggerTimer);
+
+        if (tapCount === 7) {
+          haptic('select');
+          sevenTriggerTimer = setTimeout(() => {
+            if (tapCount === 7) {
+              tapCount = 0;
+              haptic('heavy');
+              openSection('cipher');
+              startCipherStream();
+            }
+          }, 900);
+        }
+
+        if (tapCount >= 32 && tapCount < 40) {
+          haptic('select');
+        }
+
+        if (tapCount >= 40) {
+          tapCount = 0;
+          vaultBuffer = '';
+          updateVaultDots(false);
+          haptic('heavy');
+          openSection('vault');
+          return;
+        }
+
+        resetTimer = setTimeout(() => {
+          tapCount = 0;
+        }, 1500);
+      });
+    })();
     
     function alignGlassBackgrounds() {
   const cards = document.querySelectorAll('.counter-card, .menu-group');
