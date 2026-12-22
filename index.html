@@ -4965,13 +4965,27 @@ body.in-subview .bg-tint {
 alignGlassBackgrounds();
 window.addEventListener('resize', alignGlassBackgrounds);
 
-            // --- Раздел "Полезные материалы" (Часть 1: Отрисовка, автокалибровка и поиск) ---
+           // --- Раздел "Полезные материалы" (Часть 1: Отрисовка, автокалибровка и поиск) ---
     let currentMaterialIndex = 0;
     let materialSearchQuery = '';
     let currentMatchCursor = -1;
+    let isSecretMaterialsMode = false;
+    let secretEdgeTaps = 0;
+    let secretTapResetTimer = null;
+
+    function getActiveMaterialsList() {
+      if (isSecretMaterialsMode && typeof SECRET_MATERIALS_DATA !== 'undefined' && Array.isArray(SECRET_MATERIALS_DATA) && SECRET_MATERIALS_DATA.length > 0) {
+        return SECRET_MATERIALS_DATA;
+      }
+      return (typeof MATERIALS_DATA !== 'undefined' && Array.isArray(MATERIALS_DATA)) ? MATERIALS_DATA : [];
+    }
 
     function initMaterialsView() {
-      if (typeof MATERIALS_DATA === 'undefined' || !Array.isArray(MATERIALS_DATA) || MATERIALS_DATA.length === 0) {
+      isSecretMaterialsMode = false;
+      secretEdgeTaps = 0;
+      currentMaterialIndex = 0;
+
+      if (getActiveMaterialsList().length === 0) {
         document.getElementById('mat-article-title').textContent = 'Ошибка загрузки';
         document.getElementById('mat-article-body').innerHTML = '<p>Проверь файл materials_data.js в репозитории.</p>';
         return;
@@ -5006,8 +5020,8 @@ window.addEventListener('resize', alignGlassBackgrounds);
     }
 
     function renderCurrentMaterial() {
-      if (typeof MATERIALS_DATA === 'undefined') return;
-      const item = MATERIALS_DATA[currentMaterialIndex];
+      const list = getActiveMaterialsList();
+      const item = list[currentMaterialIndex];
       if (!item) return;
 
       const titleEl = document.getElementById('mat-article-title');
@@ -5019,15 +5033,15 @@ window.addEventListener('resize', alignGlassBackgrounds);
 
       titleEl.textContent = item.title;
       navTitleEl.textContent = item.num + '. ' + item.title;
-      prevBtn.disabled = currentMaterialIndex === 0;
-      nextBtn.disabled = currentMaterialIndex === MATERIALS_DATA.length - 1;
+      prevBtn.disabled = !isSecretMaterialsMode && currentMaterialIndex === 0;
+      nextBtn.disabled = currentMaterialIndex === list.length - 1;
 
       const q = materialSearchQuery.trim();
       const regex = q ? new RegExp('(' + escapeRegExp(q) + ')', 'gi') : null;
       let matchTotal = 0;
       currentMatchCursor = -1;
 
-         let html = '';
+      let html = '';
       item.paragraphs.forEach((pText, idx) => {
         let formatted = pText
           .replace(/&/g, '&amp;')
@@ -5065,7 +5079,6 @@ window.addEventListener('resize', alignGlassBackgrounds);
       });
     }
 
-       // Прокручивает ТОЛЬКО внутреннюю ленту чтения, не сдвигая шапку и весь экран вверх
     function jumpToNextMaterialMatch() {
       const scroller = document.getElementById('mat-scroll-area');
       const bodyEl = document.getElementById('mat-article-body');
@@ -5095,18 +5108,13 @@ window.addEventListener('resize', alignGlassBackgrounds);
       });
     }
 
-       function changeMaterial(delta) {
-      if (typeof MATERIALS_DATA === 'undefined') return;
-      const nextIdx = currentMaterialIndex + delta;
-      if (nextIdx < 0 || nextIdx >= MATERIALS_DATA.length) return;
-      haptic('select');
-
+    function animateMaterialTransition(callback) {
       const area = document.getElementById('mat-scroll-area');
       area.classList.add('switching-out');
 
       setTimeout(() => {
-        currentMaterialIndex = nextIdx;
-        setMaterialScrollbarVisible(false); // <--- ВСТАВИТЬ СЮДА
+        callback();
+        setMaterialScrollbarVisible(false);
         renderCurrentMaterial();
         area.scrollTop = 0;
         area.classList.remove('switching-out');
@@ -5118,6 +5126,57 @@ window.addEventListener('resize', alignGlassBackgrounds);
           });
         });
       }, 160);
+    }
+
+    function changeMaterial(delta) {
+      const list = getActiveMaterialsList();
+      if (list.length === 0) return;
+
+      if (isSecretMaterialsMode && delta < 0 && currentMaterialIndex === 0) {
+        haptic('select');
+        animateMaterialTransition(() => {
+          isSecretMaterialsMode = false;
+          secretEdgeTaps = 0;
+          const mainList = getActiveMaterialsList();
+          currentMaterialIndex = Math.max(0, mainList.length - 1);
+        });
+        return;
+      }
+
+      const nextIdx = currentMaterialIndex + delta;
+      if (nextIdx < 0 || nextIdx >= list.length) return;
+
+      secretEdgeTaps = 0;
+      clearTimeout(secretTapResetTimer);
+      haptic('select');
+
+      animateMaterialTransition(() => {
+        currentMaterialIndex = nextIdx;
+      });
+    }
+
+    function handleSecretSwipeAttempt() {
+      if (isSecretMaterialsMode) return;
+      if (typeof SECRET_MATERIALS_DATA === 'undefined' || !Array.isArray(SECRET_MATERIALS_DATA) || SECRET_MATERIALS_DATA.length === 0) return;
+
+      secretEdgeTaps++;
+      clearTimeout(secretTapResetTimer);
+      secretTapResetTimer = setTimeout(() => { secretEdgeTaps = 0; }, 3000);
+
+      if (secretEdgeTaps < 7) {
+        haptic(secretEdgeTaps >= 5 ? 'heavy' : 'select');
+        return;
+      }
+
+      secretEdgeTaps = 0;
+      clearTimeout(secretTapResetTimer);
+      haptic('heavy');
+      setTimeout(() => haptic('heavy'), 140);
+
+      animateMaterialTransition(() => {
+        isSecretMaterialsMode = true;
+        currentMaterialIndex = 0;
+      });
     }
 
     function toggleMaterialSearch(forceState) {
@@ -5156,8 +5215,8 @@ window.addEventListener('resize', alignGlassBackgrounds);
 
     function openMaterialSource() {
       haptic('select');
-      if (typeof MATERIALS_DATA === 'undefined') return;
-      const item = MATERIALS_DATA[currentMaterialIndex];
+      const list = getActiveMaterialsList();
+      const item = list[currentMaterialIndex];
       if (!item || !item.sourceUrl) {
         showMessage('Ссылка на источник для этого текста не указана.');
         return;
@@ -5173,8 +5232,8 @@ window.addEventListener('resize', alignGlassBackgrounds);
 
     function shareCurrentMaterial() {
       haptic('select');
-      if (typeof MATERIALS_DATA === 'undefined') return;
-      const item = MATERIALS_DATA[currentMaterialIndex];
+      const list = getActiveMaterialsList();
+      const item = list[currentMaterialIndex];
       if (!item) return;
       const text =
         item.title +
@@ -5185,7 +5244,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
       shareTextViaTelegram(text);
     }
 
-      let scrollbarVisible = false;
+    let scrollbarVisible = false;
     let scrollbarHideTimer = null;
 
     function resetScrollbarHideTimer() {
@@ -5333,8 +5392,14 @@ window.addEventListener('resize', alignGlassBackgrounds);
 
         if (!swiping) return;
         const dx = e.changedTouches[0].clientX - startX;
+        const list = getActiveMaterialsList();
+
         if (dx < -32) {
-          changeMaterial(1);
+          if (!isSecretMaterialsMode && currentMaterialIndex === list.length - 1) {
+            handleSecretSwipeAttempt();
+          } else {
+            changeMaterial(1);
+          }
         } else if (dx > 32) {
           changeMaterial(-1);
         }
@@ -5408,10 +5473,12 @@ window.addEventListener('resize', alignGlassBackgrounds);
 
     function showMaterialIndexHint() {
       haptic('select');
-      if (typeof MATERIALS_DATA === 'undefined') return;
-      showMessage('Текст ' + (currentMaterialIndex + 1) + ' из ' + MATERIALS_DATA.length + '. Листай стрелками или свайпом по капсуле.');
+      const list = getActiveMaterialsList();
+      if (list.length === 0) return;
+      const prefix = isSecretMaterialsMode ? 'Секретный текст ' : 'Текст ';
+      showMessage(prefix + (currentMaterialIndex + 1) + ' из ' + list.length + '. Листай стрелками или свайпом по капсуле.');
     }
-     
+    
   </script>
 </body>
 </html>
