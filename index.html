@@ -3863,65 +3863,6 @@ body.in-subview .bg-tint {
       }, 325);
     } 
 
-     function resetCoinMode(completed = true, dir = 1) {
-      if (isCoinSpinning) return;
-
-      clearTimeout(pitchSwapTimer);
-      clearTimeout(pitchCleanTimer);
-
-      const frontEl = document.getElementById('sos-front');
-      const pointerEl = document.getElementById('wheel-pointer');
-
-      if (completed) {
-        haptic('heavy');
-        flashGreenScreen();
-        sosPitch.classList.remove('is-pitching');
-        sosPitch.style.transition = '';
-        sosPitch.style.transform = '';
-        frontEl.classList.remove('rare-gold', 'rare-silver');
-        pointerEl.style.color = '';
-        sosFlipper.classList.remove('roulette-mode', 'flipped');
-        wasGreenBeforeRoulette = false;
-        rouletteState = 'idle';
-        return;
-      }
-
-      haptic('select');
-      sosPitch.classList.add('is-pitching');
-
-      sosPitch.style.transition = 'transform 0.14s ease-in';
-      sosPitch.style.transform = 'rotateX(' + (dir * 90) + 'deg)';
-
-      pitchSwapTimer = setTimeout(() => {
-        frontEl.classList.remove('rare-gold', 'rare-silver');
-        pointerEl.style.color = '';
-
-        sosFlipper.style.transition = 'none';
-        sosFlipper.classList.remove('roulette-mode');
-        if (wasGreenBeforeRoulette) {
-          sosFlipper.classList.add('flipped');
-        } else {
-          sosFlipper.classList.remove('flipped');
-        }
-        void sosFlipper.offsetWidth;
-        sosFlipper.style.transition = '';
-
-        rouletteState = 'idle';
-
-        sosPitch.style.transition = 'none';
-        sosPitch.style.transform = 'rotateX(' + (-dir * 90) + 'deg)';
-        void sosPitch.offsetWidth;
-
-        sosPitch.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)';
-        sosPitch.style.transform = 'rotateX(0deg)';
-      }, 140);
-
-      pitchCleanTimer = setTimeout(() => {
-        sosPitch.classList.remove('is-pitching');
-        sosPitch.style.transition = '';
-        sosPitch.style.transform = '';
-      }, 325);
-    }
            const sosBtnWrap = document.getElementById('sos-btn-wrap');
 
     function handleGestureStart(x, y) {
