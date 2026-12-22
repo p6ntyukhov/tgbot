@@ -2319,19 +2319,17 @@ body.in-subview .bg-tint {
       height: 44px;
     }
 
-    /* Неподвижная светло-кремовая копия капсулы сзади */
+      /* Неподвижная светло-кремовая копия капсулы сзади (размер 1 в 1) */
     .mat-nav-pill-ghost {
       position: absolute;
-      left: 10px;
-      right: 10px;
-      top: 5px;
-      height: 44px;
+      inset: 0;
       border-radius: 100px;
       background-color: #E6CFAF;
       opacity: 0.72;
       z-index: 1;
       pointer-events: none;
     }
+
 
     /* Основная капсула без рамки */
     .mat-nav-pill {
