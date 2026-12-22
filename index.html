@@ -5233,16 +5233,15 @@ body.in-subview .bg-tint {
       updateVaultDots(false);
     }
 
-    function pressVaultKey(digit) {
+     function pressVaultKey(digit) {
       if (vaultBuffer.length >= 6) return;
       haptic('select');
       vaultBuffer += digit;
       updateVaultDots(false);
 
       if (vaultBuffer.length === 6) {
-        // Проверяем, что код был сгенерирован и совпадает с введённым
         if (activeVaultCode && vaultBuffer === activeVaultCode) {
-          activeVaultCode = null; // Сжигаем код после успешного входа
+          activeVaultCode = null;
           haptic('heavy');
           setTimeout(() => haptic('heavy'), 140);
           setTimeout(() => {
@@ -5251,13 +5250,14 @@ body.in-subview .bg-tint {
             openSection('secret');
           }, 220);
         } else {
-          activeVaultCode = null; // Сжигаем код при неудачной попытке (убери эту строку, если хочешь дать несколько попыток на один код)
+          activeVaultCode = null;
           haptic('heavy');
           updateVaultDots(true);
           setTimeout(() => {
             vaultBuffer = '';
             updateVaultDots(false);
-          }, 480);
+            goHome();
+          }, 420);
         }
       }
     }
