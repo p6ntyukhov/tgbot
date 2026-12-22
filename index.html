@@ -2177,7 +2177,7 @@ body.in-subview .bg-tint {
       transform: translateX(14px);
     }
 
-    .mat-scrollbar-track {
+     .mat-scrollbar-track {
       position: fixed;
       right: 0;
       top: calc(var(--app-top-offset, 86px) + 56px);
@@ -2202,14 +2202,14 @@ body.in-subview .bg-tint {
       right: 5px;
       top: 0;
       width: 5px;
-      height: 84px;
+      height: 92px;
       border-radius: 99px;
-      background-color: rgba(204, 169, 126, 0.72);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      background-color: rgba(204, 169, 126, 0.68);
       will-change: transform;
       transform: translateY(0px);
       transition: width 0.15s ease, background-color 0.15s ease;
     }
+
 
     .mat-scrollbar-track.dragging .mat-scrollbar-thumb {
       width: 7px;
@@ -2312,14 +2312,37 @@ body.in-subview .bg-tint {
       transform: translateY(100%);
     }
 
-    .mat-nav-pill {
+       .mat-nav-stack {
+      position: relative;
       width: 100%;
       max-width: 280px;
       height: 44px;
+    }
+
+    /* Неподвижная светло-кремовая копия капсулы сзади */
+    .mat-nav-pill-ghost {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 5px;
+      height: 44px;
+      border-radius: 100px;
+      background-color: #E6CFAF;
+      opacity: 0.72;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Основная капсула без рамки */
+    .mat-nav-pill {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 44px;
       border-radius: 100px;
       background-color: #1E1712;
-      border: 1px solid rgba(243, 234, 216, 0.14);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      border: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2793,22 +2816,23 @@ body.in-subview .bg-tint {
       <div class="mat-scrollbar-thumb" id="mat-scrollbar-thumb"></div>
     </div>
 
-    <!-- Непрозрачный бортик с капсулой строго по центру -->
-    <div class="mat-bottom-bar">
-      <div class="mat-nav-pill">
-        <button class="mat-nav-arrow" id="mat-prev-btn" onclick="changeMaterial(-1)" aria-label="Предыдущий текст">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <div class="mat-nav-center" onclick="showMaterialIndexHint()">
-          <span class="mat-nav-title" id="mat-nav-title">1. Название</span>
+       <div class="mat-bottom-bar">
+      <div class="mat-nav-stack">
+        <div class="mat-nav-pill-ghost"></div>
+        <div class="mat-nav-pill">
+          <button class="mat-nav-arrow" id="mat-prev-btn" onclick="changeMaterial(-1)" aria-label="Предыдущий текст">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="mat-nav-center" onclick="showMaterialIndexHint()">
+            <span class="mat-nav-title" id="mat-nav-title">1. Название</span>
+          </div>
+          <button class="mat-nav-arrow" id="mat-next-btn" onclick="changeMaterial(1)" aria-label="Следующий текст">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
         </div>
-        <button class="mat-nav-arrow" id="mat-next-btn" onclick="changeMaterial(1)" aria-label="Следующий текст">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
       </div>
     </div>
-  </div>
-
+    
   <script>
           const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
@@ -5190,7 +5214,42 @@ window.addEventListener('resize', alignGlassBackgrounds);
       }
     }
 
-    function updateMaterialScrollbar() {
+      let scrollbarVisible = false;
+    let scrollbarHideTimer = null;
+
+    function resetScrollbarHideTimer() {
+      clearTimeout(scrollbarHideTimer);
+      scrollbarHideTimer = setTimeout(() => {
+        const track = document.getElementById('mat-scrollbar-track');
+        if (track && !track.classList.contains('dragging')) {
+          setMaterialScrollbarVisible(false);
+        }
+      }, 1600);
+    }
+
+    function setMaterialScrollbarVisible(show) {
+      const track = document.getElementById('mat-scrollbar-track');
+      const scroller = document.getElementById('mat-scroll-area');
+      if (!track || !scroller) return;
+
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      if (maxScroll <= 4) {
+        scrollbarVisible = false;
+        track.classList.remove('visible');
+        clearTimeout(scrollbarHideTimer);
+        return;
+      }
+
+      scrollbarVisible = show;
+      track.classList.toggle('visible', show);
+      clearTimeout(scrollbarHideTimer);
+
+      if (show) {
+        resetScrollbarHideTimer();
+      }
+    }
+
+    function updateMaterialScrollbar(fromScroll = false) {
       const scroller = document.getElementById('mat-scroll-area');
       const track = document.getElementById('mat-scrollbar-track');
       const thumb = document.getElementById('mat-scrollbar-thumb');
@@ -5206,41 +5265,14 @@ window.addEventListener('resize', alignGlassBackgrounds);
       const travel = Math.max(0, track.clientHeight - thumb.offsetHeight);
       thumb.style.transform = 'translateY(' + (ratio * travel).toFixed(1) + 'px)';
 
-      if (scrollbarVisible) {
-        clearTimeout(scrollbarHideTimer);
-        scrollbarHideTimer = setTimeout(() => {
-          if (!track.classList.contains('dragging')) {
-            setMaterialScrollbarVisible(false);
-          }
-        }, 2400);
+      if (fromScroll) {
+        if (!scrollbarVisible) {
+          scrollbarVisible = true;
+          track.classList.add('visible');
+        }
+        resetScrollbarHideTimer();
       }
     }
-
-    (function setupTapToToggleScrollbar() {
-      const scroller = document.getElementById('mat-scroll-area');
-      if (!scroller) return;
-
-      let tapX = 0, tapY = 0, tapTime = 0;
-
-      scroller.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1) return;
-        tapX = e.touches[0].clientX;
-        tapY = e.touches[0].clientY;
-        tapTime = Date.now();
-      }, { passive: true });
-
-      scroller.addEventListener('touchend', (e) => {
-        if (!e.changedTouches || e.changedTouches.length !== 1) return;
-        const dx = Math.abs(e.changedTouches[0].clientX - tapX);
-        const dy = Math.abs(e.changedTouches[0].clientY - tapY);
-        const dt = Date.now() - tapTime;
-
-        const sel = window.getSelection ? window.getSelection().toString() : '';
-        if (dx < 8 && dy < 8 && dt < 260 && !sel) {
-          setMaterialScrollbarVisible(!scrollbarVisible);
-        }
-      }, { passive: true });
-    })();
 
     (function setupDraggableMaterialScrollbar() {
       const scroller = document.getElementById('mat-scroll-area');
@@ -5266,6 +5298,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
         track.classList.add('dragging');
         scroller.classList.add('is-dragging-scroll');
         track.setPointerCapture(e.pointerId);
+        clearTimeout(scrollbarHideTimer);
 
         const thumbRect = thumb.getBoundingClientRect();
         if (e.clientY >= thumbRect.top && e.clientY <= thumbRect.bottom) {
@@ -5282,12 +5315,12 @@ window.addEventListener('resize', alignGlassBackgrounds);
         scrubToClientY(e.clientY);
       });
 
-            function endThumbDrag() {
+      function endThumbDrag() {
         if (!isDraggingThumb) return;
         isDraggingThumb = false;
         track.classList.remove('dragging');
         scroller.classList.remove('is-dragging-scroll');
-        setMaterialScrollbarVisible(true);
+        resetScrollbarHideTimer();
         haptic('select');
       }
 
@@ -5342,16 +5375,21 @@ window.addEventListener('resize', alignGlassBackgrounds);
       const inner = document.getElementById('mat-stretch-inner');
       if (!scroller || !inner) return;
 
-      scroller.addEventListener('scroll', updateMaterialScrollbar, { passive: true });
-      window.addEventListener('resize', updateMaterialScrollbar);
+      scroller.addEventListener('scroll', () => updateMaterialScrollbar(true), { passive: true });
+      window.addEventListener('resize', () => updateMaterialScrollbar(false));
 
       let startY = 0;
+      let tapX = 0;
+      let tapTime = 0;
       let stretch = 0;
 
       scroller.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) return;
+        tapX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
+        tapTime = Date.now();
         inner.style.transition = 'none';
+        if (scrollbarVisible) clearTimeout(scrollbarHideTimer);
       }, { passive: true });
 
       scroller.addEventListener('touchmove', (e) => {
@@ -5369,15 +5407,32 @@ window.addEventListener('resize', alignGlassBackgrounds);
         }
       }, { passive: true });
 
-      function releaseStretch() {
-        if (stretch === 0) return;
-        stretch = 0;
-        inner.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1)';
-        inner.style.transform = 'translateY(0px)';
+      function releaseStretch(e) {
+        if (stretch !== 0) {
+          stretch = 0;
+          inner.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1)';
+          inner.style.transform = 'translateY(0px)';
+        }
+
+        if (e && e.changedTouches && e.changedTouches.length === 1) {
+          const dx = Math.abs(e.changedTouches[0].clientX - tapX);
+          const dy = Math.abs(e.changedTouches[0].clientY - startY);
+          const dt = Date.now() - tapTime;
+          const sel = window.getSelection ? window.getSelection().toString() : '';
+
+          if (dx < 8 && dy < 8 && dt < 260 && !sel) {
+            setMaterialScrollbarVisible(!scrollbarVisible);
+            return;
+          }
+        }
+
+        if (scrollbarVisible) {
+          resetScrollbarHideTimer();
+        }
       }
 
       scroller.addEventListener('touchend', releaseStretch, { passive: true });
-      scroller.addEventListener('touchcancel', releaseStretch, { passive: true });
+      scroller.addEventListener('touchcancel', () => releaseStretch(null), { passive: true });
     })();
 
     function showMaterialIndexHint() {
