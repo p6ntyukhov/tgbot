@@ -542,9 +542,9 @@ body.in-subview .bg-tint {
       display: block;
     }
 
-     .wheel-tick {
+      .wheel-tick {
       stroke: rgba(212, 174, 122, 0.45);
-      stroke-width: 2;
+      stroke-width: 2.2;
       stroke-linecap: round;
       transition: stroke 0.22s ease, filter 0.22s ease;
     }
@@ -3971,7 +3971,7 @@ body.in-subview .bg-tint {
       return false;
     }
 
-    function handleGestureEnd(x, y) {
+       function handleGestureEnd(x, y) {
       if (isCoinSpinning) return;
       if (!isSwiped && typeof x === 'number' && typeof y === 'number') {
         tryTriggerSwipe(x, y);
@@ -3983,7 +3983,7 @@ body.in-subview .bg-tint {
       const clickedPush = startedOnPushBtn && (typeof x !== 'number' || isPointInsidePushBtn(x, y));
       resetHoldVisuals();
 
-      if (wasHolding && !didSwipe && elapsed < 450) {
+      if (wasHolding && !didSwipe) {
         if (sosFlipper.classList.contains('roulette-mode')) {
           if (clickedPush) {
             if (rouletteState === 'ready') {
@@ -3992,10 +3992,15 @@ body.in-subview .bg-tint {
               resetCoinMode(true);
             }
           }
-        } else if (sosFlipper.classList.contains('flipped')) {
-          recordSuccess();
-        } else {
-          triggerSOS();
+          return;
+        }
+
+        if (elapsed < 450) {
+          if (sosFlipper.classList.contains('flipped')) {
+            recordSuccess();
+          } else {
+            triggerSOS();
+          }
         }
       }
     }
