@@ -5158,11 +5158,19 @@ body.in-subview .bg-tint {
       svgEl.addEventListener('pointerup', releaseString);
       svgEl.addEventListener('pointercancel', releaseString);
     })();
-       // Пасхалка: 7 нажатий -> Бегущие по одной цифры шифра, 40 нажатий -> Ввод пароля
-    const SECRET_VAULT_CODE = '739418';
+         // Пасхалка: 7 нажатий -> Генерация одноразового шифра, 40 нажатий -> Ввод пароля
+    let activeVaultCode = null;
     let vaultBuffer = '';
     let cipherLoopTimer = null;
     let cipherFadeTimer = null;
+
+    function generateOneTimeCode() {
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += Math.floor(Math.random() * 10);
+      }
+      return code;
+    }
 
     function stopCipherStream() {
       clearTimeout(cipherLoopTimer);
@@ -5174,11 +5182,14 @@ body.in-subview .bg-tint {
       }
     }
 
-       function startCipherStream() {
+    function startCipherStream() {
       stopCipherStream();
       const digitEl = document.getElementById('cipher-single-digit');
       if (!digitEl) return;
 
+      // При каждом вызове генерируем новый одноразовый код
+      activeVaultCode = generateOneTimeCode();
+      const codeToShow = activeVaultCode;
       let step = 0;
 
       function showNextDigit() {
@@ -5188,13 +5199,12 @@ body.in-subview .bg-tint {
           return;
         }
 
-        // Как только 6-я цифра отыграла — сразу закрываем и возвращаем на главный экран
-        if (step >= SECRET_VAULT_CODE.length) {
+        if (step >= codeToShow.length) {
           goHome();
           return;
         }
 
-        digitEl.textContent = SECRET_VAULT_CODE[step];
+        digitEl.textContent = codeToShow[step];
         digitEl.classList.add('show');
         haptic('select');
         step++;
@@ -5230,7 +5240,9 @@ body.in-subview .bg-tint {
       updateVaultDots(false);
 
       if (vaultBuffer.length === 6) {
-        if (vaultBuffer === SECRET_VAULT_CODE) {
+        // Проверяем, что код был сгенерирован и совпадает с введённым
+        if (activeVaultCode && vaultBuffer === activeVaultCode) {
+          activeVaultCode = null; // Сжигаем код после успешного входа
           haptic('heavy');
           setTimeout(() => haptic('heavy'), 140);
           setTimeout(() => {
@@ -5239,6 +5251,7 @@ body.in-subview .bg-tint {
             openSection('secret');
           }, 220);
         } else {
+          activeVaultCode = null; // Сжигаем код при неудачной попытке (убери эту строку, если хочешь дать несколько попыток на один код)
           haptic('heavy');
           updateVaultDots(true);
           setTimeout(() => {
