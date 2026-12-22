@@ -542,22 +542,21 @@ body.in-subview .bg-tint {
       display: block;
     }
 
-    /* Тонкие аккуратные риски как на изображении */
-    .wheel-tick {
-      stroke: rgba(204, 169, 126, 0.34);
-      stroke-width: 1.5;
+     .wheel-tick {
+      stroke: rgba(212, 174, 122, 0.45);
+      stroke-width: 2;
       stroke-linecap: round;
       transition: stroke 0.22s ease, filter 0.22s ease;
     }
 
     .wheel-tick.trail {
-      stroke: rgba(230, 207, 175, 0.62);
+      stroke: rgba(235, 212, 178, 0.72);
       transition: stroke 0.14s ease;
     }
 
     .wheel-tick.active {
-      stroke: #FFF3DC;
-      filter: drop-shadow(0 0 5px rgba(243, 234, 216, 0.8));
+      stroke: #FFF7E6;
+      filter: drop-shadow(0 0 5px rgba(243, 234, 216, 0.85));
       transition: stroke 0.05s ease;
     }
 
@@ -574,6 +573,7 @@ body.in-subview .bg-tint {
     }
 
     /* Кнопка PUSH: широкая, строго вровень с корпусом, с тонким тёмным зазором */
+      /* Кнопка PUSH: плавный, упругий возврат после отпускания */
     .wheel-center-btn {
       position: absolute;
       width: 96px;
@@ -596,22 +596,28 @@ body.in-subview .bg-tint {
       color: rgba(230, 207, 175, 0.82);
       cursor: pointer;
       z-index: 6;
+      /* Плавное и мягкое возвращение обратно (0.55s) */
       transition:
-        transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-        background 0.14s ease,
-        box-shadow 0.14s ease,
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.45s ease,
+        box-shadow 0.5s ease,
         color 0.25s ease;
     }
 
-    /* Вдавливание внутрь только при нажатии на центральную кнопку */
+    /* Быстрое и чёткое вдавливание при касании (0.09s) */
     .wheel-center-btn.is-pressed {
-      transform: scale(0.95);
+      transform: scale(0.945);
       background: linear-gradient(155deg, #1A130F 0%, #140F0B 100%);
       box-shadow:
         0 0 0 1px rgba(243, 234, 216, 0.03),
         inset 0 4px 10px rgba(0, 0, 0, 0.9),
         inset 0 -1px 2px rgba(243, 234, 216, 0.04);
       color: #FFFDF9;
+      transition:
+        transform 0.09s cubic-bezier(0.2, 0, 0.4, 1),
+        background 0.09s ease,
+        box-shadow 0.09s ease,
+        color 0.09s ease;
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-gold .wheel-center-btn {
@@ -3566,48 +3572,55 @@ body.in-subview .bg-tint {
       sosFrontLabel.textContent = 'SOS';
     }
     
-    const WHEEL_SECTORS = [
+       const WHEEL_SECTORS = [
       {
+        tickIndex: 0,
+        fullText: 'УЛЬТРА-ВЫЗОВ (1%): Выбери одно из четырёх Евангелий (от Матфея, Марка, Луки или Иоанна) и прочитай его целиком от первой до последней главы.',
+        ref: 'Ин. 1:1 — «В начале было Слово, и Слово было у Бога, и Слово было Бог»',
+        weight: 0.01,
+        rarity: 'gold'
+      },
+      {
+        tickIndex: 1,
         fullText: 'Отойди в тишину на 7 минут и поговори с Богом своими словами — честно расскажи Ему о том, что сейчас внутри, и попроси сил устоять.',
         ref: '1 Фес. 5:17 — «Непрестанно молитесь»',
         weight: 0.194,
         rarity: 'normal'
       },
       {
+        tickIndex: 2,
         fullText: 'Открой любое из четырёх Евангелий и прочитай одну главу медленно и вдумчиво, вслушиваясь в каждое слово Христа.',
         ref: 'Ин. 8:32 — «И познаете истину, и истина сделает вас свободными»',
         weight: 0.194,
         rarity: 'normal'
       },
       {
-        fullText: 'Прочитай Псалом 50 вслух от начала до конца как свою личную молитву покаяния и обновления сердца.',
-        ref: 'Пс. 50:12 — «Сердце чистое сотвори во мне, Боже»',
-        weight: 0.194,
-        rarity: 'normal'
-      },
-      {
+        tickIndex: 3,
         fullText: 'РЕДКИЙ ВЫЗОВ (2%): Прочитай вслух всю Нагорную проповедь целиком (Евангелие от Матфея, главы 5, 6 и 7), а затем проведи 15 минут в тихой молитве.',
         ref: 'Мф. 5–7 — «Блаженны чистые сердцем, ибо они Бога узрят»',
         weight: 0.02,
         rarity: 'silver'
       },
       {
+        tickIndex: 4,
+        fullText: 'Прочитай Псалом 50 вслух от начала до конца как свою личную молитву покаяния и обновления сердца.',
+        ref: 'Пс. 50:12 — «Сердце чистое сотвори во мне, Боже»',
+        weight: 0.194,
+        rarity: 'normal'
+      },
+      {
+        tickIndex: 5,
         fullText: 'Переключи фокус с себя: вспомни друга, родного человека или того, кому сейчас тяжело, и искренне помолись за него.',
         ref: 'Иак. 5:16 — «Молитесь друг за друга, чтобы исцелиться»',
         weight: 0.194,
         rarity: 'normal'
       },
       {
+        tickIndex: 6,
         fullText: 'Назови вслух 10 конкретных вещей, людей или событий сегодняшнего дня, за которые ты благодарен Богу прямо сейчас.',
         ref: '1 Фес. 5:18 — «За всё благодарите»',
         weight: 0.194,
         rarity: 'normal'
-      },
-      {
-        fullText: 'УЛЬТРА-ВЫЗОВ (1%): Выбери одно из четырёх Евангелий (от Матфея, Марка, Луки или Иоанна) и прочитай его целиком от первой до последней главы.',
-        ref: 'Ин. 1:1 — «В начале было Слово, и Слово было у Бога, и Слово было Бог»',
-        weight: 0.01,
-        rarity: 'gold'
       }
     ];
 
@@ -3784,7 +3797,7 @@ body.in-subview .bg-tint {
       }
       const winner = WHEEL_SECTORS[winIndex];
 
-      const targetTick = Math.floor(Math.random() * TICK_COUNT);
+          const targetTick = winner.tickIndex;
       const totalSteps = TICK_COUNT * 4 + targetTick;
       let currentTime = 0;
 
