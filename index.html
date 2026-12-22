@@ -477,20 +477,31 @@ body.in-subview .bg-tint {
       transform: rotateY(180deg) translateZ(1px) scale(0.95);
       background-color: #364A25;
     }
-      /* Матовое колесо-циферблат с одним ободком и римскими цифрами */
+         /* Полупрозрачное матовое колесо 1-в-1 как на референсе */
     .sos-flipper.roulette-mode .sos-front {
-      background-color: #1B130E !important;
-      border: 1.5px solid #B89365;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      background-color: rgba(28, 21, 16, 0.72) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(204, 169, 126, 0.42);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
       padding: 0;
+      transition: transform 0.12s ease, box-shadow 0.18s ease, border-color 0.2s ease;
+    }
+
+    /* Мягкая светлая подсветка сзади при нажатии на колесо */
+    .sos-flipper.roulette-mode .sos-front:active {
+      transform: scale(0.97);
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.55),
+        0 0 34px rgba(243, 234, 216, 0.28);
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-gold {
-      border-color: #E6CFAF;
+      border-color: rgba(230, 207, 175, 0.72);
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-silver {
-      border-color: #D4AE7A;
+      border-color: rgba(212, 174, 122, 0.62);
     }
 
     .sos-flipper.roulette-mode .sos-text,
@@ -512,7 +523,7 @@ body.in-subview .bg-tint {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      background-color: #1B130E;
+      background: transparent;
       overflow: hidden;
       align-items: center;
       justify-content: center;
@@ -539,11 +550,11 @@ body.in-subview .bg-tint {
 
     .wheel-pointer {
       position: absolute;
-      top: 5px;
+      top: 4px;
       left: 50%;
       transform: translateX(-50%);
-      width: 14px;
-      height: 12px;
+      width: 12px;
+      height: 10px;
       color: #E6CFAF;
       z-index: 7;
       transition: color 0.2s ease;
@@ -551,36 +562,37 @@ body.in-subview .bg-tint {
 
     .wheel-center-btn {
       position: absolute;
-      width: 64px;
-      height: 64px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
-      background-color: #1B130E;
-      border: 1.5px solid #B89365;
+      background-color: rgba(26, 19, 15, 0.85);
+      border: 1px solid rgba(204, 169, 126, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
+      font-family: 'Inter', -apple-system, sans-serif;
       font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      padding-left: 0.08em;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding-left: 0.1em;
       text-transform: uppercase;
-      color: #E6CFAF;
+      color: rgba(243, 234, 216, 0.85);
       z-index: 6;
-      box-shadow: 0 0 0 4px #1B130E;
-      transition: transform 0.1s ease, border-color 0.2s ease, color 0.2s ease;
+      transition: transform 0.12s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.18s ease;
     }
 
     .sos-front:active .wheel-center-btn {
-      transform: scale(0.93);
+      transform: scale(0.94);
+      box-shadow: 0 0 18px rgba(243, 234, 216, 0.22);
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-gold .wheel-center-btn {
-      border-color: #E6CFAF;
+      border-color: rgba(230, 207, 175, 0.65);
       color: #FFFDF9;
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-silver .wheel-center-btn {
-      border-color: #D4AE7A;
+      border-color: rgba(212, 174, 122, 0.55);
       color: #F3EAD8;
     }
     
@@ -3589,12 +3601,12 @@ body.in-subview .bg-tint {
     let wheelAngle = 0;
     let rouletteState = 'idle';
 
-         (function buildMinimalWheelSVG() {
+          (function buildMinimalWheelSVG() {
       const disc = document.getElementById('wheel-disc');
       if (!disc) return;
       const count = WHEEL_SECTORS.length;
       const step = 360 / count;
-      const cx = 100, cy = 100, r = 98;
+      const cx = 100, cy = 100, r = 99;
       let svg = '<svg viewBox="0 0 200 200">';
 
       for (let i = 0; i < count; i++) {
@@ -3610,34 +3622,36 @@ body.in-subview .bg-tint {
         const x2 = cx + r * Math.cos(rad2);
         const y2 = cy + r * Math.sin(rad2);
 
-        // Один выделенный сектор чуть светлее матового фона, без радиального свечения
-        let sectorFill = '#1E1510';
-        if (s.rarity === 'gold') sectorFill = '#36271A';
-        else if (s.rarity === 'silver') sectorFill = '#291E15';
+        // Полупрозрачная заливка: выделяется только один редкий сектор мягким тёплым оттенком
+        let sectorFill = 'rgba(20, 15, 11, 0.18)';
+        if (s.rarity === 'gold') sectorFill = 'rgba(204, 169, 126, 0.14)';
+        else if (s.rarity === 'silver') sectorFill = 'rgba(204, 169, 126, 0.06)';
 
         const d = 'M ' + cx + ' ' + cy + ' L ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' A ' + r + ' ' + r + ' 0 0 1 ' + x2.toFixed(2) + ' ' + y2.toFixed(2) + ' Z';
-        svg += '<path d="' + d + '" fill="' + sectorFill + '" stroke="rgba(212, 174, 122, 0.16)" stroke-width="0.7"/>';
+        svg += '<path d="' + d + '" fill="' + sectorFill + '" stroke="rgba(204, 169, 126, 0.14)" stroke-width="0.65"/>';
 
-        // Точечная метка по краю ровно напротив каждой римской цифры
+        // Минималистичная горизонтальная чёрточка-метка по краю ровно напротив каждой цифры
         const radMid = (midDeg * Math.PI) / 180;
-        const dotR = 90.5;
-        const dx = cx + dotR * Math.cos(radMid);
-        const dy = cy + dotR * Math.sin(radMid);
-        svg += '<circle cx="' + dx.toFixed(1) + '" cy="' + dy.toFixed(1) + '" r="1.4" fill="#C8A27A" opacity="0.85"/>';
+        const tickR = 91.5;
+        const txTick = cx + tickR * Math.cos(radMid);
+        const tyTick = cy + tickR * Math.sin(radMid);
+        const rot = midDeg + 90;
 
-        // Крупные жирные римские цифры
-        const textR = 63;
+        svg += '<rect x="' + (txTick - 2.2).toFixed(1) + '" y="' + (tyTick - 0.65).toFixed(1) + '" width="4.4" height="1.3" rx="0.65" fill="rgba(212, 174, 122, 0.55)" transform="rotate(' + rot.toFixed(1) + ' ' + txTick.toFixed(1) + ' ' + tyTick.toFixed(1) + ')"/>';
+
+        // Чистые геометричные римские цифры без засечек (строго в стиле Inter с картинки)
+        const textR = 64;
         const tx = cx + textR * Math.cos(radMid);
         const ty = cy + textR * Math.sin(radMid);
-        const rot = midDeg + 90;
-        const textFill = s.rarity === 'gold' ? '#F5DEC0' : '#E6CFAF';
+        const textFill = s.rarity === 'gold' ? '#F3EAD8' : '#DEC39E';
 
-        svg += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" fill="' + textFill + '" font-size="16.5" font-weight="700" font-family="Lora, Georgia, serif" letter-spacing="0.04em" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + rot.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')">' + s.short + '</text>';
+        svg += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" fill="' + textFill + '" font-size="16" font-weight="600" font-family="Inter, -apple-system, sans-serif" letter-spacing="0.03em" text-anchor="middle" dominant-baseline="central" transform="rotate(' + rot.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')">' + s.short + '</text>';
       }
 
       svg += '</svg>';
       disc.innerHTML = svg;
     })();
+
                     const sosPitch = document.getElementById('sos-pitch');
     let pitchSwapTimer = null;
     let pitchCleanTimer = null;
