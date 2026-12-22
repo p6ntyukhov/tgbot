@@ -477,24 +477,20 @@ body.in-subview .bg-tint {
       transform: rotateY(180deg) translateZ(1px) scale(0.95);
       background-color: #364A25;
     }
-            /* Премиальное плоское золотое колесо с двойным ободком */
+      /* Матовое колесо-циферблат с одним ободком и римскими цифрами */
     .sos-flipper.roulette-mode .sos-front {
-      background-color: #1A120D !important;
-      border: 2px solid #D4AE7A;
-      box-shadow:
-        0 14px 32px rgba(0, 0, 0, 0.72),
-        0 0 22px rgba(212, 174, 122, 0.2);
+      background-color: #1B130E !important;
+      border: 1.5px solid #B89365;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
       padding: 0;
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-gold {
-      border-color: #FFD700;
-      box-shadow: 0 0 32px rgba(255, 215, 0, 0.45);
+      border-color: #E6CFAF;
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-silver {
-      border-color: #E2E8F0;
-      box-shadow: 0 0 28px rgba(226, 232, 240, 0.35);
+      border-color: #D4AE7A;
     }
 
     .sos-flipper.roulette-mode .sos-text,
@@ -516,7 +512,7 @@ body.in-subview .bg-tint {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      background-color: #1A120D;
+      background-color: #1B130E;
       overflow: hidden;
       align-items: center;
       justify-content: center;
@@ -543,37 +539,34 @@ body.in-subview .bg-tint {
 
     .wheel-pointer {
       position: absolute;
-      top: 4px;
+      top: 5px;
       left: 50%;
       transform: translateX(-50%);
-      width: 16px;
-      height: 14px;
-      color: #F3D5A5;
+      width: 14px;
+      height: 12px;
+      color: #E6CFAF;
       z-index: 7;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.9));
       transition: color 0.2s ease;
     }
 
     .wheel-center-btn {
       position: absolute;
-      width: 66px;
-      height: 66px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
-      background-color: #1A120D;
-      border: 1.5px solid #D4AE7A;
+      background-color: #1B130E;
+      border: 1.5px solid #B89365;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.06em;
-      padding-left: 0.06em;
+      letter-spacing: 0.08em;
+      padding-left: 0.08em;
       text-transform: uppercase;
-      color: #F7EFE2;
+      color: #E6CFAF;
       z-index: 6;
-      box-shadow:
-        0 0 0 4px #1A120D,
-        0 0 0 5px rgba(212, 174, 122, 0.38);
+      box-shadow: 0 0 0 4px #1B130E;
       transition: transform 0.1s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
@@ -582,13 +575,13 @@ body.in-subview .bg-tint {
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-gold .wheel-center-btn {
-      border-color: #FFD700;
-      color: #FFD700;
+      border-color: #E6CFAF;
+      color: #FFFDF9;
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-silver .wheel-center-btn {
-      border-color: #E2E8F0;
-      color: #E2E8F0;
+      border-color: #D4AE7A;
+      color: #F3EAD8;
     }
     
              .success-text {
@@ -3534,68 +3527,61 @@ body.in-subview .bg-tint {
       sosFrontLabel.textContent = 'SOS';
     }
 
-         const WHEEL_SECTORS = [
+            const WHEEL_SECTORS = [
       {
-        short: '?',
+        short: 'I',
         fullText: 'Отойди в тишину на 7 минут и поговори с Богом своими словами — честно расскажи Ему о том, что сейчас внутри, и попроси сил устоять.',
         ref: '1 Фес. 5:17 — «Непрестанно молитесь»',
-        weight: 0.194,
-        color: '#261C15',
-        textColor: '#F3EAD8',
+        weight: 0.161,
         rarity: 'normal'
       },
       {
-        short: '?',
+        short: 'II',
         fullText: 'Открой любое из четырёх Евангелий и прочитай одну главу медленно и вдумчиво, вслушиваясь в каждое слово Христа.',
         ref: 'Ин. 8:32 — «И познаете истину, и истина сделает вас свободными»',
-        weight: 0.194,
-        color: '#1C140F',
-        textColor: '#E6CFAF',
+        weight: 0.162,
         rarity: 'normal'
       },
       {
-        short: '?',
+        short: 'III',
         fullText: 'Прочитай Псалом 50 вслух от начала до конца как свою личную молитву покаяния и обновления сердца.',
         ref: 'Пс. 50:12 — «Сердце чистое сотвори во мне, Боже»',
-        weight: 0.194,
-        color: '#2D2118',
-        textColor: '#CCA97E',
+        weight: 0.162,
         rarity: 'normal'
       },
       {
-        short: '?',
+        short: 'IV',
         fullText: 'РЕДКИЙ ВЫЗОВ (2%): Прочитай вслух всю Нагорную проповедь целиком (Евангелие от Матфея, главы 5, 6 и 7), а затем проведи 15 минут в тихой молитве.',
         ref: 'Мф. 5–7 — «Блаженны чистые сердцем, ибо они Бога узрят»',
         weight: 0.02,
-        color: '#3D2D20',
-        textColor: '#F3EAD8',
         rarity: 'silver'
       },
       {
-        short: '?',
+        short: 'V',
         fullText: 'Переключи фокус с себя: вспомни друга, родного человека или того, кому сейчас тяжело, и искренне помолись за него.',
         ref: 'Иак. 5:16 — «Молитесь друг за друга, чтобы исцелиться»',
-        weight: 0.194,
-        color: '#1C140F',
-        textColor: '#E6CFAF',
+        weight: 0.162,
         rarity: 'normal'
       },
       {
-        short: '?',
+        short: 'VI',
         fullText: 'Назови вслух 10 конкретных вещей, людей или событий сегодняшнего дня, за которые ты благодарен Богу прямо сейчас.',
         ref: '1 Фес. 5:18 — «За всё благодарите»',
-        weight: 0.194,
-        color: '#261C15',
-        textColor: '#F3EAD8',
+        weight: 0.161,
         rarity: 'normal'
       },
       {
-        short: '?',
+        short: 'VII',
+        fullText: 'Выйди на свежий воздух на 10 минут быстрым шагом без телефона, чтобы сменить обстановку и вернуть ясность ума.',
+        ref: '1 Пет. 5:8 — «Трезвитесь, бодрствуйте»',
+        weight: 0.162,
+        rarity: 'normal'
+      },
+      {
+        short: 'VIII',
         fullText: 'УЛЬТРА-ВЫЗОВ (1%): Выбери одно из четырёх Евангелий (от Матфея, Марка, Луки или Иоанна) и прочитай его целиком от первой до последней главы.',
         ref: 'Ин. 1:1 — «В начале было Слово, и Слово было у Бога, и Слово было Бог»',
         weight: 0.01,
-        color: '#523B1B',
-        textColor: '#FFD700',
         rarity: 'gold'
       }
     ];
