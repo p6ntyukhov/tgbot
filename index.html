@@ -2829,11 +2829,13 @@ body.in-subview .bg-tint {
           <button class="mat-nav-arrow" id="mat-next-btn" onclick="changeMaterial(1)" aria-label="Следующий текст">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
           </button>
-        </div>
+         </div>
       </div>
     </div>
+  </div>
     
   <script>
+
           const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
         function syncSafeAreas() {
@@ -5183,35 +5185,6 @@ window.addEventListener('resize', alignGlassBackgrounds);
         '\n\n— Читать в приложении Free & Forever:\n' +
         BOT_APP_LINK;
       shareTextViaTelegram(text);
-    }
-
-       let scrollbarVisible = false;
-    let scrollbarHideTimer = null;
-
-    function setMaterialScrollbarVisible(show) {
-      const track = document.getElementById('mat-scrollbar-track');
-      const scroller = document.getElementById('mat-scroll-area');
-      if (!track || !scroller) return;
-
-      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
-      if (maxScroll <= 4) {
-        scrollbarVisible = false;
-        track.classList.remove('visible');
-        return;
-      }
-
-      scrollbarVisible = show;
-      track.classList.toggle('visible', show);
-      clearTimeout(scrollbarHideTimer);
-
-      if (show) {
-        updateMaterialScrollbar();
-        scrollbarHideTimer = setTimeout(() => {
-          if (!track.classList.contains('dragging')) {
-            setMaterialScrollbarVisible(false);
-          }
-        }, 2400);
-      }
     }
 
       let scrollbarVisible = false;
