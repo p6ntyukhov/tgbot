@@ -2414,10 +2414,20 @@ body.in-subview .bg-tint {
       text-align: center;
     }
 
+       @keyframes pureBlackFade {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
     #view-cipher.active,
-    #view-vault.active {
+    #view-vault.active,
+    #view-secret.active {
       display: flex;
-      animation: viewSlideBack 0.3s ease forwards;
+      animation: pureBlackFade 0.22s ease forwards;
+    }
+
+    body.dark-room {
+      background-color: #000000 !important;
     }
 
        .cipher-single-digit {
@@ -3432,11 +3442,18 @@ body.in-subview .bg-tint {
       pushDataToCloud();
       showMessage('Сделай глубокий вдох и смени обстановку — твоя задача сейчас просто переждать 20 минут.');
     }
-               function openSection(name, isBack = false) {
+                  function openSection(name, isBack = false) {
       haptic('select');
       const targetView = document.getElementById('view-' + name);
       if (!targetView) return;
       document.body.classList.add('in-subview');
+
+      const isDarkRoom = (name === 'cipher' || name === 'vault' || name === 'secret');
+      document.body.classList.toggle('dark-room', isDarkRoom);
+      if (tg) {
+        tg.setBackgroundColor(isDarkRoom ? '#000000' : '#18120E');
+        tg.setHeaderColor(isDarkRoom ? '#000000' : '#18120E');
+      }
 
       const subviews = document.querySelectorAll('.subview');
       for (const sv of subviews) {
@@ -3489,7 +3506,7 @@ body.in-subview .bg-tint {
   const subviews = document.querySelectorAll('.subview');
   for (const sv of subviews) sv.classList.remove('active');
 
-  document.body.classList.remove('in-subview');
+  document.body.classList.remove('in-subview', 'dark-room');
   const mainView = document.getElementById('main-view');
   mainView.classList.remove('hidden', 'animate-back');
   void mainView.offsetWidth;
