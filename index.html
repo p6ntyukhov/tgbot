@@ -2177,7 +2177,7 @@ body.in-subview .bg-tint {
       transform: translateX(14px);
     }
 
-   .mat-scrollbar-track {
+    .mat-scrollbar-track {
       position: fixed;
       right: 0;
       top: calc(var(--app-top-offset, 86px) + 56px);
@@ -2185,13 +2185,15 @@ body.in-subview .bg-tint {
       width: 28px;
       z-index: 25;
       opacity: 0;
+      transform: translateX(10px);
       pointer-events: none;
       touch-action: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .mat-scrollbar-track.visible {
       opacity: 1;
+      transform: translateX(0);
       pointer-events: auto;
     }
 
@@ -2200,9 +2202,10 @@ body.in-subview .bg-tint {
       right: 5px;
       top: 0;
       width: 5px;
-      height: 92px;
+      height: 84px;
       border-radius: 99px;
-      background-color: rgba(204, 169, 126, 0.58);
+      background-color: rgba(204, 169, 126, 0.72);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
       will-change: transform;
       transform: translateY(0px);
       transition: width 0.15s ease, background-color 0.15s ease;
@@ -5000,7 +5003,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
       let matchTotal = 0;
       currentMatchCursor = -1;
 
-      let html = '';
+         let html = '';
       item.paragraphs.forEach((pText, idx) => {
         let formatted = pText
           .replace(/&/g, '&amp;')
@@ -5017,7 +5020,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
         if (idx === 0) {
           html += '<p><span class="mat-dropcap">' + item.num + '</span>' + formatted + '</p>';
         } else {
-          html += '<p><span class="mat-verse-num">' + (idx + 1) + '</span>' + formatted + '</p>';
+          html += '<p>' + formatted + '</p>';
         }
       });
 
@@ -5068,7 +5071,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
       });
     }
 
-    function changeMaterial(delta) {
+       function changeMaterial(delta) {
       if (typeof MATERIALS_DATA === 'undefined') return;
       const nextIdx = currentMaterialIndex + delta;
       if (nextIdx < 0 || nextIdx >= MATERIALS_DATA.length) return;
@@ -5079,6 +5082,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
 
       setTimeout(() => {
         currentMaterialIndex = nextIdx;
+        setMaterialScrollbarVisible(false); // <--- ВСТАВИТЬ СЮДА
         renderCurrentMaterial();
         area.scrollTop = 0;
         area.classList.remove('switching-out');
@@ -5157,6 +5161,35 @@ window.addEventListener('resize', alignGlassBackgrounds);
       shareTextViaTelegram(text);
     }
 
+       let scrollbarVisible = false;
+    let scrollbarHideTimer = null;
+
+    function setMaterialScrollbarVisible(show) {
+      const track = document.getElementById('mat-scrollbar-track');
+      const scroller = document.getElementById('mat-scroll-area');
+      if (!track || !scroller) return;
+
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      if (maxScroll <= 4) {
+        scrollbarVisible = false;
+        track.classList.remove('visible');
+        return;
+      }
+
+      scrollbarVisible = show;
+      track.classList.toggle('visible', show);
+      clearTimeout(scrollbarHideTimer);
+
+      if (show) {
+        updateMaterialScrollbar();
+        scrollbarHideTimer = setTimeout(() => {
+          if (!track.classList.contains('dragging')) {
+            setMaterialScrollbarVisible(false);
+          }
+        }, 2400);
+      }
+    }
+
     function updateMaterialScrollbar() {
       const scroller = document.getElementById('mat-scroll-area');
       const track = document.getElementById('mat-scrollbar-track');
@@ -5169,11 +5202,45 @@ window.addEventListener('resize', alignGlassBackgrounds);
         return;
       }
 
-      track.classList.add('visible');
       const ratio = Math.max(0, Math.min(1, scroller.scrollTop / maxScroll));
       const travel = Math.max(0, track.clientHeight - thumb.offsetHeight);
       thumb.style.transform = 'translateY(' + (ratio * travel).toFixed(1) + 'px)';
+
+      if (scrollbarVisible) {
+        clearTimeout(scrollbarHideTimer);
+        scrollbarHideTimer = setTimeout(() => {
+          if (!track.classList.contains('dragging')) {
+            setMaterialScrollbarVisible(false);
+          }
+        }, 2400);
+      }
     }
+
+    (function setupTapToToggleScrollbar() {
+      const scroller = document.getElementById('mat-scroll-area');
+      if (!scroller) return;
+
+      let tapX = 0, tapY = 0, tapTime = 0;
+
+      scroller.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        tapX = e.touches[0].clientX;
+        tapY = e.touches[0].clientY;
+        tapTime = Date.now();
+      }, { passive: true });
+
+      scroller.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = Math.abs(e.changedTouches[0].clientX - tapX);
+        const dy = Math.abs(e.changedTouches[0].clientY - tapY);
+        const dt = Date.now() - tapTime;
+
+        const sel = window.getSelection ? window.getSelection().toString() : '';
+        if (dx < 8 && dy < 8 && dt < 260 && !sel) {
+          setMaterialScrollbarVisible(!scrollbarVisible);
+        }
+      }, { passive: true });
+    })();
 
     (function setupDraggableMaterialScrollbar() {
       const scroller = document.getElementById('mat-scroll-area');
@@ -5215,11 +5282,12 @@ window.addEventListener('resize', alignGlassBackgrounds);
         scrubToClientY(e.clientY);
       });
 
-      function endThumbDrag() {
+            function endThumbDrag() {
         if (!isDraggingThumb) return;
         isDraggingThumb = false;
         track.classList.remove('dragging');
         scroller.classList.remove('is-dragging-scroll');
+        setMaterialScrollbarVisible(true);
         haptic('select');
       }
 
