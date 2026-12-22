@@ -2420,9 +2420,9 @@ body.in-subview .bg-tint {
       animation: viewSlideBack 0.3s ease forwards;
     }
 
-    .cipher-single-digit {
+       .cipher-single-digit {
       font-family: 'Inter', -apple-system, sans-serif;
-      font-size: 96px;
+      font-size: min(192px, 46vw);
       font-weight: 900;
       letter-spacing: -0.04em;
       line-height: 1;
@@ -5068,7 +5068,7 @@ body.in-subview .bg-tint {
       }
     }
 
-    function startCipherStream() {
+       function startCipherStream() {
       stopCipherStream();
       const digitEl = document.getElementById('cipher-single-digit');
       if (!digitEl) return;
@@ -5082,10 +5082,9 @@ body.in-subview .bg-tint {
           return;
         }
 
+        // Как только 6-я цифра отыграла — сразу закрываем и возвращаем на главный экран
         if (step >= SECRET_VAULT_CODE.length) {
-          step = 0;
-          digitEl.classList.remove('show');
-          cipherLoopTimer = setTimeout(showNextDigit, 1400);
+          goHome();
           return;
         }
 
