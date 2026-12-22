@@ -478,15 +478,17 @@ body.in-subview .bg-tint {
       background-color: #364A25;
     }
              /* Тактильное минималистичное колесо с 7 делениями */
+      /* Минималистичное тактильное колесо 1-в-1 как на референсе */
     .sos-flipper.roulette-mode .sos-front {
-      background: linear-gradient(155deg, #271E18 0%, #1A130F 52%, #120D0A 100%) !important;
-      border: 1px solid rgba(204, 169, 126, 0.28);
+      background: linear-gradient(155deg, #271E18 0%, #1C1510 55%, #140F0B 100%) !important;
+      border: 1px solid rgba(204, 169, 126, 0.22);
       box-shadow:
-        0 16px 34px rgba(0, 0, 0, 0.72),
-        inset 0 1.5px 1px rgba(243, 234, 216, 0.14),
+        0 18px 36px rgba(0, 0, 0, 0.72),
+        inset 0 1px 1px rgba(243, 234, 216, 0.12),
         inset 0 -3px 8px rgba(0, 0, 0, 0.65);
       padding: 0;
-      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+      cursor: default;
+      transition: border-color 0.35s ease;
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-gold {
@@ -531,6 +533,7 @@ body.in-subview .bg-tint {
       width: 100%;
       height: 100%;
       border-radius: 50%;
+      pointer-events: none;
     }
 
     .wheel-disc svg {
@@ -539,68 +542,76 @@ body.in-subview .bg-tint {
       display: block;
     }
 
+    /* Тонкие аккуратные риски как на изображении */
     .wheel-tick {
-      stroke: rgba(204, 169, 126, 0.24);
-      stroke-width: 2.8;
+      stroke: rgba(204, 169, 126, 0.34);
+      stroke-width: 1.5;
       stroke-linecap: round;
       transition: stroke 0.22s ease, filter 0.22s ease;
     }
 
     .wheel-tick.trail {
-      stroke: rgba(230, 207, 175, 0.52);
+      stroke: rgba(230, 207, 175, 0.62);
       transition: stroke 0.14s ease;
     }
 
     .wheel-tick.active {
-      stroke: #F5E6CC;
-      filter: drop-shadow(0 0 5px rgba(243, 234, 216, 0.65));
-      transition: stroke 0.06s ease;
+      stroke: #FFF3DC;
+      filter: drop-shadow(0 0 5px rgba(243, 234, 216, 0.8));
+      transition: stroke 0.05s ease;
     }
 
     .wheel-tick.charged-gold {
       stroke: #F2C96B;
-      filter: drop-shadow(0 0 6px rgba(242, 201, 107, 0.75));
+      filter: drop-shadow(0 0 6px rgba(242, 201, 107, 0.85));
       transition: stroke 0.24s ease, filter 0.24s ease;
     }
 
     .wheel-tick.charged-silver {
       stroke: #DCE5F2;
-      filter: drop-shadow(0 0 6px rgba(220, 229, 242, 0.75));
+      filter: drop-shadow(0 0 6px rgba(220, 229, 242, 0.85));
       transition: stroke 0.24s ease, filter 0.24s ease;
     }
 
-    /* Утопленная механическая кнопка PUSH в центре */
+    /* Кнопка PUSH: широкая, строго вровень с корпусом, с тонким тёмным зазором */
     .wheel-center-btn {
       position: absolute;
-      width: 68px;
-      height: 68px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
-      background: linear-gradient(155deg, #1E1712 0%, #140F0B 100%);
-      border: 1px solid rgba(10, 7, 5, 0.85);
+      background: linear-gradient(155deg, #241C16 0%, #19130E 100%);
+      border: 1.5px solid #0C0907;
       box-shadow:
-        0 0 0 1px rgba(243, 234, 216, 0.08),
-        inset 0 2px 5px rgba(0, 0, 0, 0.75),
-        inset 0 -1px 2px rgba(243, 234, 216, 0.08);
+        0 0 0 1px rgba(243, 234, 216, 0.06),
+        inset 0 1px 1px rgba(243, 234, 216, 0.12);
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: 'Inter', -apple-system, sans-serif;
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      padding-left: 0.14em;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      padding-left: 0.08em;
       text-transform: uppercase;
-      color: rgba(230, 207, 175, 0.78);
+      color: rgba(230, 207, 175, 0.82);
+      cursor: pointer;
       z-index: 6;
-      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease, box-shadow 0.25s ease;
+      transition:
+        transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.14s ease,
+        box-shadow 0.14s ease,
+        color 0.25s ease;
     }
 
-    .sos-front:active .wheel-center-btn {
+    /* Вдавливание внутрь только при нажатии на центральную кнопку */
+    .wheel-center-btn.is-pressed {
       transform: scale(0.95);
+      background: linear-gradient(155deg, #1A130F 0%, #140F0B 100%);
       box-shadow:
-        0 0 0 1px rgba(243, 234, 216, 0.05),
-        inset 0 4px 9px rgba(0, 0, 0, 0.92),
-        inset 0 -1px 1px rgba(243, 234, 216, 0.04);
+        0 0 0 1px rgba(243, 234, 216, 0.03),
+        inset 0 4px 10px rgba(0, 0, 0, 0.9),
+        inset 0 -1px 2px rgba(243, 234, 216, 0.04);
+      color: #FFFDF9;
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-gold .wheel-center-btn {
@@ -610,7 +621,6 @@ body.in-subview .bg-tint {
     .sos-flipper.roulette-mode .sos-front.rare-silver .wheel-center-btn {
       color: #E6EEF8;
     }
-
              .success-text {
       font-size: 32px;
       font-weight: 900;
@@ -3535,21 +3545,27 @@ body.in-subview .bg-tint {
   updateDashboard();
 }
 
-        const sosFlipper = document.getElementById('sos-flipper');
+       const sosFlipper = document.getElementById('sos-flipper');
     const holdFillFront = document.getElementById('hold-fill-front');
     const sosFrontLabel = document.getElementById('sos-front-label');
+    const wheelCenterBtn = document.getElementById('wheel-center-btn');
+    const sosBtnWrap = document.getElementById('sos-btn-wrap');
 
     let pointerStartX = 0, pointerStartY = 0, pointerStartTime = 0;
     let isSwiped = false, isHolding = false, isCoinSpinning = false;
+    let startedOnPushBtn = false;
     let holdTimer = null, holdInterval = null, coinHapticTimer = null;
 
     function resetHoldVisuals() {
       clearTimeout(holdTimer);
       clearInterval(holdInterval);
       isHolding = false;
+      startedOnPushBtn = false;
+      if (wheelCenterBtn) wheelCenterBtn.classList.remove('is-pressed');
       holdFillFront.style.height = '0%';
       sosFrontLabel.textContent = 'SOS';
     }
+    
     const WHEEL_SECTORS = [
       {
         fullText: 'Отойди в тишину на 7 минут и поговори с Богом своими словами — честно расскажи Ему о том, что сейчас внутри, и попроси сил устоять.',
@@ -3595,8 +3611,8 @@ body.in-subview .bg-tint {
       }
     ];
 
-    const TICK_COUNT = 7;
-    const CENTER_RING_R = 37;
+      const TICK_COUNT = 7;
+    const CENTER_RING_R = 46.5;
     const CENTER_RING_CIRCUMFERENCE = 2 * Math.PI * CENTER_RING_R;
     let rouletteState = 'idle';
     let pulseTimers = [];
@@ -3624,7 +3640,7 @@ body.in-subview .bg-tint {
       const disc = document.getElementById('wheel-disc');
       if (!disc) return;
 
-      const cx = 100, cy = 100, innerR = 54, outerR = 77;
+          const cx = 100, cy = 100, innerR = 62, outerR = 85;
       const step = 360 / TICK_COUNT;
 
       let svg = '<svg viewBox="0 0 200 200">';
@@ -3862,8 +3878,13 @@ body.in-subview .bg-tint {
         sosPitch.style.transform = '';
       }, 325);
     } 
-
-           const sosBtnWrap = document.getElementById('sos-btn-wrap');
+    function isPointInsidePushBtn(x, y) {
+      if (!wheelCenterBtn) return false;
+      const rect = wheelCenterBtn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      return Math.hypot(x - cx, y - cy) <= rect.width / 2;
+    }
 
     function handleGestureStart(x, y) {
       if (isCoinSpinning) return;
@@ -3873,7 +3894,15 @@ body.in-subview .bg-tint {
       isSwiped = false;
       isHolding = true;
 
-      if (sosFlipper.classList.contains('flipped') || sosFlipper.classList.contains('roulette-mode')) return;
+      if (sosFlipper.classList.contains('roulette-mode')) {
+        startedOnPushBtn = isPointInsidePushBtn(x, y);
+        if (startedOnPushBtn && wheelCenterBtn) {
+          wheelCenterBtn.classList.add('is-pressed');
+        }
+        return;
+      }
+
+      if (sosFlipper.classList.contains('flipped')) return;
 
       holdInterval = setInterval(() => {
         if (!isHolding) return;
@@ -3895,12 +3924,11 @@ body.in-subview .bg-tint {
       }, 5000);
     }
 
-       function tryTriggerSwipe(x, y) {
+    function tryTriggerSwipe(x, y) {
       if (isCoinSpinning || isSwiped || !isHolding) return false;
       const dx = x - pointerStartX;
       const dy = y - pointerStartY;
 
-          // 1. Горизонтальный свайп влево/вправо
       if (!sosFlipper.classList.contains('roulette-mode') && Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.1) {
         isSwiped = true;
         resetHoldVisuals();
@@ -3916,10 +3944,9 @@ body.in-subview .bg-tint {
         return true;
       }
 
-
-      // 2. Вертикальный свайп (ловит даже самый быстрый щелчок пальцем от 14px)
       if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx) * 1.5) {
         isSwiped = true;
+        if (wheelCenterBtn) wheelCenterBtn.classList.remove('is-pressed');
         const dir = dy > 0 ? -1 : 1;
         if (sosFlipper.classList.contains('roulette-mode')) {
           resetCoinMode(false, dir);
@@ -3933,7 +3960,6 @@ body.in-subview .bg-tint {
 
     function handleGestureEnd(x, y) {
       if (isCoinSpinning) return;
-      // Если палец оторвался так быстро, что touchmove не успел сработать — проверяем свайп прямо здесь!
       if (!isSwiped && typeof x === 'number' && typeof y === 'number') {
         tryTriggerSwipe(x, y);
       }
@@ -3941,14 +3967,17 @@ body.in-subview .bg-tint {
       const elapsed = Date.now() - pointerStartTime;
       const wasHolding = isHolding;
       const didSwipe = isSwiped;
+      const clickedPush = startedOnPushBtn && (typeof x !== 'number' || isPointInsidePushBtn(x, y));
       resetHoldVisuals();
 
       if (wasHolding && !didSwipe && elapsed < 450) {
         if (sosFlipper.classList.contains('roulette-mode')) {
-          if (rouletteState === 'ready') {
-            spinFateCoin();
-          } else if (rouletteState === 'done') {
-            resetCoinMode(true);
+          if (clickedPush) {
+            if (rouletteState === 'ready') {
+              spinFateCoin();
+            } else if (rouletteState === 'done') {
+              resetCoinMode(true);
+            }
           }
         } else if (sosFlipper.classList.contains('flipped')) {
           recordSuccess();
@@ -3957,7 +3986,7 @@ body.in-subview .bg-tint {
         }
       }
     }
-
+       
     sosBtnWrap.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1) return;
       handleGestureStart(e.touches[0].clientX, e.touches[0].clientY);
