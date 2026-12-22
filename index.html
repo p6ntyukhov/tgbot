@@ -477,32 +477,24 @@ body.in-subview .bg-tint {
       transform: rotateY(180deg) translateZ(1px) scale(0.95);
       background-color: #364A25;
     }
-           /* Колесо 1-в-1 как на референсе */
+             /* Тактильное минималистичное колесо с 7 делениями */
     .sos-flipper.roulette-mode .sos-front {
-      background: radial-gradient(circle at 50% 45%, rgba(36, 28, 22, 0.86) 0%, rgba(19, 14, 11, 0.94) 100%) !important;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(204, 169, 126, 0.55);
+      background: linear-gradient(155deg, #271E18 0%, #1A130F 52%, #120D0A 100%) !important;
+      border: 1px solid rgba(204, 169, 126, 0.28);
       box-shadow:
-        0 14px 34px rgba(0, 0, 0, 0.65),
-        inset 0 0 18px rgba(0, 0, 0, 0.6);
+        0 16px 34px rgba(0, 0, 0, 0.72),
+        inset 0 1.5px 1px rgba(243, 234, 216, 0.14),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.65);
       padding: 0;
-      transition: transform 0.12s ease, box-shadow 0.18s ease, border-color 0.2s ease;
-    }
-
-    .sos-flipper.roulette-mode .sos-front:active {
-      transform: scale(0.97);
-      box-shadow:
-        0 12px 30px rgba(0, 0, 0, 0.65),
-        0 0 28px rgba(243, 234, 216, 0.22);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-gold {
-      border-color: rgba(230, 207, 175, 0.85);
+      border-color: rgba(230, 195, 130, 0.65);
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-silver {
-      border-color: rgba(212, 174, 122, 0.72);
+      border-color: rgba(206, 216, 230, 0.58);
     }
 
     .sos-flipper.roulette-mode .sos-text,
@@ -539,8 +531,6 @@ body.in-subview .bg-tint {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      will-change: transform;
-      transform: rotate(0deg);
     }
 
     .wheel-disc svg {
@@ -549,60 +539,76 @@ body.in-subview .bg-tint {
       display: block;
     }
 
-    .wheel-pointer {
-      position: absolute;
-      top: 1px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 13px;
-      height: 11px;
-      color: #F3EAD8;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
-      z-index: 7;
-      transition: color 0.2s ease;
+    .wheel-tick {
+      stroke: rgba(204, 169, 126, 0.24);
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      transition: stroke 0.22s ease, filter 0.22s ease;
     }
 
+    .wheel-tick.trail {
+      stroke: rgba(230, 207, 175, 0.52);
+      transition: stroke 0.14s ease;
+    }
+
+    .wheel-tick.active {
+      stroke: #F5E6CC;
+      filter: drop-shadow(0 0 5px rgba(243, 234, 216, 0.65));
+      transition: stroke 0.06s ease;
+    }
+
+    .wheel-tick.charged-gold {
+      stroke: #F2C96B;
+      filter: drop-shadow(0 0 6px rgba(242, 201, 107, 0.75));
+      transition: stroke 0.24s ease, filter 0.24s ease;
+    }
+
+    .wheel-tick.charged-silver {
+      stroke: #DCE5F2;
+      filter: drop-shadow(0 0 6px rgba(220, 229, 242, 0.75));
+      transition: stroke 0.24s ease, filter 0.24s ease;
+    }
+
+    /* Утопленная механическая кнопка PUSH в центре */
     .wheel-center-btn {
       position: absolute;
-      width: 60px;
-      height: 60px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(30, 23, 18, 0.96) 0%, rgba(18, 14, 11, 0.98) 100%);
-      border: 1px solid rgba(204, 169, 126, 0.38);
+      background: linear-gradient(155deg, #1E1712 0%, #140F0B 100%);
+      border: 1px solid rgba(10, 7, 5, 0.85);
       box-shadow:
-        0 0 0 5px rgba(20, 15, 11, 0.55),
-        0 0 0 6px rgba(204, 169, 126, 0.22),
-        inset 0 2px 6px rgba(0, 0, 0, 0.65);
+        0 0 0 1px rgba(243, 234, 216, 0.08),
+        inset 0 2px 5px rgba(0, 0, 0, 0.75),
+        inset 0 -1px 2px rgba(243, 234, 216, 0.08);
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: 'Inter', -apple-system, sans-serif;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
       letter-spacing: 0.14em;
       padding-left: 0.14em;
       text-transform: uppercase;
-      color: #DFC6A2;
+      color: rgba(230, 207, 175, 0.78);
       z-index: 6;
-      transition: transform 0.12s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.18s ease;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .sos-front:active .wheel-center-btn {
-      transform: scale(0.94);
+      transform: scale(0.95);
       box-shadow:
-        0 0 0 5px rgba(20, 15, 11, 0.55),
-        0 0 0 6px rgba(230, 207, 175, 0.45),
-        0 0 18px rgba(243, 234, 216, 0.25);
+        0 0 0 1px rgba(243, 234, 216, 0.05),
+        inset 0 4px 9px rgba(0, 0, 0, 0.92),
+        inset 0 -1px 1px rgba(243, 234, 216, 0.04);
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-gold .wheel-center-btn {
-      border-color: rgba(230, 207, 175, 0.75);
-      color: #FFFDF9;
+      color: #F7DDA4;
     }
 
     .sos-flipper.roulette-mode .sos-front.rare-silver .wheel-center-btn {
-      border-color: rgba(212, 174, 122, 0.6);
-      color: #F3EAD8;
+      color: #E6EEF8;
     }
 
              .success-text {
@@ -2641,9 +2647,6 @@ body.in-subview .bg-tint {
             <span class="sos-text" id="sos-front-label">SOS</span>
 
             <div class="wheel-container" id="wheel-container">
-              <svg class="wheel-pointer" id="wheel-pointer" viewBox="0 0 24 18" fill="currentColor">
-                <path d="M12 18L2 2h20L12 18z"/>
-              </svg>
               <div class="wheel-disc" id="wheel-disc"></div>
               <div class="wheel-center-btn" id="wheel-center-btn">PUSH</div>
             </div>
@@ -3547,59 +3550,44 @@ body.in-subview .bg-tint {
       holdFillFront.style.height = '0%';
       sosFrontLabel.textContent = 'SOS';
     }
-
-            const WHEEL_SECTORS = [
+    const WHEEL_SECTORS = [
       {
-        short: 'I',
         fullText: 'Отойди в тишину на 7 минут и поговори с Богом своими словами — честно расскажи Ему о том, что сейчас внутри, и попроси сил устоять.',
         ref: '1 Фес. 5:17 — «Непрестанно молитесь»',
-        weight: 0.161,
+        weight: 0.194,
         rarity: 'normal'
       },
       {
-        short: 'II',
         fullText: 'Открой любое из четырёх Евангелий и прочитай одну главу медленно и вдумчиво, вслушиваясь в каждое слово Христа.',
         ref: 'Ин. 8:32 — «И познаете истину, и истина сделает вас свободными»',
-        weight: 0.162,
+        weight: 0.194,
         rarity: 'normal'
       },
       {
-        short: 'III',
         fullText: 'Прочитай Псалом 50 вслух от начала до конца как свою личную молитву покаяния и обновления сердца.',
         ref: 'Пс. 50:12 — «Сердце чистое сотвори во мне, Боже»',
-        weight: 0.162,
+        weight: 0.194,
         rarity: 'normal'
       },
       {
-        short: 'IV',
         fullText: 'РЕДКИЙ ВЫЗОВ (2%): Прочитай вслух всю Нагорную проповедь целиком (Евангелие от Матфея, главы 5, 6 и 7), а затем проведи 15 минут в тихой молитве.',
         ref: 'Мф. 5–7 — «Блаженны чистые сердцем, ибо они Бога узрят»',
         weight: 0.02,
         rarity: 'silver'
       },
       {
-        short: 'V',
         fullText: 'Переключи фокус с себя: вспомни друга, родного человека или того, кому сейчас тяжело, и искренне помолись за него.',
         ref: 'Иак. 5:16 — «Молитесь друг за друга, чтобы исцелиться»',
-        weight: 0.162,
+        weight: 0.194,
         rarity: 'normal'
       },
       {
-        short: 'VI',
         fullText: 'Назови вслух 10 конкретных вещей, людей или событий сегодняшнего дня, за которые ты благодарен Богу прямо сейчас.',
         ref: '1 Фес. 5:18 — «За всё благодарите»',
-        weight: 0.161,
+        weight: 0.194,
         rarity: 'normal'
       },
       {
-        short: 'VII',
-        fullText: 'Выйди на свежий воздух на 10 минут быстрым шагом без телефона, чтобы сменить обстановку и вернуть ясность ума.',
-        ref: '1 Пет. 5:8 — «Трезвитесь, бодрствуйте»',
-        weight: 0.162,
-        rarity: 'normal'
-      },
-      {
-        short: 'VIII',
         fullText: 'УЛЬТРА-ВЫЗОВ (1%): Выбери одно из четырёх Евангелий (от Матфея, Марка, Луки или Иоанна) и прочитай его целиком от первой до последней главы.',
         ref: 'Ин. 1:1 — «В начале было Слово, и Слово было у Бога, и Слово было Бог»',
         weight: 0.01,
@@ -3607,83 +3595,78 @@ body.in-subview .bg-tint {
       }
     ];
 
-    let wheelAngle = 0;
+    const TICK_COUNT = 7;
+    const CENTER_RING_R = 37;
+    const CENTER_RING_CIRCUMFERENCE = 2 * Math.PI * CENTER_RING_R;
     let rouletteState = 'idle';
+    let pulseTimers = [];
 
-            (function buildMinimalWheelSVG() {
+    function clearPulseTimers() {
+      for (const t of pulseTimers) clearTimeout(t);
+      pulseTimers = [];
+    }
+
+    function resetWheelVisuals() {
+      clearPulseTimers();
+      document.querySelectorAll('.wheel-tick').forEach(t => {
+        t.classList.remove('active', 'trail', 'charged-gold', 'charged-silver');
+      });
+
+      const ring = document.getElementById('wheel-liquid-ring');
+      if (ring) {
+        ring.style.transition = 'none';
+        ring.style.strokeDashoffset = CENTER_RING_CIRCUMFERENCE;
+        ring.style.opacity = '0';
+      }
+    }
+
+    (function buildMinimalWheelSVG() {
       const disc = document.getElementById('wheel-disc');
       if (!disc) return;
-      const count = WHEEL_SECTORS.length;
-      const step = 360 / count;
-      const cx = 100, cy = 100;
-      const outerR = 98.5;
-      const innerRingR = 88.5;
-      const centerRingR = 35;
+
+      const cx = 100, cy = 100, innerR = 54, outerR = 77;
+      const step = 360 / TICK_COUNT;
 
       let svg = '<svg viewBox="0 0 200 200">';
+      svg += '<defs>' +
+               '<filter id="liquidMetalGlow" x="-30%" y="-30%" width="160%" height="160%">' +
+                 '<feGaussianBlur stdDeviation="1.8" result="blur"/>' +
+                 '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+               '</filter>' +
+             '</defs>';
 
-      // 1. Внешний двойной контур ободка как на референсе
-      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + innerRingR + '" fill="none" stroke="rgba(204, 169, 126, 0.28)" stroke-width="0.8"/>';
-      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + centerRingR + '" fill="none" stroke="rgba(204, 169, 126, 0.24)" stroke-width="0.75"/>';
+      for (let i = 0; i < TICK_COUNT; i++) {
+        const rad = ((-90 + i * step) * Math.PI) / 180;
+        const x1 = cx + innerR * Math.cos(rad);
+        const y1 = cy + innerR * Math.sin(rad);
+        const x2 = cx + outerR * Math.cos(rad);
+        const y2 = cy + outerR * Math.sin(rad);
 
-      for (let i = 0; i < count; i++) {
-        const s = WHEEL_SECTORS[i];
-        const startDeg = i * step - 90;
-        const endDeg = startDeg + step;
-        const midDeg = startDeg + step / 2;
-
-        const rad1 = (startDeg * Math.PI) / 180;
-        const rad2 = (endDeg * Math.PI) / 180;
-
-        // Координаты сектора внутри основного круга (от центра до innerRingR)
-        const x1 = cx + innerRingR * Math.cos(rad1);
-        const y1 = cy + innerRingR * Math.sin(rad1);
-        const x2 = cx + innerRingR * Math.cos(rad2);
-        const y2 = cy + innerRingR * Math.sin(rad2);
-
-        // Подсветка редких секторов
-        let sectorFill = 'rgba(22, 16, 12, 0.25)';
-        if (s.rarity === 'gold') sectorFill = 'rgba(204, 169, 126, 0.16)';
-        else if (s.rarity === 'silver') sectorFill = 'rgba(204, 169, 126, 0.08)';
-
-        const d = 'M ' + cx + ' ' + cy + ' L ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' A ' + innerRingR + ' ' + innerRingR + ' 0 0 1 ' + x2.toFixed(2) + ' ' + y2.toFixed(2) + ' Z';
-        svg += '<path d="' + d + '" fill="' + sectorFill + '"/>';
-
-        // Тонкая радиальная линия-разделитель от центрального кольца до ободка
-        const lx1 = cx + centerRingR * Math.cos(rad1);
-        const ly1 = cy + centerRingR * Math.sin(rad1);
-        svg += '<line x1="' + lx1.toFixed(2) + '" y1="' + ly1.toFixed(2) + '" x2="' + x1.toFixed(2) + '" y2="' + y1.toFixed(2) + '" stroke="rgba(204, 169, 126, 0.18)" stroke-width="0.7"/>';
-
-        // Засечка-точка во внешнем ободке строго по центру каждого сектора
-        const radMid = (midDeg * Math.PI) / 180;
-        const tickR = 93.5;
-        const txTick = cx + tickR * Math.cos(radMid);
-        const tyTick = cy + tickR * Math.sin(radMid);
-        const rot = midDeg + 90;
-
-        svg += '<rect x="' + (txTick - 2.1).toFixed(1) + '" y="' + (tyTick - 0.7).toFixed(1) + '" width="4.2" height="1.4" rx="0.7" fill="rgba(222, 195, 158, 0.75)" transform="rotate(' + rot.toFixed(1) + ' ' + txTick.toFixed(1) + ' ' + tyTick.toFixed(1) + ')"/>';
-
-        // Римские цифры, ориентированные по кругу (основанием к центру)
-        const textR = 62;
-        const tx = cx + textR * Math.cos(radMid);
-        const ty = cy + textR * Math.sin(radMid);
-        const textFill = s.rarity === 'gold' ? '#F5E6CC' : '#DFC6A2';
-
-        svg += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" fill="' + textFill + '" font-size="16.5" font-weight="600" font-family="Inter, -apple-system, sans-serif" letter-spacing="0.04em" text-anchor="middle" dominant-baseline="central" transform="rotate(' + rot.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')">' + s.short + '</text>';
+        svg += '<line id="wheel-tick-' + i + '" class="wheel-tick" ' +
+               'x1="' + x1.toFixed(2) + '" y1="' + y1.toFixed(2) + '" ' +
+               'x2="' + x2.toFixed(2) + '" y2="' + y2.toFixed(2) + '"/>';
       }
+
+      svg += '<circle id="wheel-liquid-ring" cx="' + cx + '" cy="' + cy + '" r="' + CENTER_RING_R + '" ' +
+             'fill="none" stroke="#F2C96B" stroke-width="2" stroke-linecap="round" ' +
+             'filter="url(#liquidMetalGlow)" ' +
+             'stroke-dasharray="' + CENTER_RING_CIRCUMFERENCE.toFixed(2) + '" ' +
+             'stroke-dashoffset="' + CENTER_RING_CIRCUMFERENCE.toFixed(2) + '" ' +
+             'transform="rotate(-90 ' + cx + ' ' + cy + ')" ' +
+             'style="opacity:0; pointer-events:none;"/>';
 
       svg += '</svg>';
       disc.innerHTML = svg;
     })();
-
-                    const sosPitch = document.getElementById('sos-pitch');
+    const sosPitch = document.getElementById('sos-pitch');
     let pitchSwapTimer = null;
     let pitchCleanTimer = null;
     let wasGreenBeforeRoulette = false;
 
-      function openRouletteStandby(dir = -1) {
+    function openRouletteStandby(dir = -1) {
       if (isCoinSpinning) return;
       resetHoldVisuals();
+      resetWheelVisuals();
       haptic('select');
 
       clearTimeout(pitchSwapTimer);
@@ -3691,16 +3674,13 @@ body.in-subview .bg-tint {
 
       const frontEl = document.getElementById('sos-front');
       const btnEl = document.getElementById('wheel-center-btn');
-      const pointerEl = document.getElementById('wheel-pointer');
 
       frontEl.classList.remove('rare-gold', 'rare-silver');
-      pointerEl.style.color = '';
       btnEl.textContent = 'PUSH';
       rouletteState = 'ready';
 
       wasGreenBeforeRoulette = sosFlipper.classList.contains('flipped');
       sosPitch.classList.add('is-pitching');
-
       sosPitch.style.transition = 'transform 0.15s ease-in';
       sosPitch.style.transform = 'rotateX(' + (dir * 90) + 'deg)';
 
@@ -3724,75 +3704,164 @@ body.in-subview .bg-tint {
       }, 360);
     }
 
-       function spinFateCoin() {
+    function playRareChargeSequence(winner, landedTickIdx) {
+      const frontEl = document.getElementById('sos-front');
+      const btnEl = document.getElementById('wheel-center-btn');
+      const ring = document.getElementById('wheel-liquid-ring');
+      const isGold = winner.rarity === 'gold';
+      const chargeClass = isGold ? 'charged-gold' : 'charged-silver';
+
+      if (ring) ring.setAttribute('stroke', isGold ? '#F2C96B' : '#DCE5F2');
+
+      for (let step = 0; step < TICK_COUNT; step++) {
+        const idx = (landedTickIdx + step) % TICK_COUNT;
+        const t = setTimeout(() => {
+          const tickEl = document.getElementById('wheel-tick-' + idx);
+          if (tickEl) {
+            tickEl.classList.remove('active', 'trail');
+            tickEl.classList.add(chargeClass);
+          }
+          haptic('select');
+        }, step * 115);
+        pulseTimers.push(t);
+      }
+
+      const ringStartDelay = TICK_COUNT * 115 + 120;
+      pulseTimers.push(setTimeout(() => {
+        frontEl.classList.add(isGold ? 'rare-gold' : 'rare-silver');
+        if (ring) {
+          ring.style.opacity = '1';
+          void ring.offsetWidth;
+          ring.style.transition = 'stroke-dashoffset 1.15s cubic-bezier(0.4, 0.0, 0.2, 1)';
+          ring.style.strokeDashoffset = '0';
+        }
+      }, ringStartDelay));
+
+      pulseTimers.push(setTimeout(() => {
+        isCoinSpinning = false;
+        rouletteState = 'done';
+        btnEl.textContent = 'DONE';
+        haptic('heavy');
+        setTimeout(() => haptic('heavy'), 130);
+        setTimeout(() => openUniversalFocus(winner.fullText, winner.ref), 420);
+      }, ringStartDelay + 1220));
+    }
+
+    function spinFateCoin() {
       if (isCoinSpinning || rouletteState === 'spinning') return;
       isCoinSpinning = true;
       rouletteState = 'spinning';
       resetHoldVisuals();
+      resetWheelVisuals();
       haptic('heavy');
 
       const frontEl = document.getElementById('sos-front');
-      const discEl = document.getElementById('wheel-disc');
       const btnEl = document.getElementById('wheel-center-btn');
-      const pointerEl = document.getElementById('wheel-pointer');
-
       frontEl.classList.remove('rare-gold', 'rare-silver');
-      pointerEl.style.color = '';
       btnEl.textContent = '...';
 
       const roll = Math.random();
-      let acc = 0;
-      let winIndex = 0;
+      let acc = 0, winIndex = 0;
       for (let i = 0; i < WHEEL_SECTORS.length; i++) {
         acc += WHEEL_SECTORS[i].weight;
-        if (roll <= acc) {
-          winIndex = i;
-          break;
-        }
+        if (roll <= acc) { winIndex = i; break; }
       }
       const winner = WHEEL_SECTORS[winIndex];
 
-      const stepDeg = 360 / WHEEL_SECTORS.length;
-      const sectorCenterAngle = winIndex * stepDeg + stepDeg / 2;
-      const jitter = (Math.random() - 0.5) * (stepDeg * 0.45);
-      const targetMod = (360 - sectorCenterAngle + jitter + 360) % 360;
-      const currentMod = ((wheelAngle % 360) + 360) % 360;
-      const delta = (targetMod - currentMod + 360) % 360;
+      const targetTick = Math.floor(Math.random() * TICK_COUNT);
+      const totalSteps = TICK_COUNT * 4 + targetTick;
+      let currentTime = 0;
 
-      wheelAngle += 360 * 7 + delta;
+      for (let step = 0; step <= totalSteps; step++) {
+        const progress = step / totalSteps;
+        let interval = progress < 0.15
+          ? 95 - (progress / 0.15) * 40
+          : (progress < 0.55 ? 55 : 55 + Math.pow((progress - 0.55) / 0.45, 2.2) * 320);
 
-      let tickDelay = 60;
-      function scheduleWheelTick() {
-        if (!isCoinSpinning) return;
-        haptic('select');
-        tickDelay = Math.min(420, Math.round(tickDelay * 1.14));
-        coinHapticTimer = setTimeout(scheduleWheelTick, tickDelay);
+        currentTime += interval;
+        const activeIdx = step % TICK_COUNT;
+        const prevIdx = (step - 1 + TICK_COUNT) % TICK_COUNT;
+        const prev2Idx = (step - 2 + TICK_COUNT) % TICK_COUNT;
+        const isLast = step === totalSteps;
+
+        pulseTimers.push(setTimeout(() => {
+          document.querySelectorAll('.wheel-tick').forEach(el => el.classList.remove('active', 'trail'));
+          const activeEl = document.getElementById('wheel-tick-' + activeIdx);
+          if (activeEl) activeEl.classList.add('active');
+
+          if (!isLast && step > 0) {
+            const prevEl = document.getElementById('wheel-tick-' + prevIdx);
+            if (prevEl) prevEl.classList.add('trail');
+          }
+          if (!isLast && step > 1 && interval < 110) {
+            const prev2El = document.getElementById('wheel-tick-' + prev2Idx);
+            if (prev2El) prev2El.classList.add('trail');
+          }
+
+          haptic(isLast ? 'heavy' : 'select');
+
+          if (isLast) {
+            if (winner.rarity === 'gold' || winner.rarity === 'silver') {
+              pulseTimers.push(setTimeout(() => playRareChargeSequence(winner, activeIdx), 260));
+            } else {
+              isCoinSpinning = false;
+              rouletteState = 'done';
+              btnEl.textContent = 'DONE';
+              pulseTimers.push(setTimeout(() => openUniversalFocus(winner.fullText, winner.ref), 500));
+            }
+          }
+        }, currentTime));
       }
-      scheduleWheelTick();
-
-      discEl.style.transition = 'transform 4.6s cubic-bezier(0.14, 0.86, 0.24, 1)';
-      discEl.style.transform = 'rotate(' + wheelAngle.toFixed(1) + 'deg)';
-
-      setTimeout(() => {
-        clearTimeout(coinHapticTimer);
-        isCoinSpinning = false;
-        rouletteState = 'done';
-        haptic('heavy');
-
-        if (winner.rarity === 'gold') {
-          frontEl.classList.add('rare-gold');
-          pointerEl.style.color = '#FFD700';
-        } else if (winner.rarity === 'silver') {
-          frontEl.classList.add('rare-silver');
-          pointerEl.style.color = '#D8E0EA';
-        }
-        btnEl.textContent = 'DONE';
-
-        setTimeout(() => {
-          openUniversalFocus(winner.fullText, winner.ref);
-        }, 420);
-      }, 4650);
     }
+
+    function resetCoinMode(completed = true, dir = 1) {
+      if (isCoinSpinning) return;
+      clearTimeout(pitchSwapTimer);
+      clearTimeout(pitchCleanTimer);
+      resetWheelVisuals();
+
+      const frontEl = document.getElementById('sos-front');
+
+      if (completed) {
+        haptic('heavy');
+        flashGreenScreen();
+        sosPitch.classList.remove('is-pitching');
+        sosPitch.style.transition = '';
+        sosPitch.style.transform = '';
+        frontEl.classList.remove('rare-gold', 'rare-silver');
+        sosFlipper.classList.remove('roulette-mode', 'flipped');
+        wasGreenBeforeRoulette = false;
+        rouletteState = 'idle';
+        return;
+      }
+
+      haptic('select');
+      sosPitch.classList.add('is-pitching');
+      sosPitch.style.transition = 'transform 0.14s ease-in';
+      sosPitch.style.transform = 'rotateX(' + (dir * 90) + 'deg)';
+
+      pitchSwapTimer = setTimeout(() => {
+        frontEl.classList.remove('rare-gold', 'rare-silver');
+        sosFlipper.style.transition = 'none';
+        sosFlipper.classList.remove('roulette-mode');
+        sosFlipper.classList.toggle('flipped', wasGreenBeforeRoulette);
+        void sosFlipper.offsetWidth;
+        sosFlipper.style.transition = '';
+        rouletteState = 'idle';
+
+        sosPitch.style.transition = 'none';
+        sosPitch.style.transform = 'rotateX(' + (-dir * 90) + 'deg)';
+        void sosPitch.offsetWidth;
+        sosPitch.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)';
+        sosPitch.style.transform = 'rotateX(0deg)';
+      }, 140);
+
+      pitchCleanTimer = setTimeout(() => {
+        sosPitch.classList.remove('is-pitching');
+        sosPitch.style.transition = '';
+        sosPitch.style.transform = '';
+      }, 325);
+    } 
 
      function resetCoinMode(completed = true, dir = 1) {
       if (isCoinSpinning) return;
