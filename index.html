@@ -5000,14 +5000,14 @@ body.in-subview .bg-tint {
       const HARP_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
       let noteHistory = [];
 
-      function playHarpPluck(noteIdx, tensionRatio) {
+     function playHarpPluck(noteIdx, tensionRatio, customFreq) {
         try {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (!AudioContextClass) return;
           if (!audioCtx) audioCtx = new AudioContextClass();
           if (audioCtx.state === 'suspended') audioCtx.resume();
 
-          const freq = HARP_NOTES[noteIdx] || 329.63;
+          const freq = customFreq || HARP_NOTES[noteIdx] || 329.63;
           const now = audioCtx.currentTime;
           const volume = Math.min(0.28, 0.07 + tensionRatio * 0.21);
 
@@ -5058,11 +5058,47 @@ body.in-subview .bg-tint {
 
         setTimeout(() => {
           openUniversalFocus(
-            '«Пойте Господу новую песнь, пойте Господу, вся земля... Ибо велик Господь и достохвален»',
-            'Пс. 95:1, 4 — Тайная мелодия открыта'
+            '«Воспойте Господу песнь новую; воспойте Господу, вся земля;»',
+            'Псалтирь 95:1'
           );
         }, 420);
       }
+            const NOTE_F4 = 349.23;
+
+      function triggerStarEasterEgg() {
+        haptic('heavy');
+
+        const linePath = svgEl.querySelectorAll('path')[1];
+        if (linePath) {
+          linePath.style.filter = 'drop-shadow(0 0 12px rgba(255, 244, 214, 0.95))';
+          setTimeout(() => { linePath.style.filter = ''; }, 5800);
+        }
+
+        const continuation = [
+          { freq: NOTE_F4, delay: 550, vel: 0.72 },
+          { freq: NOTE_F4, delay: 1200, vel: 0.68 },
+          { freq: HARP_NOTES[2], delay: 1850, vel: 0.75 },
+          { freq: HARP_NOTES[2], delay: 2500, vel: 0.65 },
+          { freq: HARP_NOTES[1], delay: 3200, vel: 0.70 },
+          { freq: HARP_NOTES[1], delay: 3950, vel: 0.62 },
+          { freq: HARP_NOTES[0], delay: 4800, vel: 0.85 }
+        ];
+
+        continuation.forEach((step) => {
+          setTimeout(() => {
+            playHarpPluck(0, step.vel, step.freq);
+            haptic('select');
+          }, step.delay);
+        });
+
+        setTimeout(() => {
+          openUniversalFocus(
+            '«Они, выслушав царя, пошли. И се, звезда, которую видели они на востоке, шла перед ними, как наконец пришла и остановилась над местом, где был Младенец.»',
+            'От Матфея 2:9'
+          );
+        }, 5600);
+      }
+
       let isPulling = false;
       let pullX = 140;
       let pullY = 0;
@@ -5260,11 +5296,20 @@ body.in-subview .bg-tint {
 
           playHarpPluck(noteIndex, tensionRatio);
 
+                     const SCALE_MELODY = new Array(0, 1, 2, 3, 4, 5, 6);
+          const STAR_MELODY = new Array(0, 0, 3, 3, 4, 4, 3);
+
           noteHistory.push(noteIndex);
           if (noteHistory.length > 7) noteHistory.shift();
-          if (noteHistory.length === 7 && noteHistory.every((val, idx) => val === idx)) {
-            noteHistory = [];
-            triggerMelodyEasterEgg();
+
+          if (noteHistory.length === 7) {
+            if (noteHistory.every((val, idx) => val === STAR_MELODY[idx])) {
+              noteHistory = new Array();
+              triggerStarEasterEgg();
+            } else if (noteHistory.every((val, idx) => val === SCALE_MELODY[idx])) {
+              noteHistory = new Array();
+              triggerMelodyEasterEgg();
+            }
           }
         }
 
