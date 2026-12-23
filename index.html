@@ -2084,20 +2084,21 @@ body.in-subview .bg-tint {
       overflow: hidden;
     }
 
-           .mat-bg-photo {
+         .mat-bg-photo {
       position: fixed;
       top: 0;
       left: 0;
       width: 100%;
       height: var(--locked-screen-height, var(--tg-viewport-stable-height, 100vh));
       background:
-        linear-gradient(180deg, rgba(16, 12, 9, 0.92) 0%, rgba(16, 12, 9, 0.86) 55%, rgba(16, 12, 9, 0.96) 100%),
+        linear-gradient(180deg, rgba(16, 12, 9, 0.84) 0%, rgba(16, 12, 9, 0.74) 55%, rgba(16, 12, 9, 0.90) 100%),
         url('./materials_bg.jpg?v=3') center/cover no-repeat;
-      filter: brightness(0.82);
+      filter: brightness(0.90);
       transform: scale(1.03);
       z-index: 1;
       pointer-events: none;
     }
+
 
     #view-materials > *:not(.mat-bg-photo):not(.mat-bottom-bar):not(.mat-scrollbar-track) {
       position: relative;
