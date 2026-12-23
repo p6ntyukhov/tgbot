@@ -1394,10 +1394,12 @@ body.in-subview .bg-tint {
       overflow: hidden;
     }
 
-    #saved-list-container {
+      #saved-list-container {
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      will-change: transform;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -1635,6 +1637,18 @@ body.in-subview .bg-tint {
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+    }
+        .prayer-exit-btn.ready-amen {
+      background-color: var(--cream-bright);
+      border-color: var(--cream-bright);
+      color: #161210;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .prayer-exit-btn.ready-amen:active {
+      transform: scale(0.97);
     }
                /* Фон экрана Статистика */
     #view-stats {
@@ -2779,7 +2793,7 @@ body.in-subview .bg-tint {
 <div class="prayer-overlay" id="prayer-overlay">
   <div class="prayer-header">
     <h2>Ежедневная молитва</h2>
-    <p>Будь в тишине и покое</p>
+    <p id="prayer-subtitle">Будь в тишине и покое</p>
   </div>
 
   <div class="timer-ring-wrap">
@@ -2790,7 +2804,7 @@ body.in-subview .bg-tint {
     <div class="timer-digits" id="timer-digits">10:00</div>
   </div>
 
-  <button class="prayer-exit-btn" onclick="cancelPrayerTimer()">Выйти</button>
+  <button class="prayer-exit-btn" id="prayer-action-btn" onclick="handlePrayerActionBtn()">Выйти</button>
 </div>
 
 <!-- Экран: Трекер чистоты -->
@@ -4752,22 +4766,116 @@ body.in-subview .bg-tint {
       renderSavedList();
       renderDailyProgress();
     }
+         (function setupSavedRubberScroll() {
+      const scroller = document.getElementById('saved-list-container');
+      if (!scroller) return;
+
+      let startY = 0;
+      let stretch = 0;
+
+      scroller.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startY = e.touches[0].clientY;
+        scroller.style.transition = 'none';
+      }, { passive: true });
+
+      scroller.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - startY;
+        const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+        const atTop = scroller.scrollTop <= 0;
+
+        if (atBottom && dy < 0) {
+          stretch = Math.max(-44, dy * 0.32);
+          const extraGap = 12 + Math.min(22, Math.abs(stretch) * 0.5);
+          scroller.style.gap = extraGap.toFixed(1) + 'px';
+          scroller.style.transform = 'translateY(' + stretch.toFixed(1) + 'px)';
+        } else if (atTop && dy > 0) {
+          stretch = Math.min(36, dy * 0.28);
+          const extraGap = 12 + Math.min(22, Math.abs(stretch) * 0.5);
+          scroller.style.gap = extraGap.toFixed(1) + 'px';
+          scroller.style.transform = 'translateY(' + stretch.toFixed(1) + 'px)';
+        }
+      }, { passive: true });
+
+      function releaseStretch() {
+        if (stretch !== 0) {
+          stretch = 0;
+          scroller.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), gap 0.48s cubic-bezier(0.16, 1, 0.3, 1)';
+          scroller.style.gap = '12px';
+          scroller.style.transform = 'translateY(0px)';
+        }
+      }
+
+      scroller.addEventListener('touchend', releaseStretch, { passive: true });
+      scroller.addEventListener('touchcancel', releaseStretch, { passive: true });
+    })();
     
-    const TOTAL_PRAYER_SECONDS = 600;
+      const MIN_PRAYER_SECONDS = 600;
     const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 110;
     let prayerInterval = null;
-    let prayerSecondsLeft = TOTAL_PRAYER_SECONDS;
+    let prayerStartTime = 0;
+    let prayerElapsedSeconds = 0;
+    let isTenMinutesReached = false;
+    let screenWakeLock = null;
 
-    function updatePrayerRing() {
-      const mins = Math.floor(prayerSecondsLeft / 60);
-      const secs = prayerSecondsLeft % 60;
-      document.getElementById('timer-digits').textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
-      const elapsedRatio = (TOTAL_PRAYER_SECONDS - prayerSecondsLeft) / TOTAL_PRAYER_SECONDS;
-      document.getElementById('timer-progress-circle').style.strokeDashoffset = CIRCLE_CIRCUMFERENCE * (1 - elapsedRatio);
+    async function requestScreenWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !screenWakeLock) {
+          screenWakeLock = await navigator.wakeLock.request('screen');
+          screenWakeLock.addEventListener('release', () => {
+            screenWakeLock = null;
+          });
+        }
+      } catch (e) {}
     }
 
-        function finishPrayerCleanup() {
+    function releaseScreenWakeLock() {
+      if (screenWakeLock) {
+        try { screenWakeLock.release(); } catch (e) {}
+        screenWakeLock = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && document.getElementById('prayer-overlay').classList.contains('active')) {
+        requestScreenWakeLock();
+      }
+    });
+
+    function updatePrayerRing() {
+      const digitsEl = document.getElementById('timer-digits');
+      const progressEl = document.getElementById('timer-progress-circle');
+      const actionBtn = document.getElementById('prayer-action-btn');
+      const subEl = document.getElementById('prayer-subtitle');
+
+      if (prayerElapsedSeconds < MIN_PRAYER_SECONDS) {
+        const left = MIN_PRAYER_SECONDS - prayerElapsedSeconds;
+        const mins = Math.floor(left / 60);
+        const secs = left % 60;
+        digitsEl.textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+
+        const elapsedRatio = prayerElapsedSeconds / MIN_PRAYER_SECONDS;
+        progressEl.style.strokeDashoffset = CIRCLE_CIRCUMFERENCE * (1 - elapsedRatio);
+
+        actionBtn.textContent = 'Выйти';
+        actionBtn.classList.remove('ready-amen');
+        if (subEl) subEl.textContent = 'Будь в тишине и покое';
+      } else {
+        const mins = Math.floor(prayerElapsedSeconds / 60);
+        const secs = prayerElapsedSeconds % 60;
+        digitsEl.textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        progressEl.style.strokeDashoffset = 0;
+
+        actionBtn.textContent = 'АМИНЬ';
+        actionBtn.classList.add('ready-amen');
+        if (subEl) subEl.textContent = 'Минимальное время пройдено — продолжай, сколько нужно';
+      }
+    }
+
+    function finishPrayerCleanup() {
       clearInterval(prayerInterval);
+      releaseScreenWakeLock();
       document.getElementById('prayer-overlay').classList.remove('active');
       if (tg) {
         if (tg.disableClosingConfirmation) tg.disableClosingConfirmation();
@@ -4791,9 +4899,13 @@ body.in-subview .bg-tint {
     function startPrayerTimer() {
       haptic('heavy');
       clearInterval(prayerInterval);
-      prayerSecondsLeft = TOTAL_PRAYER_SECONDS;
+      prayerStartTime = Date.now();
+      prayerElapsedSeconds = 0;
+      isTenMinutesReached = false;
+
       updatePrayerRing();
       document.getElementById('prayer-overlay').classList.add('active');
+      requestScreenWakeLock();
 
       if (tg) {
         if (tg.enableClosingConfirmation) tg.enableClosingConfirmation();
@@ -4804,37 +4916,46 @@ body.in-subview .bg-tint {
       }
 
       prayerInterval = setInterval(() => {
-        prayerSecondsLeft--;
+        prayerElapsedSeconds = Math.floor((Date.now() - prayerStartTime) / 1000);
         updatePrayerRing();
 
-        if (prayerSecondsLeft <= 0) {
-          finishPrayerCleanup();
+        if (!isTenMinutesReached && prayerElapsedSeconds >= MIN_PRAYER_SECONDS) {
+          isTenMinutesReached = true;
           haptic('heavy');
           setTimeout(() => haptic('heavy'), 200);
-
-          const prog = getDailyProgress();
-          prog.prayer = true;
-          addPrayerMinutes(10);
-          saveDailyProgress(prog);
-          renderDailyProgress();
-          showMessage('Ежедневная молитва завершена. Пусть мир и стойкость будут с тобой сегодня.');
         }
-      }, 1000);
+      }, 250);
     }
 
-    function cancelPrayerTimer() {
+    function handlePrayerActionBtn() {
+      prayerElapsedSeconds = Math.floor((Date.now() - prayerStartTime) / 1000);
+
+      if (prayerElapsedSeconds >= MIN_PRAYER_SECONDS) {
+        haptic('heavy');
+        const totalMins = Math.floor(prayerElapsedSeconds / 60);
+        finishPrayerCleanup();
+
+        const prog = getDailyProgress();
+        prog.prayer = true;
+        addPrayerMinutes(totalMins);
+        saveDailyProgress(prog);
+        renderDailyProgress();
+        showMessage('Аминь. Записано ' + totalMins + ' мин. молитвы.');
+        return;
+      }
+
       haptic('select');
       const doCancel = () => {
-        const elapsedMins = Math.floor((TOTAL_PRAYER_SECONDS - prayerSecondsLeft) / 60);
+        const elapsedMins = Math.floor(prayerElapsedSeconds / 60);
         if (elapsedMins >= 1) addPrayerMinutes(elapsedMins);
         finishPrayerCleanup();
       };
 
       if (tg && tg.showConfirm) {
-        tg.showConfirm('Прервать ежедневную молитву?', (ok) => {
+        tg.showConfirm('Прервать ежедневную молитву? Минимальное время — 10 минут.', (ok) => {
           if (ok) doCancel();
         });
-      } else if (confirm('Прервать ежедневную молитву?')) {
+      } else if (confirm('Прервать ежедневную молитву? Минимальное время — 10 минут.')) {
         doCancel();
       }
     }
