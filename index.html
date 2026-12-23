@@ -23,7 +23,7 @@
       --bg-glow: #291F18;
            --bg-card: rgba(35, 27, 21, 0.45);
       --bg-card-hover: rgba(45, 35, 27, 0.65);
-      --cream-main: #F3EAD8;
+      --cream-main: #F3EAD8; 
       --cream-bright: #E6CFAF;
       --cream-muted: rgba(243, 234, 216, 0.58);
       --accent-gold: #CCA97E;
@@ -2584,6 +2584,130 @@ body.in-subview .bg-tint {
       color: #E6CFAF;
       text-shadow: 0 0 12px rgba(230, 207, 175, 0.35);
     }
+    /* Экран: О проекте */
+    #view-about {
+      background-color: #140F0C;
+      margin-top: calc(-1 * var(--app-top-offset, 86px));
+      margin-bottom: calc(-38px - var(--tg-safe-area-inset-bottom, 0px));
+      margin-left: calc(-18px - var(--tg-safe-area-inset-left, 0px));
+      margin-right: calc(-18px - var(--tg-safe-area-inset-right, 0px));
+      padding-top: calc(var(--app-top-offset, 86px) + 2px);
+      padding-bottom: 0;
+      padding-left: 20px;
+      padding-right: 20px;
+      height: var(--tg-viewport-stable-height, 100vh);
+      max-height: var(--tg-viewport-stable-height, 100vh);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-bg-photo {
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(20, 15, 12, 0.80) 0%, rgba(20, 15, 12, 0.58) 55%, rgba(20, 15, 12, 0.88) 100%),
+        url('./fon.jpg?v=5') center/cover no-repeat;
+      transform: scale(1.03);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #view-about > .sub-header {
+      position: relative;
+      z-index: 4;
+    }
+
+    .about-scroll-area {
+      position: relative;
+      z-index: 20;
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      scrollbar-width: none;
+      padding-top: 4px;
+      padding-bottom: calc(36px + var(--tg-safe-area-inset-bottom, 0px));
+      clip-path: inset(0 -20px 0 -20px);
+    }
+
+    .about-scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    .about-stretch-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      will-change: transform;
+    }
+
+    .about-card {
+      background-color: rgba(24, 18, 14, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(243, 234, 216, 0.11);
+      border-radius: 22px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .about-hero-title {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.22;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--cream-main);
+    }
+
+    .about-hero-title span {
+      color: var(--accent-gold);
+    }
+
+    .about-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+    }
+
+    .about-text {
+      font-size: 14.5px;
+      line-height: 1.56;
+      color: var(--cream-main);
+      opacity: 0.92;
+    }
+
+    .about-final-verse {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--cream-bright);
+      padding-left: 14px;
+      border-left: 2.5px solid var(--accent-gold);
+    }
+
+    .about-author-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      margin-top: 2px;
+      color: var(--accent-gold);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .about-author-link:active {
+      opacity: 0.65;
+    }
 
   </style>
 </head>
@@ -3043,7 +3167,57 @@ body.in-subview .bg-tint {
       </div>
     </div>
   </div>
-    
+
+    <!-- Экран: О проекте -->
+  <div class="subview" id="view-about">
+    <div class="about-bg-photo"></div>
+
+    <div class="sub-header">
+      <div class="sub-title">О проекте</div>
+    </div>
+
+    <div class="about-scroll-area" id="about-scroll-area">
+      <div class="about-stretch-inner" id="about-stretch-inner">
+        <div class="about-card">
+          <div class="about-hero-title">FREE & FOREVER: <span>ТВОЯ ТЕРРИТОРИЯ СВОБОДЫ</span></div>
+          <div class="about-text">
+            Мы живём во время, когда блуд и порнография стали тихой эпидемией, незаметно разрушающей жизни как молодёжи, так и старшего поколения. Это приложение создано как реальный инструмент для тех, кто устал от поражений и решил вернуть себе чистоту сердца, разума и взгляда.
+          </div>
+        </div>
+
+        <div class="about-card">
+          <div class="about-section-label">Главный принцип</div>
+          <div class="about-text">
+            Силы воли часто хватает лишь на пару недель, но там, где заканчиваются человеческие усилия, начинается сила Бога. Через Иисуса Христа можно победить любую зависимость. Он не просто помогает «держаться», а даёт настоящую свободу и обновляет изнутри.
+          </div>
+        </div>
+
+        <div class="about-card">
+          <div class="about-section-label">Об авторе</div>
+          <div class="about-text">
+            Меня зовут Артемий Пантюхов, я студент 3 курса БГУ и член церкви ХВЕ «Благодать». Это мой первый опыт в программировании. Весь концепт, визуальный стиль и дизайн я придумал сам с нуля, а реализовать код в одиночку мне помог ИИ. Мне хотелось сделать не очередной скучный трекер, а живое и честное пространство, в которое хочется возвращаться.
+          </div>
+          <a class="about-author-link" onclick="openAuthorProfile()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 5L2 12.5l7 1M21 5l-2.5 15L9 13.5M21 5L9 13.5m0 0V19l3.249-3.277"/>
+            </svg>
+            <span>@cent1llion</span>
+          </a>
+        </div>
+
+        <div class="about-card">
+          <div class="about-section-label">Для внимательных</div>
+          <div class="about-text">
+            Помимо трекера, статистики и ежедневного Слова, я спрятал внутри реально много пасхалок и отсылок, от скрытых мелодий до тайных комнат. Исследуй, нажимай и ищи.
+          </div>
+          <div class="about-final-verse">
+            Пусть этот счётчик станет твоим свидетельством победы. С Богом возможно всё!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
   <script>
 
           const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -3583,8 +3757,11 @@ body.in-subview .bg-tint {
         initDailyView();
       } else if (name === 'stats' && typeof renderStatsView === 'function') {
         renderStatsView();
-      } else if (name === 'materials') {
+           } else if (name === 'materials') {
         initMaterialsView();
+      } else if (name === 'about') {
+        const aboutScroll = document.getElementById('about-scroll-area');
+        if (aboutScroll) aboutScroll.scrollTop = 0;
       }
     }
 
@@ -6128,7 +6305,58 @@ window.addEventListener('resize', alignGlassBackgrounds);
       const prefix = isSecretMaterialsMode ? 'Секретный текст ' : 'Текст ';
       showMessage(prefix + (currentMaterialIndex + 1) + ' из ' + list.length + '. Листай стрелками или свайпом по капсуле.');
     }
-    
+
+        function openAuthorProfile() {
+      haptic('select');
+      const url = 'https://t.me/cent1llion';
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
+    }
+
+    (function setupAboutRubberScroll() {
+      const scroller = document.getElementById('about-scroll-area');
+      const inner = document.getElementById('about-stretch-inner');
+      if (!scroller || !inner) return;
+
+      let startY = 0;
+      let stretch = 0;
+
+      scroller.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startY = e.touches[0].clientY;
+        inner.style.transition = 'none';
+      }, { passive: true });
+
+      scroller.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - startY;
+        const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+        const atTop = scroller.scrollTop <= 0;
+
+        if (atBottom && dy < 0) {
+          stretch = Math.max(-44, dy * 0.32);
+          inner.style.transform = 'translateY(' + stretch.toFixed(1) + 'px)';
+        } else if (atTop && dy > 0) {
+          stretch = Math.min(36, dy * 0.28);
+          inner.style.transform = 'translateY(' + stretch.toFixed(1) + 'px)';
+        }
+      }, { passive: true });
+
+      function releaseStretch() {
+        if (stretch !== 0) {
+          stretch = 0;
+          inner.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1)';
+          inner.style.transform = 'translateY(0px)';
+        }
+      }
+
+      scroller.addEventListener('touchend', releaseStretch, { passive: true });
+      scroller.addEventListener('touchcancel', releaseStretch, { passive: true });
+    })();
+
   </script>
 </body>
 </html>
