@@ -2683,24 +2683,6 @@ body.in-subview .bg-tint {
       opacity: 0.92;
     }
 
-    .about-author-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      align-self: flex-start;
-      margin-top: 2px;
-      color: var(--accent-gold);
-      font-size: 13.5px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      transition: opacity 0.15s ease;
-    }
-
-    .about-author-link:active {
-      opacity: 0.65;
-    }
-
   </style>
 </head>
 <body>
@@ -3177,24 +3159,11 @@ body.in-subview .bg-tint {
           </div>
         </div>
 
-        <div class="about-card">
-          <div class="about-section-label">Главный принцип</div>
-          <div class="about-text">
-            Силы воли часто хватает лишь на пару недель, но там, где заканчиваются человеческие усилия, начинается сила Бога. Через Иисуса Христа можно победить любую зависимость. Он не просто помогает «держаться», а даёт настоящую свободу и обновляет изнутри.
-          </div>
-        </div>
-
-        <div class="about-card">
+              <div class="about-card" id="about-author-card">
           <div class="about-section-label">Об авторе</div>
           <div class="about-text">
             Меня зовут Артемий Пантюхов, я студент 3 курса БГУ и член церкви ХВЕ «Благодать». Это мой первый опыт в программировании. Весь концепт, визуальный стиль и дизайн я придумал сам с нуля, а реализовать код в одиночку мне помог ИИ. Мне хотелось сделать не очередной скучный трекер, а живое и честное пространство, в которое хочется возвращаться.
           </div>
-          <a class="about-author-link" onclick="openAuthorProfile()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 5L2 12.5l7 1M21 5l-2.5 15L9 13.5M21 5L9 13.5m0 0V19l3.249-3.277"/>
-            </svg>
-            <span>@cent1llion</span>
-          </a>
         </div>
 
         <div class="about-card">
@@ -3202,6 +3171,7 @@ body.in-subview .bg-tint {
           <div class="about-text">
             Помимо трекера, статистики и ежедневного Слова, я спрятал внутри реально много пасхалок и отсылок, от скрытых мелодий до тайных комнат. Исследуй, нажимай и ищи!
           </div>
+        </div>
       </div>
     </div>
   </div>
@@ -6043,7 +6013,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
       }
     }
 
-    const BOT_APP_LINK = 'https://t.me';
+    const BOT_APP_LINK = 'https://t.me/Stop_fornication_bot';
 
     function shareCurrentMaterial() {
       haptic('select');
@@ -6294,8 +6264,8 @@ window.addEventListener('resize', alignGlassBackgrounds);
       showMessage(prefix + (currentMaterialIndex + 1) + ' из ' + list.length + '. Листай стрелками или свайпом по капсуле.');
     }
 
-        function openAuthorProfile() {
-      haptic('select');
+          function openAuthorProfile() {
+      haptic('heavy');
       const url = 'https://t.me/cent1llion';
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(url);
@@ -6303,6 +6273,30 @@ window.addEventListener('resize', alignGlassBackgrounds);
         window.open(url, '_blank');
       }
     }
+
+    (function setupAuthorTripleTap() {
+      const card = document.getElementById('about-author-card');
+      if (!card) return;
+
+      let taps = 0;
+      let timer = null;
+
+      card.addEventListener('click', () => {
+        taps++;
+        clearTimeout(timer);
+
+        if (taps >= 3) {
+          taps = 0;
+          openAuthorProfile();
+          return;
+        }
+
+        haptic('select');
+        timer = setTimeout(() => {
+          taps = 0;
+        }, 1200);
+      });
+    })();
 
     (function setupAboutRubberScroll() {
       const scroller = document.getElementById('about-scroll-area');
