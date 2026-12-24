@@ -2682,7 +2682,305 @@ body.in-subview .bg-tint {
       color: var(--cream-main);
       opacity: 0.92;
     }
+/* === СЛОЙ КОВРА В КАРТОЧКЕ СЧЁТЧИКА === */
+.counter-carpet-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.counter-carpet-bg.active {
+  opacity: 1;
+}
+.counter-carpet-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(16, 11, 8, 0.42) 0%, rgba(16, 11, 8, 0.72) 100%);
+}
+.counter-card.has-carpet::before {
+  display: none;
+}
+.counter-card.legendary-carpet {
+  border-color: rgba(242, 201, 107, 0.75);
+  box-shadow: 0 0 24px rgba(242, 201, 107, 0.28), inset 0 0 14px rgba(242, 201, 107, 0.18);
+}
 
+/* === ЗОЛОТАЯ КНОПКА В ПОИСКЕ МАТЕРИАЛОВ === */
+.mat-search-jump-btn.caravan-unlocked {
+  background: linear-gradient(135deg, #E6CFAF 0%, #CCA97E 100%);
+  color: #161210;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 100px;
+}
+
+/* === ЭКРАН: КАРАВАН (#view-caravan) === */
+#view-caravan {
+  background-color: #140F0C;
+  margin-top: calc(-1 * var(--app-top-offset, 86px));
+  margin-bottom: calc(-38px - var(--tg-safe-area-inset-bottom, 0px));
+  margin-left: calc(-18px - var(--tg-safe-area-inset-left, 0px));
+  margin-right: calc(-18px - var(--tg-safe-area-inset-right, 0px));
+  padding-top: calc(var(--app-top-offset, 86px) + 2px);
+  padding-bottom: calc(32px + var(--tg-safe-area-inset-bottom, 0px));
+  padding-left: 20px;
+  padding-right: 20px;
+  height: var(--tg-viewport-stable-height, 100vh);
+  overflow-y: auto;
+  position: relative;
+}
+.caravan-bg-photo {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 15, 12, 0.78) 0%, rgba(20, 15, 12, 0.52) 55%, rgba(20, 15, 12, 0.85) 100%), url('./caravan_bg.jpg') center/cover no-repeat;
+  z-index: 1;
+  pointer-events: none;
+}
+#view-caravan > *:not(.caravan-bg-photo) {
+  position: relative;
+  z-index: 3;
+}
+.caravan-card {
+  background-color: rgba(24, 18, 14, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(243, 234, 216, 0.12);
+  border-radius: 22px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.caravan-routes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.caravan-route-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: rgba(243, 234, 216, 0.04);
+  border: 1px solid rgba(243, 234, 216, 0.1);
+  color: var(--cream-main);
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.caravan-route-btn.selected {
+  background: rgba(204, 169, 126, 0.18);
+  border-color: var(--accent-gold);
+}
+.caravan-track-box {
+  position: relative;
+  padding: 36px 8px 14px;
+}
+.caravan-track-line {
+  position: relative;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(243, 234, 216, 0.14);
+}
+.caravan-track-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #8C6D46 0%, #F2C96B 100%);
+  transition: width 0.5s linear;
+}
+.caravan-market-pin {
+  position: absolute;
+  left: 50%;
+  top: -32px;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+.caravan-camel-pin {
+  position: absolute;
+  left: 0%;
+  top: -28px;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  transition: left 0.5s linear, transform 0.3s ease;
+}
+.caravan-camel-pin.returning {
+  transform: translateX(-50%) scaleX(-1);
+}
+.caravan-timer-big {
+  font-size: 30px;
+  font-weight: 900;
+  text-align: center;
+  color: var(--cream-main);
+  font-variant-numeric: tabular-nums;
+}
+.caravan-main-btn {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 16px;
+  border: none;
+  background-color: var(--cream-bright);
+  color: #161210;
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.caravan-abort-btn {
+  background: transparent;
+  border: none;
+  color: var(--cream-muted);
+  font-size: 12.5px;
+  padding: 6px;
+  cursor: pointer;
+  align-self: center;
+}
+
+/* === ТАЙНАЯ ЛАВКА КОВРОВ (#view-secret) === */
+#view-secret {
+  background: linear-gradient(180deg, rgba(16, 11, 8, 0.82) 0%, rgba(16, 11, 8, 0.65) 50%, rgba(16, 11, 8, 0.9) 100%), url('./secret_bg.jpg') center/cover no-repeat #140F0C !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  text-align: left !important;
+  padding-top: calc(var(--app-top-offset, 86px) + 2px) !important;
+  padding-bottom: calc(36px + var(--tg-safe-area-inset-bottom, 0px)) !important;
+  overflow-y: auto !important;
+}
+.shop-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.talents-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 100px;
+  background: rgba(24, 18, 14, 0.85);
+  border: 1px solid rgba(204, 169, 126, 0.4);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent-gold);
+  cursor: pointer;
+}
+.carpets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.carpet-slot {
+  background: rgba(24, 18, 14, 0.68);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(243, 234, 216, 0.12);
+  border-radius: 18px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+}
+.carpet-slot.legendary {
+  grid-column: span 2;
+  border-color: rgba(242, 201, 107, 0.55);
+  background: linear-gradient(145deg, rgba(42, 30, 18, 0.78) 0%, rgba(20, 15, 12, 0.85) 100%);
+}
+.carpet-slot.equipped {
+  border-color: #6FCF97;
+}
+.carpet-thumb {
+  width: 100%;
+  height: 92px;
+  border-radius: 12px;
+  background-color: #221812;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(204, 169, 126, 0.2);
+}
+.carpet-slot.legendary .carpet-thumb {
+  height: 124px;
+}
+.carpet-slot-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cream-main);
+  line-height: 1.25;
+}
+.carpet-slot-price {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+/* === МОДАЛКА КАРТОЧКИ ТОВАРА И ПРОМОКОДА === */
+.shop-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(10, 7, 5, 0.84);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+}
+.shop-modal.active {
+  display: flex;
+}
+.shop-modal-card {
+  width: 100%;
+  max-width: 340px;
+  background: #1B1410;
+  border: 1px solid rgba(204, 169, 126, 0.32);
+  border-radius: 24px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.shop-modal-img {
+  width: 100%;
+  height: 175px;
+  border-radius: 16px;
+  background-color: #261B14;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(204, 169, 126, 0.25);
+}
+.shop-buy-btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  border: none;
+  background-color: var(--cream-bright);
+  color: #161210;
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.shop-buy-btn.disabled {
+  background-color: rgba(243, 234, 216, 0.12);
+  color: var(--cream-muted);
+  cursor: not-allowed;
+}
   </style>
 </head>
 <body>
@@ -2705,7 +3003,8 @@ body.in-subview .bg-tint {
   <p>ПУТЬ К СВОБОДЕ И ЧИСТОТЕ</p>
 </div>
 
-  <div class="counter-card">
+    <div class="counter-card" id="counter-card">
+    <div class="counter-carpet-bg" id="counter-carpet-bg"></div>
       <div class="streak-line" onclick="openSection('tracker')">
       <div class="streak-number-wrap" id="days-number-wrap">
         <span class="streak-number" id="days-number">7</span>
@@ -3067,9 +3366,45 @@ body.in-subview .bg-tint {
       <button type="button" class="vault-key ghost" onclick="clearVaultInput()">⌫</button>
     </div>
   </div>
-    <!-- Экран: Секретная комната -->
+     <!-- Экран: Тайная Лавка ковров -->
   <div class="subview" id="view-secret">
-    <div class="secret-message">ПРИВЕТ</div>
+    <div class="shop-header-bar">
+      <div class="sub-title">Лавка ковров</div>
+      <div class="talents-pill" id="talents-balance-pill">
+        <span>🪙</span>
+        <span id="talents-balance-val">0</span>
+      </div>
+    </div>
+    <div class="carpets-grid" id="carpets-grid"></div>
+  </div>
+
+  <!-- Экран: Мини-игра Караван -->
+  <div class="subview" id="view-caravan">
+    <div class="caravan-bg-photo"></div>
+    <div class="sub-header">
+      <div class="sub-title">Караван</div>
+    </div>
+    <div id="caravan-content"></div>
+  </div>
+
+  <!-- Модалка осмотра и покупки ковра -->
+  <div class="shop-modal" id="carpet-modal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="shop-modal-card">
+      <div class="shop-modal-img" id="cm-img"></div>
+      <div style="font-size:18px;font-weight:800;color:var(--cream-main);" id="cm-title"></div>
+      <div style="font-size:13.5px;line-height:1.5;color:var(--cream-muted);" id="cm-desc"></div>
+      <div style="font-size:14px;font-weight:700;color:var(--accent-gold);" id="cm-price"></div>
+      <button type="button" class="shop-buy-btn" id="cm-action-btn"></button>
+    </div>
+  </div>
+
+  <!-- Пасхальная модалка промокода разработчика -->
+  <div class="shop-modal" id="promo-modal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="shop-modal-card">
+      <div style="font-size:15px;font-weight:800;color:var(--accent-gold);text-transform:uppercase;">Код купеческой гильдии</div>
+      <input type="text" id="promo-code-input" placeholder="Введи секретный код..." style="height:44px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(243,234,216,0.18);padding:0 14px;color:var(--cream-main);font-size:14px;outline:none;user-select:text;-webkit-user-select:text;">
+      <button type="button" class="shop-buy-btn" onclick="submitPromoCode()">Активировать</button>
+    </div>
   </div>
     <!-- Экран: Полезные материалы -->
   <div class="subview" id="view-materials">
@@ -3306,7 +3641,7 @@ body.in-subview .bg-tint {
       localStorage.setItem('clean_start_ts', startTimestamp);
     }
 
-       const SYNC_KEYS = new Array('clean_start_ts', 'clean_dates', 'relapse_dates', 'cleared_dates', 'sos_press_history', 'saved_advices', 'sos_total_count', 'prayer_minutes_log', 'app_visit_data');
+const SYNC_KEYS = new Array('clean_start_ts', 'clean_dates', 'relapse_dates', 'cleared_dates', 'sos_press_history', 'saved_advices', 'sos_total_count', 'prayer_minutes_log', 'app_visit_data', 'talents_balance', 'caravan_state', 'carpet_inventory');
     let cloudSyncTimer = null;
 
     function getAllSyncKeys() {
@@ -3715,24 +4050,31 @@ body.in-subview .bg-tint {
         tg.BackButton.show();
       }
 
-      if (name === 'tracker') {
+            if (name === 'tracker') {
         document.getElementById('day-editor').classList.remove('active');
         renderCalendar();
       } else if (name === 'daily') {
         initDailyView();
       } else if (name === 'stats' && typeof renderStatsView === 'function') {
         renderStatsView();
-           } else if (name === 'materials') {
+      } else if (name === 'materials') {
         initMaterialsView();
       } else if (name === 'about') {
         const aboutScroll = document.getElementById('about-scroll-area');
         if (aboutScroll) aboutScroll.scrollTop = 0;
+      } else if (name === 'secret') {
+        renderCarpetShop();
+      } else if (name === 'caravan') {
+        renderCaravanView();
       }
     }
 
-               function goHome() {
+              function goHome() {
   haptic('select');
   stopCipherStream();
+  if (typeof caravanTicker !== 'undefined') clearInterval(caravanTicker);
+  document.getElementById('carpet-modal')?.classList.remove('active');
+  document.getElementById('promo-modal')?.classList.remove('active');
   toggleVerseFocus(false);
   toggleSavedCardFocus(null);
   const subviews = document.querySelectorAll('.subview');
@@ -4299,7 +4641,8 @@ body.in-subview .bg-tint {
       }, 650);
     }
 
-    function recordRelapse() {
+        function recordRelapse() {
+      if (typeof failActiveCaravanOnRelapse === 'function') failActiveCaravanOnRelapse();
       haptic('heavy');
       setTimeout(() => haptic('heavy'), 150);
       setTimeout(() => haptic('heavy'), 300);
@@ -4394,9 +4737,12 @@ body.in-subview .bg-tint {
       renderCalendar();
     }
 
-    function setDayStatus(status) {
+        function setDayStatus(status) {
       if (selectedDates.length === 0) return;
       haptic('heavy');
+      if (status === 'relapse' && typeof failActiveCaravanOnRelapse === 'function') {
+        failActiveCaravanOnRelapse();
+      }
       let cleanList = getCleanDates().filter(d => !selectedDates.includes(d));
       let relapses = getRelapseDates().filter(d => !selectedDates.includes(d));
       let cleared = getClearedDates().filter(d => !selectedDates.includes(d));
@@ -6345,7 +6691,332 @@ window.addEventListener('resize', alignGlassBackgrounds);
       scroller.addEventListener('touchend', releaseStretch, { passive: true });
       scroller.addEventListener('touchcancel', releaseStretch, { passive: true });
     })();
+    // === ЧАСТЬ 1: ТАЛАНТЫ, КАРАТАЛОГ КОВРОВ И КАРАВАН ===
+    const CARAVAN_ROUTES = [
+      { days: 3, reward: 1, title: 'Ближний переход' },
+      { days: 5, reward: 2, title: 'Тропа паломников' },
+      { days: 10, reward: 5, title: 'Путь через барханы' },
+      { days: 21, reward: 12, title: 'Великий шёлковый переход' },
+      { days: 40, reward: 30, title: 'Сорок дней пустыни' }
+    ];
 
+    const CARPETS_CATALOG = [
+      { id: 1, price: 30, img: './carpet_1.png', name: 'Покрывало из Вифании', desc: 'Простая домотканая шерсть из селения у Елеонской горы, хранящая тишину странствий.' },
+      { id: 2, price: 30, img: './carpet_2.png', name: 'Хевронский дорожный ковёр', desc: 'Грубое, но прочное плетение мастеров древнего Хеврона для долгих стоянок.' },
+      { id: 3, price: 30, img: './carpet_3.png', name: 'Галилейский половик', desc: 'Тёплый узор цвета песка с берегов Геннисаретского озера.' },
+      { id: 4, price: 30, img: './carpet_4.png', name: 'Ковёр из Иерихона', desc: 'Плетёный орнамент старейшего города пальм в оттенках обожжённой глины.' },
+      { id: 5, price: 50, img: './carpet_5.png', name: 'Самарийский узор', desc: 'Строгая геометрия нитей из нагорья Самарии, сотканная в тишине.' },
+      { id: 6, price: 50, img: './carpet_6.png', name: 'Вифлеемский войлок', desc: 'Мягкий настил иудейских пастухов с тёплым охристым кантом.' },
+      { id: 7, price: 50, img: './carpet_7.png', name: 'Назаретский стан', desc: 'Скромный и благородный ковёр ремесленников из нижней Галилеи.' },
+      { id: 8, price: 50, img: './carpet_8.png', name: 'Полотно из Капернаума', desc: 'Плотный ворс цвета тёмного базальта и морской соли.' },
+      { id: 9, price: 60, img: './carpet_9.png', name: 'Дамасский караванный ковёр', desc: 'Тонкая сирийская работа, привезённая купцами по древней Царской дороге.' },
+      { id: 10, price: 65, img: './carpet_10.png', name: 'Тирский багрянец', desc: 'Нити, окрашенные знаменитым финикийским пурпуром из приморского Тира.' },
+      { id: 11, price: 70, img: './carpet_11.png', name: 'Сидонский шёлк', desc: 'Изысканное переплетение льняных и шёлковых нитей мастеров Сидона.' },
+      { id: 12, price: 75, img: './carpet_12.png', name: 'Антиохийский орнамент', desc: 'Восточный узор раннехристианской Антиохии с золотистой окантовкой.' },
+      { id: 13, price: 80, img: './carpet_13.png', name: 'Кесарийский дворцовый настил', desc: 'Величественный ковёр из белокаменной Кесарии Приморской.' },
+      { id: 14, price: 100, img: './carpet_14.png', name: 'Кедровый ковёр Ливана', desc: 'Редкое полотно цвета ливанских кедров, из которых строился Дом Господень.' },
+      { id: 15, price: 150, img: './carpet_15.png', name: 'Царский ковёр Иерусалима', desc: 'Легендарная работа иерусалимских мастеров с золотой нитью Сиона. Озаряет счётчик дней.' }
+    ];
+
+    function getTalents() { return Number(localStorage.getItem('talents_balance') || 0); }
+    function setTalents(val) {
+      localStorage.setItem('talents_balance', String(Math.max(0, Math.floor(val))));
+      pushDataToCloud();
+    }
+
+    function getCaravanState() {
+      try { return JSON.parse(localStorage.getItem('caravan_state') || 'null'); } catch (e) { return null; }
+    }
+    function setCaravanState(obj) {
+      if (obj) localStorage.setItem('caravan_state', JSON.stringify(obj));
+      else localStorage.removeItem('caravan_state');
+      pushDataToCloud();
+    }
+
+    function failActiveCaravanOnRelapse() {
+      const st = getCaravanState();
+      if (st && st.status === 'active') {
+        st.status = 'failed';
+        setCaravanState(st);
+      }
+    }
+
+    const origRenderMat = renderCurrentMaterial;
+    renderCurrentMaterial = function() {
+      origRenderMat();
+      const jumpBtn = document.getElementById('mat-search-jump-btn');
+      if (!jumpBtn) return;
+      if (materialSearchQuery.trim().toLowerCase() === 'проложить путь') {
+        jumpBtn.classList.add('visible', 'caravan-unlocked');
+        jumpBtn.textContent = 'Отправить караван →';
+        jumpBtn.onclick = function() {
+          haptic('heavy');
+          openSection('caravan');
+        };
+      } else {
+        jumpBtn.classList.remove('caravan-unlocked');
+        jumpBtn.onclick = jumpToNextMaterialMatch;
+      }
+    };
+
+    let selectedCaravanIdx = 0;
+    let caravanTicker = null;
+
+    function formatDurationLeft(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return d + 'д ' + String(h).padStart(2, '0') + 'ч ' + String(m).padStart(2, '0') + 'м ' + String(s).padStart(2, '0') + 'с';
+    }
+
+    function renderCaravanView() {
+      clearInterval(caravanTicker);
+      const container = document.getElementById('caravan-content');
+      if (!container) return;
+      const st = getCaravanState();
+
+      if (st && st.status === 'failed') {
+        container.innerHTML =
+          '<div class="caravan-card">' +
+            '<div style="font-size:17px;font-weight:800;color:#EB5757;">Караван сбился с пути</div>' +
+            '<div style="font-size:14px;line-height:1.5;color:var(--cream-main);">Из-за срыва верблюд потерял ориентир в песках, и груз сгорел под палящим солнцем.</div>' +
+            '<button type="button" class="caravan-main-btn" onclick="setCaravanState(null);renderCaravanView();">Собрать новый караван</button>' +
+          '</div>';
+        return;
+      }
+
+      if (!st) {
+        let html = '<div class="caravan-card"><div style="font-size:13px;color:var(--cream-muted);">Выбери маршрут. Половину времени верблюд идёт на рынок, половину — возвращается с наградой:</div><div class="caravan-routes">';
+        CARAVAN_ROUTES.forEach((r, idx) => {
+          html += '<button type="button" class="caravan-route-btn ' + (idx === selectedCaravanIdx ? 'selected' : '') + '" onclick="selectedCaravanIdx=' + idx + ';renderCaravanView();">' +
+            '<div style="text-align:left;"><div style="font-weight:700;font-size:14px;">' + r.title + '</div><div style="font-size:11.5px;color:var(--cream-muted);">' + r.days + ' дн. пути</div></div>' +
+            '<div style="font-weight:800;color:var(--accent-gold);">+' + r.reward + ' 🪙</div>' +
+          '</button>';
+        });
+        html += '</div><button type="button" class="caravan-main-btn" onclick="startNewCaravan()">Отправить верблюда в путь</button></div>';
+        container.innerHTML = html;
+        return;
+      }
+
+      container.innerHTML =
+        '<div class="caravan-card">' +
+          '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--accent-gold);font-weight:700;">' +
+            '<span id="cv-phase-label">Путь на рынок</span>' +
+            '<span>Награда: +' + st.reward + ' 🪙</span>' +
+          '</div>' +
+          '<div class="caravan-track-box">' +
+            '<img src="./market.png" class="caravan-market-pin" alt="Рынок">' +
+            '<img src="./camel.png" class="caravan-camel-pin" id="cv-camel" alt="Верблюд">' +
+            '<div class="caravan-track-line"><div class="caravan-track-fill" id="cv-fill"></div></div>' +
+          '</div>' +
+          '<div class="caravan-timer-big" id="cv-timer">--</div>' +
+          '<button type="button" class="caravan-main-btn" id="cv-claim-btn" style="display:none;" onclick="claimCaravanReward()">Забрать +' + st.reward + ' талантов</button>' +
+          '<button type="button" class="caravan-abort-btn" onclick="abortActiveCaravan()">Отменить поход</button>' +
+        '</div>';
+
+      function tickCaravan() {
+        const cur = getCaravanState();
+        if (!cur || cur.status !== 'active') { clearInterval(caravanTicker); return; }
+        const totalMs = cur.days * 86400 * 1000;
+        const elapsed = Date.now() - cur.startTs;
+        const ratio = Math.min(1, Math.max(0, elapsed / totalMs));
+        const isReturning = ratio >= 0.5;
+
+        const fillEl = document.getElementById('cv-fill');
+        const camelEl = document.getElementById('cv-camel');
+        const phaseEl = document.getElementById('cv-phase-label');
+        const timerEl = document.getElementById('cv-timer');
+        const claimBtn = document.getElementById('cv-claim-btn');
+
+        if (fillEl) fillEl.style.width = (ratio * 100).toFixed(2) + '%';
+        if (camelEl) {
+          camelEl.style.left = (ratio * 100).toFixed(2) + '%';
+          camelEl.classList.toggle('returning', isReturning);
+        }
+        if (phaseEl) phaseEl.textContent = ratio >= 1 ? 'Караван вернулся!' : (isReturning ? 'Возвращение с рынка' : 'Путь на рынок');
+        if (timerEl) timerEl.textContent = ratio >= 1 ? '0д 00ч 00м 00с' : formatDurationLeft(totalMs - elapsed);
+        if (claimBtn) claimBtn.style.display = ratio >= 1 ? 'block' : 'none';
+      }
+
+      tickCaravan();
+      caravanTicker = setInterval(tickCaravan, 1000);
+    }
+
+    function startNewCaravan() {
+      haptic('heavy');
+      const r = CARAVAN_ROUTES[selectedCaravanIdx];
+      setCaravanState({ status: 'active', days: r.days, reward: r.reward, startTs: Date.now() });
+      renderCaravanView();
+    }
+
+    function claimCaravanReward() {
+      const st = getCaravanState();
+      if (!st) return;
+      haptic('heavy');
+      setTalents(getTalents() + st.reward);
+      setCaravanState(null);
+      showMessage('Караван вернулся! Получено талантов: +' + st.reward);
+      renderCaravanView();
+    }
+
+    function abortActiveCaravan() {
+      haptic('select');
+      setCaravanState(null);
+      renderCaravanView();
+    }
+    // === ЧАСТЬ 2: ЛАВКА КОВРОВ, НАЛОЖЕНИЕ НА СЧЁТЧИК И ПРОМОКОД ===
+    function getCarpetInventory() {
+      try {
+        const d = JSON.parse(localStorage.getItem('carpet_inventory') || '{"owned":[],"equipped":null}');
+        return { owned: Array.isArray(d.owned) ? d.owned : [], equipped: d.equipped || null };
+      } catch (e) { return { owned: [], equipped: null }; }
+    }
+
+    function setCarpetInventory(inv) {
+      localStorage.setItem('carpet_inventory', JSON.stringify(inv));
+      pushDataToCloud();
+      applyEquippedCarpetToDashboard();
+    }
+
+    function applyEquippedCarpetToDashboard() {
+      const card = document.getElementById('counter-card') || document.querySelector('.counter-card');
+      const bg = document.getElementById('counter-carpet-bg');
+      if (!card || !bg) return;
+      const inv = getCarpetInventory();
+      const item = CARPETS_CATALOG.find(c => c.id === inv.equipped);
+      if (item) {
+        bg.style.backgroundImage = "url('" + item.img + "')";
+        bg.classList.add('active');
+        card.classList.add('has-carpet');
+        card.classList.toggle('legendary-carpet', item.id === 15);
+      } else {
+        bg.classList.remove('active');
+        card.classList.remove('has-carpet', 'legendary-carpet');
+      }
+    }
+    applyEquippedCarpetToDashboard();
+
+    function renderCarpetShop() {
+      const balEl = document.getElementById('talents-balance-val');
+      const grid = document.getElementById('carpets-grid');
+      if (!balEl || !grid) return;
+      const balance = getTalents();
+      const inv = getCarpetInventory();
+      balEl.textContent = balance;
+      grid.innerHTML = '';
+
+      CARPETS_CATALOG.forEach(item => {
+        const isOwned = inv.owned.includes(item.id);
+        const isEquipped = inv.equipped === item.id;
+        const slot = document.createElement('div');
+        slot.className = 'carpet-slot' + (item.id === 15 ? ' legendary' : '') + (isEquipped ? ' equipped' : '');
+
+        const thumb = document.createElement('div');
+        thumb.className = 'carpet-thumb';
+        thumb.style.backgroundImage = "url('" + item.img + "')";
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'carpet-slot-name';
+        nameEl.textContent = item.name;
+
+        const priceEl = document.createElement('div');
+        priceEl.className = 'carpet-slot-price';
+        priceEl.textContent = isEquipped ? 'Постелен' : (isOwned ? 'Куплен' : item.price + ' талантов');
+
+        slot.appendChild(thumb);
+        slot.appendChild(nameEl);
+        slot.appendChild(priceEl);
+        slot.onclick = () => openCarpetModal(item.id);
+        grid.appendChild(slot);
+      });
+    }
+
+    function openCarpetModal(id) {
+      haptic('select');
+      const item = CARPETS_CATALOG.find(c => c.id === id);
+      if (!item) return;
+      const inv = getCarpetInventory();
+      const balance = getTalents();
+      const isOwned = inv.owned.includes(id);
+      const isEquipped = inv.equipped === id;
+
+      document.getElementById('cm-img').style.backgroundImage = "url('" + item.img + "')";
+      document.getElementById('cm-title').textContent = item.name;
+      document.getElementById('cm-desc').textContent = item.desc;
+      document.getElementById('cm-price').textContent = 'Цена: ' + item.price + ' талантов';
+
+      const btn = document.getElementById('cm-action-btn');
+      btn.classList.remove('disabled');
+
+      if (isEquipped) {
+        btn.textContent = 'Снять ковёр';
+        btn.onclick = () => {
+          inv.equipped = null;
+          setCarpetInventory(inv);
+          document.getElementById('carpet-modal').classList.remove('active');
+          renderCarpetShop();
+        };
+      } else if (isOwned) {
+        btn.textContent = 'Постелить';
+        btn.onclick = () => {
+          inv.equipped = id;
+          setCarpetInventory(inv);
+          document.getElementById('carpet-modal').classList.remove('active');
+          renderCarpetShop();
+        };
+      } else {
+        btn.textContent = 'Купить';
+        if (balance < item.price) {
+          btn.classList.add('disabled');
+          btn.onclick = null;
+        } else {
+          btn.onclick = () => {
+            haptic('heavy');
+            setTalents(balance - item.price);
+            inv.owned.push(id);
+            inv.equipped = id;
+            setCarpetInventory(inv);
+            document.getElementById('carpet-modal').classList.remove('active');
+            renderCarpetShop();
+          };
+        }
+      }
+      document.getElementById('carpet-modal').classList.add('active');
+    }
+
+    (function setupDeveloperPromoEgg() {
+      const pill = document.getElementById('talents-balance-pill');
+      if (!pill) return;
+      let taps = 0, tmr = null;
+      pill.addEventListener('click', () => {
+        taps++;
+        clearTimeout(tmr);
+        if (taps >= 5) {
+          taps = 0;
+          haptic('heavy');
+          document.getElementById('promo-code-input').value = '';
+          document.getElementById('promo-modal').classList.add('active');
+        } else {
+          tmr = setTimeout(() => { taps = 0; }, 1200);
+        }
+      });
+    })();
+
+    function submitPromoCode() {
+      const code = document.getElementById('promo-code-input').value.trim().toUpperCase();
+      if (code === 'SION777' || code === 'TALENT100') {
+        haptic('heavy');
+        setTalents(getTalents() + 150);
+        document.getElementById('promo-modal').classList.remove('active');
+        renderCarpetShop();
+        showMessage('Начислено +150 талантов для проверки лавки.');
+      } else {
+        haptic('select');
+        showMessage('Неверный код гильдии.');
+      }
+    }
   </script>
 </body>
 </html>
