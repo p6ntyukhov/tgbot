@@ -6844,12 +6844,13 @@ window.addEventListener('resize', alignGlassBackgrounds);
       scroller.addEventListener('touchcancel', releaseStretch, { passive: true });
     })();
     // === ЧАСТЬ 1: ТАЛАНТЫ, КАРАТАЛОГ КОВРОВ И КАРАВАН ===
-        const CARAVAN_ROUTES = [
+          const CARAVAN_ROUTES = [
       { days: 3, reward: 1, title: 'ДО БЛИЖАЙШЕГО КОЛОДЦА' },
       { days: 5, reward: 2, title: 'В СОСЕДНИЙ ГОРОД' },
       { days: 10, reward: 5, title: 'ЧЕРЕЗ ПУСТЫНЮ' },
       { days: 21, reward: 12, title: 'К ДАЛЬНИМ ГОРАМ' },
-      { days: 40, reward: 30, title: 'ВЕЛИКИЙ ШЁЛКОВЫЙ ПУТЬ' }
+      { days: 40, reward: 30, title: 'В ЗЕМЛЮ ОБЕТОВАННУЮ' },
+      { days: 200, reward: 333, title: 'ШЁЛКОВЫЙ ПУТЬ' }
     ];
 
     const CARPETS_CATALOG = [
@@ -6990,7 +6991,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
 
           '<div class="cv-glass-card">' +
             '<div class="cv-slider-wrap">' +
-              '<input type="range" min="0" max="4" step="1" value="' + selectedCaravanIdx + '" id="cv-range-input" class="cv-range-input" style="background:' + sliderBg + ';" oninput="onCaravanSliderInput(this.value)">' +
+              '<input type="range" min="0" max="5" step="1" value="' + selectedCaravanIdx + '" id="cv-range-input" class="cv-range-input" style="background:' + sliderBg + ';" oninput="onCaravanSliderInput(this.value)">' +
               '<div class="cv-ticks-row" id="cv-ticks-row">' + ticksHtml + '</div>' +
             '</div>' +
             '<div class="cv-divider-row">' +
