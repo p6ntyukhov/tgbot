@@ -2712,9 +2712,9 @@ body.in-subview .bg-tint {
 
 /* === ЗОЛОТАЯ КНОПКА В ПОИСКЕ МАТЕРИАЛОВ === */
 .mat-search-jump-btn.caravan-unlocked {
-  background: linear-gradient(135deg, #E6CFAF 0%, #CCA97E 100%);
+  background-color: var(--cream-bright);
   color: #161210;
-  font-weight: 800;
+  font-weight: 700;
   padding: 5px 12px;
   border-radius: 100px;
 }
@@ -6858,7 +6858,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
       if (!jumpBtn) return;
       if (materialSearchQuery.trim().toLowerCase() === 'проложить путь') {
         jumpBtn.classList.add('visible', 'caravan-unlocked');
-        jumpBtn.textContent = 'Отправить караван →';
+        jumpBtn.textContent = 'Отправить караван';
           jumpBtn.onclick = function() {
           haptic('heavy');
           toggleMaterialSearch(false);
