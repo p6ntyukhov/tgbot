@@ -2700,21 +2700,31 @@ body.in-subview .bg-tint {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center, rgba(16, 11, 8, 0.16) 0%, rgba(16, 11, 8, 0.50) 100%);
+  /* Почти прозрачный фон: не глушит узор, слегка притемняет только узкую область по центру */
+  background: radial-gradient(ellipse 68% 58% at 50% 42%, rgba(16, 11, 8, 0.28) 0%, rgba(16, 11, 8, 0.08) 65%, rgba(16, 11, 8, 0.25) 100%);
 }
 
+.counter-card.has-carpet {
+  padding: 22px 26px 20px;
+}
+
+.counter-card.has-carpet .risk-badge {
+  margin-top: 12px;
+  box-shadow: 0 3px 12px rgba(10, 7, 5, 0.7);
+}
+
+/* Многослойная мягкая тень строго по контуру символов: узор рядом виден, а буквы не сливаются */
 .counter-card.has-carpet .streak-number,
 .counter-card.has-carpet .streak-words span {
-  text-shadow: 0 2px 14px rgba(10, 7, 5, 0.85);
+  text-shadow:
+    0 1px 2px rgba(10, 7, 5, 0.95),
+    0 3px 10px rgba(10, 7, 5, 0.92),
+    0 0 22px rgba(10, 7, 5, 0.85);
 }
+
 .counter-card.has-carpet::before {
   display: none;
 }
-.counter-card.legendary-carpet {
-  border-color: rgba(242, 201, 107, 0.75);
-  box-shadow: 0 0 24px rgba(242, 201, 107, 0.28), inset 0 0 14px rgba(242, 201, 107, 0.18);
-}
-
 /* === ЗОЛОТАЯ КНОПКА В ПОИСКЕ МАТЕРИАЛОВ === */
 .mat-search-jump-btn.caravan-unlocked {
   display: inline-flex;
