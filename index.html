@@ -2727,17 +2727,17 @@ body.in-subview .bg-tint {
   margin-left: calc(-18px - var(--tg-safe-area-inset-left, 0px));
   margin-right: calc(-18px - var(--tg-safe-area-inset-right, 0px));
   padding-top: calc(var(--app-top-offset, 86px) + 2px);
-  padding-bottom: calc(24px + var(--tg-safe-area-inset-bottom, 0px));
+  padding-bottom: calc(28px + var(--tg-safe-area-inset-bottom, 0px));
   padding-left: 20px;
   padding-right: 20px;
-  height: var(--tg-viewport-stable-height, 100vh);
+  min-height: 100vh;
   overflow: hidden;
   position: relative;
 }
 .caravan-bg-photo {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(20, 15, 12, 0.78) 0%, rgba(20, 15, 12, 0.42) 55%, rgba(20, 15, 12, 0.72) 100%), url('./caravan_bg.jpg') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(20, 15, 12, 0.72) 0%, rgba(20, 15, 12, 0.42) 55%, rgba(20, 15, 12, 0.65) 100%), url('./caravan_bg.jpg') center/cover no-repeat;
   transform: scale(1.03);
   z-index: 1;
   pointer-events: none;
@@ -2753,78 +2753,104 @@ body.in-subview .bg-tint {
   gap: 14px;
 }
 
-/* Минималистичные карточки таймера */
-.cv-flip-wrap {
+/* Крупное число дней при выборе маршрута (без рамки, в стиле Статистики) */
+.cv-select-hero {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0 2px;
-}
-.cv-flip-grid {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-.cv-flip-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-}
-.cv-flip-card {
-  width: 100%;
-  height: 74px;
-  border-radius: 16px;
-  background-color: rgba(24, 18, 14, 0.58);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(243, 234, 216, 0.11);
-  display: flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
+  padding: 6px 0 4px;
 }
-.cv-flip-digits {
-  font-size: 36px;
+.cv-select-num {
+  font-size: 112px;
   font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--cream-main);
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  color: var(--accent-gold);
   font-variant-numeric: tabular-nums;
 }
-.cv-flip-label {
-  font-size: 9.5px;
-  font-weight: 700;
+.cv-select-days-label {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent-gold);
+  color: var(--cream-bright);
 }
-.cv-flip-sub {
-  font-size: 11px;
-  font-weight: 600;
+.cv-select-mode-label {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--cream-muted);
 }
-/* Компактная матовая карточка (ползунок или тропа) */
+
+/* Заголовок режима сложности в активном походе */
+.cv-active-mode {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  padding-top: 2px;
+}
+
+/* 3 крупные ячейки таймера (ДНЕЙ / ЧАСОВ / МИН) */
+.cv-timer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.cv-timer-box {
+  background-color: rgba(24, 18, 14, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(243, 234, 216, 0.1);
+  border-radius: 20px;
+  padding: 18px 8px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.cv-timer-val {
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--cream-main);
+  font-variant-numeric: tabular-nums;
+}
+.cv-timer-unit {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream-muted);
+}
+
+/* Матовая карточка */
 .cv-glass-card {
   background-color: rgba(24, 18, 14, 0.58);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(243, 234, 216, 0.1);
   border-radius: 22px;
-  padding: 18px 18px 16px;
+  padding: 20px 18px 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
-/* Стилизованный ползунок выбора маршрута */
+/* Плавный ползунок выбора маршрута */
 .cv-slider-wrap {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .cv-range-input {
   -webkit-appearance: none;
@@ -2835,12 +2861,13 @@ body.in-subview .bg-tint {
   background: rgba(243, 234, 216, 0.14);
   outline: none;
   cursor: pointer;
+  touch-action: none;
 }
 .cv-range-input::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: var(--cream-bright);
   border: 3px solid #18120E;
@@ -2850,33 +2877,27 @@ body.in-subview .bg-tint {
 .cv-ticks-row {
   display: flex;
   justify-content: space-between;
-  padding: 0 6px;
-  font-size: 11.5px;
+  padding: 0 4px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--cream-muted);
 }
 .cv-ticks-row span {
   cursor: pointer;
+  padding: 2px 4px;
   transition: color 0.15s ease;
 }
 .cv-ticks-row span.active {
   color: var(--accent-gold);
 }
 
-.cv-lore-text {
-  font-family: 'Lora', Georgia, serif;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: var(--cream-main);
-  opacity: 0.92;
-}
 .cv-divider-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 12px;
+  padding-top: 14px;
   border-top: 1px solid rgba(243, 234, 216, 0.08);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--cream-muted);
 }
@@ -2886,7 +2907,7 @@ body.in-subview .bg-tint {
   letter-spacing: 0.02em;
 }
 
-/* Тропа движения верблюда к рынку (справа) и обратно */
+/* Тропа движения верблюда */
 .caravan-track-box {
   position: relative;
   padding: 36px 14px 4px;
@@ -2909,10 +2930,10 @@ body.in-subview .bg-tint {
 }
 .caravan-market-pin {
   position: absolute;
-  right: 0;
-  top: -34px;
-  width: 28px;
-  height: 28px;
+  right: 8px;
+  top: 2px;
+  width: 26px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2920,11 +2941,11 @@ body.in-subview .bg-tint {
 }
 .caravan-camel-pin {
   position: absolute;
-  left: 0%;
-  top: -32px;
+  left: 4%;
+  top: 2px;
   transform: translateX(-50%);
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2941,7 +2962,7 @@ body.in-subview .bg-tint {
   object-fit: contain;
 }
 
-/* Кнопка старта (в стиле кнопки "НАЧАТЬ МОЛИТВУ") */
+/* Кнопка старта */
 .caravan-main-btn {
   width: 100%;
   min-height: 54px;
@@ -2961,7 +2982,7 @@ body.in-subview .bg-tint {
   transform: scale(0.98);
 }
 
-/* Минималистичная кнопка в самом низу (как "Сбросить календарь") */
+/* Кнопка отмены внизу (1-в-1 как "Сбросить календарь" в Трекере) */
 .caravan-abort-btn {
   margin-top: auto;
   padding: 10px;
@@ -2971,6 +2992,7 @@ body.in-subview .bg-tint {
   font-family: 'Inter', sans-serif;
   font-size: 13px;
   font-weight: 500;
+  letter-spacing: 0.01em;
   cursor: pointer;
   align-self: center;
   transition: color 0.15s ease;
@@ -6819,12 +6841,12 @@ window.addEventListener('resize', alignGlassBackgrounds);
       scroller.addEventListener('touchcancel', releaseStretch, { passive: true });
     })();
     // === ЧАСТЬ 1: ТАЛАНТЫ, КАРАТАЛОГ КОВРОВ И КАРАВАН ===
-       const CARAVAN_ROUTES = [
-      { days: 3, reward: 1, title: 'До ближайшего колодца', desc: 'Разминка. Почти без риска, чтобы пощупать механику.' },
-      { days: 5, reward: 2, title: 'В соседний город', desc: 'Первый шаг. Награда за выдержку уже удваивается.' },
-      { days: 10, reward: 5, title: 'Через пустыню', desc: 'Серьёзная заявка. Выгоднее, чем два похода по 5 дней (5 против 4).' },
-      { days: 21, reward: 12, title: 'К дальним горам', desc: 'Формирование привычки. Награда начинает стремительно отрываться.' },
-      { days: 40, reward: 30, title: 'Великий Шёлковый путь', desc: 'Библейский срок испытания. Огромный куш + шанс привезти редкий ковёр.' }
+        const CARAVAN_ROUTES = [
+      { days: 3, reward: 1, title: 'ДО БЛИЖАЙШЕГО КОЛОДЦА' },
+      { days: 5, reward: 2, title: 'В СОСЕДНИЙ ГОРОД' },
+      { days: 10, reward: 5, title: 'ЧЕРЕЗ ПУСТЫНЮ' },
+      { days: 21, reward: 12, title: 'К ДАЛЬНИМ ГОРАМ' },
+      { days: 40, reward: 30, title: 'ВЕЛИКИЙ ШЁЛКОВЫЙ ПУТЬ' }
     ];
 
     const CARPETS_CATALOG = [
@@ -6876,7 +6898,7 @@ window.addEventListener('resize', alignGlassBackgrounds);
       if (materialSearchQuery.trim().toLowerCase() === 'проложить путь') {
         jumpBtn.classList.add('visible', 'caravan-unlocked');
         jumpBtn.textContent = 'Отправить караван';
-          jumpBtn.onclick = function() {
+        jumpBtn.onclick = function() {
           haptic('heavy');
           toggleMaterialSearch(false);
           openSection('caravan');
@@ -6890,7 +6912,6 @@ window.addEventListener('resize', alignGlassBackgrounds);
     let selectedCaravanIdx = 0;
     let caravanTicker = null;
 
-    // 1. Склонение слова "талант / таланта / талантов"
     function pluralizeTalentWord(n) {
       const mod10 = n % 10;
       const mod100 = n % 100;
@@ -6899,31 +6920,54 @@ window.addEventListener('resize', alignGlassBackgrounds);
       return 'талантов';
     }
 
-    // 2. Реакция на движение ползунка (слайдера) выбора маршрута
-    function onCaravanSliderInput(idx) {
-      selectedCaravanIdx = Number(idx);
-      haptic('select');
-      renderCaravanView();
+    function updateCaravanSelectionUI() {
+      const r = CARAVAN_ROUTES[selectedCaravanIdx];
+      const pct = (selectedCaravanIdx / (CARAVAN_ROUTES.length - 1)) * 100;
+
+      const numEl = document.getElementById('cv-select-num');
+      const daysLbl = document.getElementById('cv-select-days-label');
+      const modeLbl = document.getElementById('cv-select-mode-label');
+      const rewardEl = document.getElementById('cv-select-reward');
+      const rangeEl = document.getElementById('cv-range-input');
+
+      if (numEl) numEl.textContent = r.days;
+      if (daysLbl) daysLbl.textContent = pluralizeDayWord(r.days) + ' В ПУТИ';
+      if (modeLbl) modeLbl.textContent = r.title;
+      if (rewardEl) rewardEl.textContent = '+' + r.reward + ' ' + pluralizeTalentWord(r.reward);
+      if (rangeEl) {
+        rangeEl.value = selectedCaravanIdx;
+        rangeEl.style.background = 'linear-gradient(90deg, var(--accent-gold) ' + pct + '%, rgba(243,234,216,0.14) ' + pct + '%)';
+      }
+
+      document.querySelectorAll('#cv-ticks-row span').forEach((sp, i) => {
+        sp.classList.toggle('active', i === selectedCaravanIdx);
+      });
     }
 
-       function renderCaravanView() {
+    function onCaravanSliderInput(idx) {
+      const nextIdx = Number(idx);
+      if (nextIdx !== selectedCaravanIdx) {
+        selectedCaravanIdx = nextIdx;
+        haptic('select');
+      }
+      updateCaravanSelectionUI();
+    }
+    function renderCaravanView() {
       clearInterval(caravanTicker);
       const container = document.getElementById('caravan-content');
       if (!container) return;
       const st = getCaravanState();
 
-      // СОСТОЯНИЕ А: Если во время похода произошёл срыв
       if (st && st.status === 'failed') {
         container.innerHTML =
           '<div class="cv-glass-card">' +
             '<div style="font-size:17px;font-weight:800;color:#EB5757;">Караван сбился с пути</div>' +
-            '<div class="cv-lore-text">Из-за срыва верблюд потерял ориентир в песках, и груз сгорел под палящим солнцем.</div>' +
+            '<div style="font-size:14px;line-height:1.5;color:var(--cream-main);opacity:0.9;">Из-за срыва маршрут прервался, и груз сгорел в пустыне.</div>' +
           '</div>' +
           '<button type="button" class="caravan-main-btn" onclick="setCaravanState(null);renderCaravanView();">СОБРАТЬ НОВЫЙ КАРАВАН</button>';
         return;
       }
 
-      // СОСТОЯНИЕ Б: Караван на базе — выбор маршрута ползунком
       if (!st) {
         const r = CARAVAN_ROUTES[selectedCaravanIdx];
         const pct = (selectedCaravanIdx / (CARAVAN_ROUTES.length - 1)) * 100;
@@ -6935,22 +6979,20 @@ window.addEventListener('resize', alignGlassBackgrounds);
         });
 
         container.innerHTML =
-          '<div class="cv-flip-wrap">' +
-            '<div class="cv-flip-card" style="width:124px;height:84px;">' +
-              '<span class="cv-flip-digits" style="font-size:44px;color:var(--accent-gold);">' + String(r.days).padStart(2, '0') + '</span>' +
-            '</div>' +
-            '<div class="cv-flip-label">' + pluralizeDayWord(r.days) + ' В ПУТИ · ' + r.title + '</div>' +
+          '<div class="cv-select-hero">' +
+            '<div class="cv-select-num" id="cv-select-num">' + r.days + '</div>' +
+            '<div class="cv-select-days-label" id="cv-select-days-label">' + pluralizeDayWord(r.days) + ' В ПУТИ</div>' +
+            '<div class="cv-select-mode-label" id="cv-select-mode-label">' + r.title + '</div>' +
           '</div>' +
 
           '<div class="cv-glass-card">' +
             '<div class="cv-slider-wrap">' +
-              '<input type="range" min="0" max="4" step="1" value="' + selectedCaravanIdx + '" class="cv-range-input" style="background:' + sliderBg + ';" oninput="onCaravanSliderInput(this.value)">' +
-              '<div class="cv-ticks-row">' + ticksHtml + '</div>' +
+              '<input type="range" min="0" max="4" step="1" value="' + selectedCaravanIdx + '" id="cv-range-input" class="cv-range-input" style="background:' + sliderBg + ';" oninput="onCaravanSliderInput(this.value)">' +
+              '<div class="cv-ticks-row" id="cv-ticks-row">' + ticksHtml + '</div>' +
             '</div>' +
-            '<div class="cv-lore-text">' + r.desc + '</div>' +
             '<div class="cv-divider-row">' +
               '<span>Награда за поход</span>' +
-              '<span class="cv-reward-val">+' + r.reward + ' ' + pluralizeTalentWord(r.reward) + '</span>' +
+              '<span class="cv-reward-val" id="cv-select-reward">+' + r.reward + ' ' + pluralizeTalentWord(r.reward) + '</span>' +
             '</div>' +
           '</div>' +
 
@@ -6958,25 +7000,31 @@ window.addEventListener('resize', alignGlassBackgrounds);
         return;
       }
 
-      // СОСТОЯНИЕ В: Активный поход (4 матовых блока таймера + тропа с рынком справа)
-      const camelSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19v-5l2-3c1.5-2 3.5-2 5 0l1 1.5c1.5-2 3.5-2 5 0l2 2.5v4"/><path d="M18 11l2-3h2v2l-2 2"/><path d="M7 19v2M15 19v2"/></svg>';
-      const marketSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>';
+      const routeObj = CARAVAN_ROUTES.find(item => item.days === st.days);
+      const modeTitle = (st.title || (routeObj ? routeObj.title : 'ПУТЬ В ПУСТЫНЕ')).toUpperCase();
 
       container.innerHTML =
-        '<div class="cv-flip-wrap">' +
-          '<div class="cv-flip-grid">' +
-            '<div class="cv-flip-col"><div class="cv-flip-card"><span class="cv-flip-digits" id="cv-d">00</span></div><span class="cv-flip-label">ДНЕЙ</span></div>' +
-            '<div class="cv-flip-col"><div class="cv-flip-card"><span class="cv-flip-digits" id="cv-h">00</span></div><span class="cv-flip-label">ЧАСОВ</span></div>' +
-            '<div class="cv-flip-col"><div class="cv-flip-card"><span class="cv-flip-digits" id="cv-m">00</span></div><span class="cv-flip-label">МИН</span></div>' +
-            '<div class="cv-flip-col"><div class="cv-flip-card"><span class="cv-flip-digits" id="cv-s">00</span></div><span class="cv-flip-label">СЕК</span></div>' +
+        '<div class="cv-active-mode">' + modeTitle + '</div>' +
+
+        '<div class="cv-timer-grid">' +
+          '<div class="cv-timer-box">' +
+            '<div class="cv-timer-val" id="cv-d">00</div>' +
+            '<div class="cv-timer-unit">ДНЕЙ</div>' +
           '</div>' +
-          '<div class="cv-flip-sub" id="cv-phase-sub">ПУТЬ НА ВОСТОЧНЫЙ РЫНОК</div>' +
+          '<div class="cv-timer-box">' +
+            '<div class="cv-timer-val" id="cv-h">00</div>' +
+            '<div class="cv-timer-unit">ЧАСОВ</div>' +
+          '</div>' +
+          '<div class="cv-timer-box">' +
+            '<div class="cv-timer-val" id="cv-m">00</div>' +
+            '<div class="cv-timer-unit">МИН</div>' +
+          '</div>' +
         '</div>' +
 
         '<div class="cv-glass-card">' +
           '<div class="caravan-track-box">' +
-            '<div class="caravan-market-pin"><img src="./market.png" alt="" onerror="this.outerHTML=\'' + marketSvg.replace(/'/g, "\\'") + '\'"></div>' +
-            '<div class="caravan-camel-pin" id="cv-camel"><img src="./camel.png" alt="" onerror="this.outerHTML=\'' + camelSvg.replace(/'/g, "\\'") + '\'"></div>' +
+            '<div class="caravan-market-pin" id="cv-market"></div>' +
+            '<div class="caravan-camel-pin" id="cv-camel"></div>' +
             '<div class="caravan-track-line"><div class="caravan-track-fill" id="cv-fill"></div></div>' +
           '</div>' +
           '<div class="cv-divider-row">' +
@@ -6987,6 +7035,26 @@ window.addEventListener('resize', alignGlassBackgrounds);
 
         '<button type="button" class="caravan-main-btn" id="cv-claim-btn" style="display:none;" onclick="claimCaravanReward()">ЗАБРАТЬ +' + st.reward + ' ' + pluralizeTalentWord(st.reward).toUpperCase() + '</button>' +
         '<button type="button" class="caravan-abort-btn" onclick="abortActiveCaravan()">Отменить поход</button>';
+
+      const marketPin = document.getElementById('cv-market');
+      if (marketPin) {
+        const mImg = new Image();
+        mImg.src = './market.png';
+        mImg.onload = () => { marketPin.innerHTML = ''; marketPin.appendChild(mImg); };
+        mImg.onerror = () => {
+          marketPin.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>';
+        };
+      }
+
+      const camelPin = document.getElementById('cv-camel');
+      if (camelPin) {
+        const cImg = new Image();
+        cImg.src = './camel.png';
+        cImg.onload = () => { camelPin.innerHTML = ''; camelPin.appendChild(cImg); };
+        cImg.onerror = () => {
+          camelPin.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19v-5l2-3c1.5-2 3.5-2 5 0l1 1.5c1.5-2 3.5-2 5 0l2 2.5v4"/><path d="M18 11l2-3h2v2l-2 2"/><path d="M7 19v2M15 19v2"/></svg>';
+        };
+      }
 
       function tickCaravan() {
         const cur = getCaravanState();
@@ -7001,24 +7069,13 @@ window.addEventListener('resize', alignGlassBackgrounds);
         const d = Math.floor(leftSec / 86400);
         const h = Math.floor((leftSec % 86400) / 3600);
         const m = Math.floor((leftSec % 3600) / 60);
-        const s = leftSec % 60;
 
         const dEl = document.getElementById('cv-d');
         const hEl = document.getElementById('cv-h');
         const mEl = document.getElementById('cv-m');
-        const sEl = document.getElementById('cv-s');
-        const phaseSub = document.getElementById('cv-phase-sub');
-
         if (dEl) dEl.textContent = String(d).padStart(2, '0');
         if (hEl) hEl.textContent = String(h).padStart(2, '0');
         if (mEl) mEl.textContent = String(m).padStart(2, '0');
-        if (sEl) sEl.textContent = String(s).padStart(2, '0');
-
-        if (phaseSub) {
-          phaseSub.textContent = ratio >= 1
-            ? 'КАРАВАН ВЕРНУЛСЯ ДОМОЙ'
-            : (isReturning ? 'ВОЗВРАЩЕНИЕ С РЫНКА' : 'ПУТЬ НА ВОСТОЧНЫЙ РЫНОК');
-        }
 
         const fillEl = document.getElementById('cv-fill');
         const camelEl = document.getElementById('cv-camel');
@@ -7036,15 +7093,13 @@ window.addEventListener('resize', alignGlassBackgrounds);
       caravanTicker = setInterval(tickCaravan, 1000);
     }
 
-    // 4. Отправка нового каравана
     function startNewCaravan() {
       haptic('heavy');
       const r = CARAVAN_ROUTES[selectedCaravanIdx];
-      setCaravanState({ status: 'active', days: r.days, reward: r.reward, startTs: Date.now() });
+      setCaravanState({ status: 'active', days: r.days, reward: r.reward, title: r.title, startTs: Date.now() });
       renderCaravanView();
     }
 
-    // 5. Получение награды по завершении похода
     function claimCaravanReward() {
       const st = getCaravanState();
       if (!st) return;
@@ -7055,7 +7110,6 @@ window.addEventListener('resize', alignGlassBackgrounds);
       renderCaravanView();
     }
 
-    // 6. Досрочная отмена похода с предупреждением Telegram
     function abortActiveCaravan() {
       haptic('heavy');
       const text = 'Прервать поход? Весь пройденный путь сбросится, а награда за этот караван сгорит.';
