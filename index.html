@@ -2753,49 +2753,51 @@ body.in-subview .bg-tint {
   gap: 14px;
 }
 
-/* Крупное число дней при выборе маршрута (без рамки, в стиле Статистики) */
+/* Гигантское число дней и гармоничная подпись снизу (экран выбора) */
 .cv-select-hero {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 6px 0 4px;
+  padding: 2px 0 4px;
 }
 .cv-select-num {
-  font-size: 112px;
+  font-size: 152px;
   font-weight: 900;
-  line-height: 0.88;
-  letter-spacing: -0.04em;
+  line-height: 0.84;
+  letter-spacing: -0.05em;
   color: var(--accent-gold);
   font-variant-numeric: tabular-nums;
 }
 .cv-select-days-label {
-  margin-top: 8px;
-  font-size: 15px;
+  margin-top: 10px;
+  font-size: 23px;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--cream-bright);
+  line-height: 1.05;
 }
 .cv-select-mode-label {
-  margin-top: 4px;
-  font-size: 11.5px;
+  margin-top: 5px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--cream-muted);
 }
 
-/* Заголовок режима сложности в активном походе */
+/* Крупный заголовок режима сложности сверху в активном походе */
 .cv-active-mode {
   text-align: center;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--accent-gold);
-  padding-top: 2px;
+  padding: 2px 4px 2px;
 }
 
 /* 3 крупные ячейки таймера (ДНЕЙ / ЧАСОВ / МИН) */
@@ -2840,10 +2842,10 @@ body.in-subview .bg-tint {
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(243, 234, 216, 0.1);
   border-radius: 22px;
-  padding: 20px 18px 18px;
+  padding: 18px 18px 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 /* Плавный ползунок выбора маршрута */
@@ -2895,7 +2897,7 @@ body.in-subview .bg-tint {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 14px;
+  padding-top: 13px;
   border-top: 1px solid rgba(243, 234, 216, 0.08);
   font-size: 13px;
   font-weight: 600;
@@ -2907,10 +2909,10 @@ body.in-subview .bg-tint {
   letter-spacing: 0.02em;
 }
 
-/* Тропа движения верблюда */
+/* Тропа движения верблюда строго над линией */
 .caravan-track-box {
   position: relative;
-  padding: 36px 14px 4px;
+  padding: 44px 16px 4px;
 }
 .caravan-track-line {
   position: relative;
@@ -2930,26 +2932,27 @@ body.in-subview .bg-tint {
 }
 .caravan-market-pin {
   position: absolute;
-  right: 8px;
-  top: 2px;
-  width: 26px;
-  height: 26px;
+  right: 10px;
+  bottom: 13px;
+  width: 34px;
+  height: 34px;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   color: var(--accent-gold);
 }
 .caravan-camel-pin {
   position: absolute;
-  left: 4%;
-  top: 2px;
+  left: 6%;
+  bottom: 13px;
   transform: translateX(-50%);
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   color: var(--cream-main);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
   transition: left 0.5s linear, transform 0.35s ease;
 }
 .caravan-camel-pin.returning {
@@ -2982,7 +2985,7 @@ body.in-subview .bg-tint {
   transform: scale(0.98);
 }
 
-/* Кнопка отмены внизу (1-в-1 как "Сбросить календарь" в Трекере) */
+/* Кнопка отмены внизу */
 .caravan-abort-btn {
   margin-top: auto;
   padding: 10px;
@@ -7036,13 +7039,21 @@ window.addEventListener('resize', alignGlassBackgrounds);
         '<button type="button" class="caravan-main-btn" id="cv-claim-btn" style="display:none;" onclick="claimCaravanReward()">ЗАБРАТЬ +' + st.reward + ' ' + pluralizeTalentWord(st.reward).toUpperCase() + '</button>' +
         '<button type="button" class="caravan-abort-btn" onclick="abortActiveCaravan()">Отменить поход</button>';
 
-      const marketPin = document.getElementById('cv-market');
+          const marketPin = document.getElementById('cv-market');
       if (marketPin) {
         const mImg = new Image();
         mImg.src = './market.png';
         mImg.onload = () => { marketPin.innerHTML = ''; marketPin.appendChild(mImg); };
         mImg.onerror = () => {
-          marketPin.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>';
+          marketPin.innerHTML =
+            '<svg width="34" height="34" viewBox="0 0 36 36" fill="none">' +
+              '<path d="M18 3V7M18 3L23 4.8L18 6.5" stroke="#F2C96B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<path d="M5 17C5 11.5 11 7 18 7C25 7 31 11.5 31 17H5Z" fill="rgba(204,169,126,0.28)" stroke="#CCA97E" stroke-width="1.8" stroke-linejoin="round"/>' +
+              '<path d="M4 17C5.5 19.2 8 19.2 9.5 17C11 19.2 13.5 19.2 15 17C16.5 19.2 19.5 19.2 21 17C22.5 19.2 25 19.2 26.5 17C28 19.2 30.5 19.2 32 17" stroke="#F2C96B" stroke-width="1.7" stroke-linecap="round"/>' +
+              '<path d="M8 18.5V31H28V18.5" stroke="#CCA97E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<path d="M14.5 31V23.5C14.5 21.6 16 20 18 20C20 20 21.5 21.6 21.5 23.5V31" fill="rgba(242,201,107,0.22)" stroke="#F2C96B" stroke-width="1.7"/>' +
+              '<path d="M3 31H33" stroke="#CCA97E" stroke-width="1.8" stroke-linecap="round"/>' +
+            '</svg>';
         };
       }
 
@@ -7052,10 +7063,15 @@ window.addEventListener('resize', alignGlassBackgrounds);
         cImg.src = './camel.png';
         cImg.onload = () => { camelPin.innerHTML = ''; camelPin.appendChild(cImg); };
         cImg.onerror = () => {
-          camelPin.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19v-5l2-3c1.5-2 3.5-2 5 0l1 1.5c1.5-2 3.5-2 5 0l2 2.5v4"/><path d="M18 11l2-3h2v2l-2 2"/><path d="M7 19v2M15 19v2"/></svg>';
+          camelPin.innerHTML =
+            '<svg width="36" height="36" viewBox="0 0 38 36" fill="none">' +
+              '<path d="M4 21C2.5 21 2 22.8 2.4 24.5" stroke="#E6CFAF" stroke-width="1.6" stroke-linecap="round"/>' +
+              '<path d="M5 21C5 18.2 6.8 16.5 9.2 16.5C10.8 16.5 11.8 13.2 13.8 13.2C15.6 13.2 16.5 16.2 18 16.2C19.5 16.2 20.4 13.2 22.2 13.2C24.2 13.2 25.4 17.5 27.4 17.5C29.2 17.5 29.8 13.8 30.2 11.2C30.5 9.4 31.8 8.5 33.6 8.5H35.2C36 8.5 36.5 9.1 36.5 9.8C36.5 10.6 35.8 11.2 34.8 11.2H33.2C32.8 14.5 32.2 20.8 28.6 22.4V31H26.4V23.2H23.6V31H21.4V23.4H13.4V31H11.2V23.2H8.6V31H6.4V22.4C5.5 22 5 21.5 5 21Z" fill="#F3EAD8"/>' +
+              '<path d="M16.2 15.8H19.8V18.8H16.2V15.8Z" fill="#CCA97E"/>' +
+            '</svg>';
         };
       }
-
+      
       function tickCaravan() {
         const cur = getCaravanState();
         if (!cur || cur.status !== 'active') { clearInterval(caravanTicker); return; }
