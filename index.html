@@ -2718,17 +2718,21 @@ body.in-subview .bg-tint {
   box-shadow: 0 3px 10px rgba(35, 20, 10, 0.35);
 }
 
-/* Тёплая умбровая тень с увеличенным радиусом рассеивания (18px и 28px) */
-.counter-card.has-carpet .streak-number,
-.counter-card.has-carpet .streak-words span {
+/* Цифра 6 — оставляем как есть, она села идеально */
+.counter-card.has-carpet .streak-number {
   text-shadow:
     0 1px 2px rgba(45, 25, 10, 0.65),
     0 4px 18px rgba(48, 28, 12, 0.52),
     0 0 28px rgba(52, 30, 12, 0.36);
 }
 
-.counter-card.has-carpet::before {
-  display: none;
+/* Слова «ДНЕЙ ЧИСТОТЫ» — чуть плотнее у края букв, так как штрихи тоньше */
+.counter-card.has-carpet .streak-words span {
+  text-shadow:
+    0 1px 1px rgba(42, 22, 8, 0.82),
+    0 2px 6px rgba(45, 25, 10, 0.68),
+    0 4px 18px rgba(48, 28, 12, 0.52),
+    0 0 26px rgba(52, 30, 12, 0.36);
 }
 
 /* === ЗОЛОТАЯ КНОПКА В ПОИСКЕ МАТЕРИАЛОВ === */
