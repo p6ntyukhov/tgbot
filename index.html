@@ -2700,8 +2700,8 @@ body.in-subview .bg-tint {
   content: '';
   position: absolute;
   inset: 0;
-  /* Почти прозрачный фон: не глушит узор, слегка притемняет только узкую область по центру */
-  background: radial-gradient(ellipse 68% 58% at 50% 42%, rgba(16, 11, 8, 0.28) 0%, rgba(16, 11, 8, 0.08) 65%, rgba(16, 11, 8, 0.25) 100%);
+  /* Лёгкая равномерная вуаль по всей площади ковра без тёмных пятен по центру */
+  background: rgba(18, 13, 9, 0.22);
 }
 
 .counter-card.has-carpet {
@@ -2710,16 +2710,15 @@ body.in-subview .bg-tint {
 
 .counter-card.has-carpet .risk-badge {
   margin-top: 12px;
-  box-shadow: 0 3px 12px rgba(10, 7, 5, 0.7);
+  box-shadow: 0 2px 8px rgba(10, 7, 5, 0.35);
 }
 
-/* Многослойная мягкая тень строго по контуру символов: узор рядом виден, а буквы не сливаются */
+/* Аккуратная, естественная тень без чёрного ореола */
 .counter-card.has-carpet .streak-number,
 .counter-card.has-carpet .streak-words span {
   text-shadow:
-    0 1px 2px rgba(10, 7, 5, 0.95),
-    0 3px 10px rgba(10, 7, 5, 0.92),
-    0 0 22px rgba(10, 7, 5, 0.85);
+    0 1px 2px rgba(15, 10, 7, 0.55),
+    0 3px 10px rgba(15, 10, 7, 0.32);
 }
 
 .counter-card.has-carpet::before {
@@ -3802,12 +3801,20 @@ body.in-subview .bg-tint {
       document.documentElement.style.setProperty('--grain-img', 'url(' + canvas.toDataURL('image/png') + ')');
     })();
 
-    function pluralizeDayWord(n) {
+      function pluralizeDayWord(n) {
       const mod10 = n % 10;
       const mod100 = n % 100;
       if (mod10 === 1 && mod100 !== 11) return 'ДЕНЬ';
       if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'ДНЯ';
       return 'ДНЕЙ';
+    }
+
+    function pluralizeMinuteWord(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return 'МИНУТА';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'МИНУТЫ';
+      return 'МИНУТ';
     }
 
         let startTimestamp = localStorage.getItem('clean_start_ts');
@@ -5713,7 +5720,8 @@ const SYNC_KEYS = new Array('clean_start_ts', 'clean_dates', 'relapse_dates', 'c
         
       let totalMins = 0;
       for (const k in pLog) totalMins += Number(pLog[k]) || 0;
-      document.getElementById('stat-prayer-num').textContent = totalMins;
+     document.getElementById('stat-prayer-num').textContent = totalMins;
+document.getElementById('stat-prayer-top-word').textContent = pluralizeMinuteWord(totalMins);
 
       const svgEl = document.getElementById('stat-prayer-svg');
       const daysRowEl = document.getElementById('stat-prayer-days');
