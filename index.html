@@ -2733,58 +2733,60 @@ body.in-subview .bg-tint {
     0 5px 14px rgba(24, 13, 6, 0.62),
     0 0 22px rgba(32, 18, 8, 0.38);
 }
-    /* === ЦАРСКИЙ КОВЁР ИЕРУСАЛИМА: ПРЕМИУМ ПЕРЕЛИВ И ИСКРЫ === */
+    /* === ЦАРСКИЙ КОВЁР ИЕРУСАЛИМА: 60 FPS GPU-АНИМАЦИЯ === */
 .counter-card.legendary-carpet {
-  border: 1px solid rgba(245, 206, 118, 0.65);
+  border: 1px solid rgba(245, 206, 118, 0.72);
   box-shadow:
     0 12px 32px rgba(0, 0, 0, 0.55),
-    0 0 24px rgba(242, 201, 107, 0.24),
-    inset 0 0 22px rgba(242, 201, 107, 0.18);
-  animation: royalCardBreathe 4.5s ease-in-out infinite;
+    0 0 24px rgba(242, 201, 107, 0.28);
 }
 
-@keyframes royalCardBreathe {
-  0%, 100% {
-    border-color: rgba(245, 206, 118, 0.52);
-    box-shadow:
-      0 12px 32px rgba(0, 0, 0, 0.55),
-      0 0 18px rgba(242, 201, 107, 0.18),
-      inset 0 0 18px rgba(242, 201, 107, 0.14);
-  }
-  50% {
-    border-color: rgba(255, 232, 168, 0.92);
-    box-shadow:
-      0 14px 36px rgba(0, 0, 0, 0.6),
-      0 0 32px rgba(245, 206, 118, 0.42),
-      inset 0 0 28px rgba(255, 224, 140, 0.26);
-  }
+/* Дышащее золотое сияние через GPU opacity вместо тяжёлой перерисовки box-shadow */
+.counter-card.legendary-carpet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 26px rgba(255, 224, 140, 0.35);
+  border: 1px solid rgba(255, 236, 179, 0.85);
+  opacity: 0.25;
+  will-change: opacity;
+  animation: royalGlowPulse 4.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 3;
 }
 
-/* Благородный шёлковый блик золотой нити по поверхности ковра */
+@keyframes royalGlowPulse {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+/* Благородный шёлковый блик (GPU transform) */
 .counter-card.legendary-carpet .counter-carpet-bg::before {
   content: '';
   position: absolute;
   inset: -40%;
   background: linear-gradient(
     115deg,
-    transparent 36%,
-    rgba(255, 238, 186, 0.08) 44%,
-    rgba(255, 245, 214, 0.34) 50%,
-    rgba(255, 238, 186, 0.08) 56%,
-    transparent 64%
+    transparent 38%,
+    rgba(255, 238, 186, 0.08) 45%,
+    rgba(255, 245, 214, 0.32) 50%,
+    rgba(255, 238, 186, 0.08) 55%,
+    transparent 62%
   );
-  transform: translateX(-65%) rotate(8deg);
+  will-change: transform;
+  transform: translate3d(-65%, 0, 0) rotate(8deg);
   animation: royalSilkSheen 6.5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
   pointer-events: none;
   z-index: 2;
 }
 
 @keyframes royalSilkSheen {
-  0%, 25% { transform: translateX(-65%) rotate(8deg); }
-  75%, 100% { transform: translateX(65%) rotate(8deg); }
+  0%, 25% { transform: translate3d(-65%, 0, 0) rotate(8deg); }
+  75%, 100% { transform: translate3d(65%, 0, 0) rotate(8deg); }
 }
 
-/* Контейнер и сами золотые искры */
+/* Контейнер и лёгкие GPU-искры без индивидуальных теней */
 .royal-sparks-layer {
   position: absolute;
   inset: 0;
@@ -2798,8 +2800,8 @@ body.in-subview .bg-tint {
   position: absolute;
   bottom: 4px;
   border-radius: 50%;
-  background: radial-gradient(circle, #FFFDF5 0%, #F7D379 55%, rgba(242, 201, 107, 0) 100%);
-  box-shadow: 0 0 6px rgba(255, 226, 145, 0.9);
+  background: radial-gradient(circle, #FFFDF5 0%, #F7D379 50%, rgba(242, 201, 107, 0) 100%);
+  will-change: transform, opacity;
   opacity: 0;
   animation: royalSparkRise var(--dur, 3.6s) ease-out infinite;
   animation-delay: var(--delay, 0s);
@@ -2807,22 +2809,32 @@ body.in-subview .bg-tint {
 
 @keyframes royalSparkRise {
   0% {
-    transform: translate3d(0, 0, 0) scale(0.4);
+    transform: translate3d(0, 0, 0) scale(0.5);
     opacity: 0;
   }
   20% {
     opacity: 0.95;
   }
   70% {
-    opacity: 0.7;
+    opacity: 0.75;
   }
   100% {
-    transform: translate3d(var(--drift, 12px), -92px, 0) scale(1.15);
+    transform: translate3d(var(--drift, 12px), -92px, 0) scale(1.2);
     opacity: 0;
   }
 }
 
-/* Такой же лёгкий царский перелив в самой Лавке ковров */
+/* Ставим эффекты на паузу, когда главная скрыта или выполняется свайп/переход назад */
+body.in-subview .legendary-carpet::after,
+body.in-subview .legendary-carpet .counter-carpet-bg::before,
+body.in-subview .royal-spark,
+.main-view.animate-back .legendary-carpet::after,
+.main-view.animate-back .legendary-carpet .counter-carpet-bg::before,
+.main-view.animate-back .royal-spark {
+  animation-play-state: paused !important;
+}
+
+/* Перелив в Лавке ковров (на паузе вне экрана) */
 .carpet-slot.legendary {
   position: relative;
   overflow: hidden;
@@ -2839,11 +2851,15 @@ body.in-subview .bg-tint {
     rgba(255, 242, 198, 0.22) 50%,
     transparent 62%
   );
-  transform: translateX(-65%) rotate(8deg);
+  will-change: transform;
+  transform: translate3d(-65%, 0, 0) rotate(8deg);
   animation: royalSilkSheen 5.8s ease-in-out infinite;
   pointer-events: none;
 }
 
+#view-secret:not(.active) .carpet-slot.legendary::after {
+  animation-play-state: paused !important;
+}
 /* === ЗОЛОТАЯ КНОПКА В ПОИСКЕ МАТЕРИАЛОВ === */
 .mat-search-jump-btn.caravan-unlocked {
   display: inline-flex;
