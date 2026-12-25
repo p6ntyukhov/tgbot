@@ -2695,11 +2695,13 @@ body.in-subview .bg-tint {
 .counter-carpet-bg.active {
   opacity: 1;
 }
+
+/* Лёгкая тёплая виньетка только по самым краям, центр абсолютно чистый */
 .counter-carpet-bg::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 68% 58% at 50% 42%, rgba(16, 11, 8, 0.14) 0%, rgba(16, 11, 8, 0.04) 65%, rgba(16, 11, 8, 0.14) 100%);
+  background: radial-gradient(ellipse 85% 80% at 50% 50%, rgba(30, 18, 9, 0) 55%, rgba(20, 12, 6, 0.28) 100%);
 }
 
 .counter-card.has-carpet {
@@ -2708,16 +2710,16 @@ body.in-subview .bg-tint {
 
 .counter-card.has-carpet .risk-badge {
   margin-top: 12px;
-  box-shadow: 0 3px 10px rgba(10, 7, 5, 0.45);
+  box-shadow: 0 3px 10px rgba(35, 20, 10, 0.35);
 }
 
-/* Тот же мягкий объём, что и в оригинале, но на 40% легче */
+/* Тёплая коричнево-умбровая тень в тон нитей — никаких чёрных и серых оттенков */
 .counter-card.has-carpet .streak-number,
 .counter-card.has-carpet .streak-words span {
   text-shadow:
-    0 1px 2px rgba(10, 7, 5, 0.65),
-    0 3px 9px rgba(10, 7, 5, 0.50),
-    0 0 18px rgba(10, 7, 5, 0.35);
+    0 1px 2px rgba(48, 28, 12, 0.58),
+    0 3px 10px rgba(56, 33, 14, 0.42),
+    0 0 16px rgba(64, 38, 16, 0.25);
 }
 
 .counter-card.has-carpet::before {
